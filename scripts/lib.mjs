@@ -106,3 +106,11 @@ export function webpSize(file) {
   if (k === "VP8L") { const n = b.readUInt32LE(21); return [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1] }
   return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
 }
+
+// GitHub sometimes answers 429 or 5xx for a moment. Tries five times, waiting longer each time.
+export async function download(url) {
+  for (let i = 1; ; i++) {
+    let why; try { const r = await fetch(url, { signal: AbortSignal.timeout(120000) }); if (r.ok) return Buffer.from(await r.arrayBuffer()); why = r.status; if (r.status !== 429 && r.status < 500) i = 5 } catch (e) { why = e.message }
+    if (i >= 5) throw Error(`${why} from ${url}`); await new Promise(r => setTimeout(r, 4000 * i));
+  }
+}
