@@ -1,0 +1,26 @@
+# Every Monday: are all links and files still right, and is there something newer? Findings go into one issue.
+name: Watch
+on:
+  schedule: [{cron: "23 5 * * 1"}]
+  workflow_dispatch:
+permissions: {contents: read, issues: write}
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: "${{ github.token }}", GITHUB_TOKEN: "${{ github.token }}"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 22}
+      - name: Look
+        run: |
+          node scripts/check-links.mjs --files > /dev/null 2> broken.txt || true
+          node scripts/check-sources.mjs > newer.txt || true
+          { if [ -s broken.txt ]; then echo "## Broken"; sed 's/^/- /' broken.txt; fi; if [ -n "$(tr -d '[:space:]' < newer.txt)" ]; then echo "## Newer versions"; cat newer.txt; fi; } > report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Write the issue
+        run: |
+          [ -s report.md ] || exit 0
+          n=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "Weekly watch in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue edit "$n" --repo "$GITHUB_REPOSITORY" --body-file report.md; else gh issue create --repo "$GITHUB_REPOSITORY" --title "Weekly watch" --body-file report.md; fi

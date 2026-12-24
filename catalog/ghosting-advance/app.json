@@ -1,0 +1,201 @@
+{
+  "schema": 1,
+  "id": "ghosting-advance",
+  "name": "GHOSTING ADVANCE",
+  "type": "game",
+  "developer": "sefblood",
+  "categories": [
+    "arcade",
+    "retro",
+    "casual"
+  ],
+  "tags": [
+    "action",
+    "ghost",
+    "handheld",
+    "pixel art",
+    "high score"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "2026.12",
+  "released": "2026-12-16",
+  "updated": "2026-12-17",
+  "added": "2026-12-24",
+  "platforms": [
+    "browser"
+  ],
+  "languages": [
+    "en"
+  ],
+  "accent": "#7c5cf0",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 1
+  },
+  "tagline": {
+    "en": "A small ghost with a purple past",
+    "tr": "Mor bir geçmişi olan küçük hayalet",
+    "da": "Et lille spøgelse med en lilla fortid"
+  },
+  "description": {
+    "en": [
+      "Collect every soul, then find the gate. Hunters patrol with lanterns, rain and lightning give you away, and snow keeps your footprints. You can slip through walls for a moment, or turn round and say boo.",
+      "Five nights on a purple handheld that fills the window, each with its own weather forecast."
+    ],
+    "tr": [
+      "Bütün ruhları topla, sonra kapıyı bul. Avcılar fenerlerle dolaşıyor; yağmur ve şimşek seni ele veriyor, kar ayak izini saklıyor. Kısa bir süre duvarlardan geçebilir ya da dönüp böö diyebilirsin.",
+      "Pencereyi dolduran mor bir el konsolunda beş gece; her birinin kendi hava tahmini var."
+    ],
+    "da": [
+      "Saml alle sjæle, og find så porten. Jægere går rundt med lanterner, regn og lyn afslører dig, og sneen gemmer dine fodspor. Du kan glide gennem vægge et øjeblik, eller vende dig om og sige bøh.",
+      "Fem nætter på en lilla håndholdt konsol, der fylder vinduet, hver med sin egen vejrudsigt."
+    ]
+  },
+  "features": {
+    "en": [
+      "Five nights with changing weather",
+      "Keeps your high score",
+      "On-screen buttons for touch"
+    ],
+    "tr": [
+      "Havası değişen beş gece",
+      "En yüksek puanını saklar",
+      "Dokunmatik için ekran düğmeleri"
+    ],
+    "da": [
+      "Fem nætter med skiftende vejr",
+      "Gemmer din highscore",
+      "Knapper på skærmen til touch"
+    ]
+  },
+  "web": null,
+  "play": {
+    "source": {
+      "repo": "FenerHotspur/ghosting-advance",
+      "commit": "9aafd61288fa5ac385b29f3a9bb04b8f49c8694c",
+      "path": "web/ghosting-advance.html"
+    },
+    "sha256": "d25873d1b762f512d7dfee282e638418244d991837e85c184bbf75c4fc7a780c",
+    "size": 47234,
+    "ratio": "16/10"
+  },
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "A current browser on a computer, tablet or phone",
+      "Works offline once loaded"
+    ],
+    "tr": [
+      "Bilgisayar, tablet ya da telefonda güncel bir tarayıcı",
+      "Yüklendikten sonra internetsiz çalışır"
+    ],
+    "da": [
+      "En opdateret browser på computer, tablet eller telefon",
+      "Virker offline, når det er hentet"
+    ]
+  },
+  "controls": {
+    "en": [
+      [
+        "Arrows or WASD",
+        "Float"
+      ],
+      [
+        "Z, J or Space",
+        "Phase through walls"
+      ],
+      [
+        "X or K",
+        "Boo"
+      ],
+      [
+        "Enter",
+        "Start and pause"
+      ],
+      [
+        "M",
+        "Sound"
+      ]
+    ],
+    "tr": [
+      [
+        "Yön tuşları ya da WASD",
+        "Süzül"
+      ],
+      [
+        "Z, J ya da Boşluk",
+        "Duvardan geç"
+      ],
+      [
+        "X ya da K",
+        "Böö!"
+      ],
+      [
+        "Enter",
+        "Başlat ve duraklat"
+      ],
+      [
+        "M",
+        "Ses"
+      ]
+    ],
+    "da": [
+      [
+        "Piletaster eller WASD",
+        "Svæv"
+      ],
+      [
+        "Z, J eller mellemrum",
+        "Gå gennem vægge"
+      ],
+      [
+        "X eller K",
+        "Bøh!"
+      ],
+      [
+        "Enter",
+        "Start og pause"
+      ],
+      [
+        "M",
+        "Lyd"
+      ]
+    ]
+  },
+  "saveData": {
+    "en": "Progress is saved in this browser on this device. Clearing the browser's site data deletes it.",
+    "tr": "İlerleme bu cihazda, bu tarayıcıda saklanır. Site verilerini silersen ilerleme de silinir.",
+    "da": "Dine fremskridt gemmes i denne browser på denne enhed. De slettes, hvis du rydder browserens webstedsdata."
+  },
+  "knownIssues": null,
+  "changelog": [
+    {
+      "version": "2026.12",
+      "date": "2026-12-17",
+      "notes": {
+        "en": [
+          "First version in this store"
+        ],
+        "tr": [
+          "Bu mağazadaki ilk sürüm"
+        ],
+        "da": [
+          "Første version i denne butik"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/ghosting-advance",
+  "license": "All rights reserved by the developer",
+  "credits": {
+    "en": "Not affiliated with Nintendo.",
+    "tr": "Nintendo ile bağı yoktur.",
+    "da": "Ikke tilknyttet Nintendo."
+  },
+  "related": [
+    "ghosting",
+    "hygge-hattrick"
+  ]
+}

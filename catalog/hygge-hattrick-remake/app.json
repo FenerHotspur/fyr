@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "id": "hygge-hattrick-remake",
+  "name": "Hygge Hattrick Remake",
+  "type": "game",
+  "developer": "sefblood",
+  "categories": [
+    "indie",
+    "adventure",
+    "experimental"
+  ],
+  "tags": [
+    "football",
+    "rpg",
+    "1080p",
+    "copenhagen",
+    "pixel art"
+  ],
+  "status": "experimental",
+  "price": "free",
+  "version": "0.1",
+  "released": "2026-12-16",
+  "updated": "2026-12-16",
+  "added": "2026-12-24",
+  "platforms": [
+    "browser"
+  ],
+  "languages": [
+    "da",
+    "en"
+  ],
+  "accent": "#e4572e",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 4
+  },
+  "tagline": {
+    "en": "The same city, drawn from scratch in 1080p",
+    "tr": "Aynı şehir, 1080p'de sıfırdan çizildi",
+    "da": "Samme by, tegnet forfra i 1080p"
+  },
+  "description": {
+    "en": [
+      "Part one of a full remake. Copenhagen is larger and sharper, matches happen on open pitches, and the streets have a new look.",
+      "It is an early version (0.1). For the full story and the league, play the original."
+    ],
+    "tr": [
+      "Baştan yapımın birinci bölümü. Kopenhag daha büyük ve daha keskin, maçlar açık sahalarda, sokakların yeni bir havası var.",
+      "Bu erken bir sürüm (0.1). Bütün hikâye ve lig için ilk oyunu oyna."
+    ],
+    "da": [
+      "Første del af en fuld genindspilning. København er større og skarpere, kampene spilles på åbne baner, og gaderne har fået nyt udtryk.",
+      "Det er en tidlig version (0.1). Vil du have hele historien og ligaen, så spil originalen."
+    ]
+  },
+  "features": {
+    "en": [
+      "1080p pixel art",
+      "Copenhagen as an open map",
+      "New match engine"
+    ],
+    "tr": [
+      "1080p piksel çizim",
+      "Açık harita hâlinde Kopenhag",
+      "Yeni maç motoru"
+    ],
+    "da": [
+      "Pixelkunst i 1080p",
+      "København som åbent kort",
+      "Ny kampmotor"
+    ]
+  },
+  "web": null,
+  "play": {
+    "source": {
+      "repo": "FenerHotspur/hygge-hattrick",
+      "commit": "e066243bdbb31b79e395905d2f492ad4ab6c1604",
+      "path": "remake/index.html"
+    },
+    "sha256": "eaf8867abdb93868b30e794bb8ef0688e31c52737cdbc47f4cfc34c0dbd4c712",
+    "size": 4236911,
+    "ratio": "16/9"
+  },
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "A current browser on a computer, tablet or phone",
+      "Works offline once loaded"
+    ],
+    "tr": [
+      "Bilgisayar, tablet ya da telefonda güncel bir tarayıcı",
+      "Yüklendikten sonra internetsiz çalışır"
+    ],
+    "da": [
+      "En opdateret browser på computer, tablet eller telefon",
+      "Virker offline, når det er hentet"
+    ]
+  },
+  "controls": {
+    "en": [
+      [
+        "Arrows or WASD",
+        "Move"
+      ],
+      [
+        "Z, J or Space",
+        "Talk, pass, shoot"
+      ],
+      [
+        "X or K",
+        "Run and tackle"
+      ],
+      [
+        "L or C",
+        "Switch player"
+      ],
+      [
+        "M",
+        "Map"
+      ],
+      [
+        "Esc",
+        "Menu"
+      ]
+    ],
+    "tr": [
+      [
+        "Yön tuşları ya da WASD",
+        "Hareket"
+      ],
+      [
+        "Z, J ya da Boşluk",
+        "Konuş, pas ver, şut çek"
+      ],
+      [
+        "X ya da K",
+        "Koş ve müdahale et"
+      ],
+      [
+        "L ya da C",
+        "Oyuncu değiştir"
+      ],
+      [
+        "M",
+        "Harita"
+      ],
+      [
+        "Esc",
+        "Menü"
+      ]
+    ],
+    "da": [
+      [
+        "Piletaster eller WASD",
+        "Bevæg dig"
+      ],
+      [
+        "Z, J eller mellemrum",
+        "Tal, aflever, skyd"
+      ],
+      [
+        "X eller K",
+        "Løb og tackl"
+      ],
+      [
+        "L eller C",
+        "Skift spiller"
+      ],
+      [
+        "M",
+        "Kort"
+      ],
+      [
+        "Esc",
+        "Menu"
+      ]
+    ]
+  },
+  "saveData": {
+    "en": "Progress is saved in this browser on this device. Clearing the browser's site data deletes it.",
+    "tr": "İlerleme bu cihazda, bu tarayıcıda saklanır. Site verilerini silersen ilerleme de silinir.",
+    "da": "Dine fremskridt gemmes i denne browser på denne enhed. De slettes, hvis du rydder browserens webstedsdata."
+  },
+  "knownIssues": {
+    "en": [
+      "Early version with only part one."
+    ],
+    "tr": [
+      "Yalnız birinci bölümü olan erken sürüm."
+    ],
+    "da": [
+      "Tidlig version med kun første del."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "0.1",
+      "date": "2026-12-16",
+      "notes": {
+        "en": [
+          "Part one: Copenhagen"
+        ],
+        "tr": [
+          "Birinci bölüm: Kopenhag"
+        ],
+        "da": [
+          "Første del: København"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/hygge-hattrick",
+  "license": "All rights reserved by the developer",
+  "credits": {
+    "en": "Art and music: Ninja Adventure by Pixel-Boy and AAA (CC0). Unofficial fan game; all teams are fictional.",
+    "tr": "Çizim ve müzik: Pixel-Boy ve AAA'dan Ninja Adventure (CC0). Resmî olmayan hayran oyunu; bütün takımlar kurgudur.",
+    "da": "Grafik og musik: Ninja Adventure af Pixel-Boy og AAA (CC0). Uofficielt fanspil; alle hold er fiktive."
+  },
+  "related": [
+    "hygge-hattrick",
+    "echoes-of-sjaelland"
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "id": "holte-doer",
+  "name": "Holte Dør",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "media",
+    "utilities"
+  ],
+  "tags": [
+    "remote",
+    "phone",
+    "android tv",
+    "holte station"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "2.4",
+  "released": "2026-12-23",
+  "updated": "2026-12-23",
+  "added": "2026-12-24",
+  "platforms": [
+    "android"
+  ],
+  "languages": [
+    "da",
+    "en"
+  ],
+  "accent": "#30333a",
+  "media": {
+    "icon": "icon.webp",
+    "cover": null,
+    "screenshots": 0
+  },
+  "tagline": {
+    "en": "Your phone as the remote for Holte Station",
+    "tr": "Holte Station için telefon kumandası",
+    "da": "Telefonen som fjernbetjening til Holte Station"
+  },
+  "description": {
+    "en": [
+      "Change channel, type a page number, search and switch menu style from the phone. Holte Dør talks to Holte Station on the same home network."
+    ],
+    "tr": [
+      "Kanalı değiştir, sayfa numarası yaz, ara ve menü tarzını telefondan seç. Holte Dør, aynı ev ağındaki Holte Station ile konuşur."
+    ],
+    "da": [
+      "Skift kanal, tast sidetal, søg og vælg menu-stil fra telefonen. Holte Dør taler med Holte Station på samme hjemmenetværk."
+    ]
+  },
+  "features": {
+    "en": [
+      "Channel buttons and number pad",
+      "Channel list and search",
+      "Switch the TV's menu style"
+    ],
+    "tr": [
+      "Kanal düğmeleri ve sayı tuşları",
+      "Kanal listesi ve arama",
+      "TV'nin menü tarzını değiştirme"
+    ],
+    "da": [
+      "Kanalknapper og taltaster",
+      "Kanalliste og søgning",
+      "Skift tv'ets menu-stil"
+    ]
+  },
+  "web": null,
+  "play": null,
+  "downloads": [
+    {
+      "platform": "android",
+      "kind": "apk",
+      "file": "HolteDor-v2.4.apk",
+      "source": {
+        "repo": "FenerHotspur/anttube",
+        "commit": "cb3f858cafae84ab70a768ea80dcc6f6c3b945ea",
+        "path": "download/HolteDor-v2.4.apk"
+      },
+      "version": "2.4",
+      "size": 173101,
+      "sha256": "57180d56fd6342b3e3a102cb96996451008e08ad99d909194c9075f080371334",
+      "minOs": "Android 7.0",
+      "package": "dk.sefblood.anttuberemote",
+      "signer": "sefblood-release",
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "POST_NOTIFICATIONS",
+        "VIBRATE"
+      ]
+    }
+  ],
+  "requirements": {
+    "en": [
+      "Holte Station on an Android TV",
+      "Phone and TV on the same Wi-Fi"
+    ],
+    "tr": [
+      "Android TV'de Holte Station",
+      "Telefon ve TV aynı Wi-Fi'da"
+    ],
+    "da": [
+      "Holte Station på et Android TV",
+      "Telefon og tv på samme wi-fi"
+    ]
+  },
+  "controls": null,
+  "saveData": null,
+  "knownIssues": null,
+  "changelog": [
+    {
+      "version": "2.4",
+      "date": "2026-12-23",
+      "notes": {
+        "en": [
+          "New name: Holte Dør",
+          "Menu style can be changed from the phone"
+        ],
+        "tr": [
+          "Yeni ad: Holte Dør",
+          "Menü tarzı telefondan değişiyor"
+        ],
+        "da": [
+          "Nyt navn: Holte Dør",
+          "Menu-stil kan skiftes fra telefonen"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/anttube",
+  "license": "No licence stated in the repository",
+  "credits": null,
+  "related": [
+    "holte-station",
+    "qbit-remote"
+  ]
+}

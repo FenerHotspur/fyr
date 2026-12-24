@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "voice-studio",
+  "name": "Voice Studio",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "ai",
+    "audio-video",
+    "creative"
+  ],
+  "tags": [
+    "text to speech",
+    "transcription",
+    "audiobook",
+    "offline ai"
+  ],
+  "status": "preparing",
+  "price": "free",
+  "version": "1.0.0",
+  "released": null,
+  "updated": "2026-12-24",
+  "added": "2026-12-24",
+  "platforms": [
+    "windows"
+  ],
+  "languages": [
+    "tr",
+    "en"
+  ],
+  "accent": "#2f7d6b",
+  "media": {
+    "icon": "icon.svg",
+    "cover": "cover.webp",
+    "screenshots": 2
+  },
+  "tagline": {
+    "en": "A recording studio that works offline",
+    "tr": "İnternetsiz çalışan bir kayıt stüdyosu",
+    "da": "Et lydstudie, der virker offline"
+  },
+  "description": {
+    "en": [
+      "Text to speech, transcription, clean-up, audiobooks and a small multitrack editor. The voices run on your own computer and recordings stay there."
+    ],
+    "tr": [
+      "Metin seslendirme, yazıya dökme, ses temizleme, sesli kitap ve küçük bir çok kanallı kurgu. Sesler kendi bilgisayarında çalışır, kayıtların orada kalır."
+    ],
+    "da": [
+      "Tekst til tale, transskription, oprydning, lydbøger og en lille flersporseditor. Stemmerne kører på din egen computer, og optagelserne bliver der."
+    ]
+  },
+  "features": {
+    "en": [
+      "Voices in several languages",
+      "Transcription and dubbing",
+      "Sound effects and music"
+    ],
+    "tr": [
+      "Birkaç dilde ses",
+      "Yazıya dökme ve dublaj",
+      "Ses efekti ve müzik"
+    ],
+    "da": [
+      "Stemmer på flere sprog",
+      "Transskription og dubbing",
+      "Lydeffekter og musik"
+    ]
+  },
+  "web": null,
+  "play": null,
+  "downloads": [],
+  "requirements": null,
+  "controls": null,
+  "saveData": null,
+  "knownIssues": null,
+  "changelog": [],
+  "repo": null,
+  "license": "All rights reserved by the developer",
+  "credits": null,
+  "related": [
+    "character-studio"
+  ]
+}

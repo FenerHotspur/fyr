@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "id": "bbliotek",
+  "name": "Biblioteket",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "ai",
+    "productivity"
+  ],
+  "tags": [
+    "books",
+    "reader",
+    "epub",
+    "pdf",
+    "literature",
+    "gemini",
+    "map"
+  ],
+  "status": "beta",
+  "price": "free",
+  "version": "1.0.9",
+  "released": "2026-12-23",
+  "updated": "2026-12-23",
+  "added": "2026-12-24",
+  "platforms": [
+    "web"
+  ],
+  "languages": [
+    "en",
+    "tr",
+    "da"
+  ],
+  "accent": "#5048e5",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 3
+  },
+  "tagline": {
+    "en": "Read the book, then walk through it",
+    "tr": "Kitabı oku, sonra içinde yürü",
+    "da": "Læs bogen, og gå så en tur i den"
+  },
+  "description": {
+    "en": [
+      "Open an EPUB, PDF or text file and Biblioteket remembers your place. Around the book it builds a map of real locations, a timeline of literary movements and questions to test yourself with.",
+      "The AI features use Google Gemini with your own free key. The key stays on your device."
+    ],
+    "tr": [
+      "Bir EPUB, PDF ya da metin dosyası aç; Biblioteket kaldığın yeri hatırlar. Kitabın çevresine gerçek mekân haritası, edebiyat akımları çizelgesi ve kendini sınayacağın sorular kurar.",
+      "Yapay zekâ özellikleri kendi ücretsiz Google Gemini anahtarınla çalışır. Anahtar cihazında kalır."
+    ],
+    "da": [
+      "Åbn en EPUB, PDF eller tekstfil, og Biblioteket husker, hvor du kom til. Omkring bogen bygger den et kort over virkelige steder, en tidslinje og spørgsmål, du kan teste dig selv med.",
+      "AI-funktionerne bruger Google Gemini med din egen gratis nøgle. Nøglen bliver på din enhed."
+    ]
+  },
+  "features": {
+    "en": [
+      "Reader for EPUB, PDF and TXT",
+      "Literary places, author homes and bookshops",
+      "Time machine of literary movements",
+      "Bookshelf and margin notes on your device"
+    ],
+    "tr": [
+      "EPUB, PDF ve TXT okuyucu",
+      "Edebî mekânlar, yazar evleri ve kitapçılar",
+      "Edebiyat akımları zaman makinesi",
+      "Cihazında kalan kitaplık ve kenar notları"
+    ],
+    "da": [
+      "Læser til EPUB, PDF og TXT",
+      "Litterære steder, forfatterhjem og boghandlere",
+      "Tidsmaskine med litterære strømninger",
+      "Boghylde og marginnoter på din enhed"
+    ]
+  },
+  "web": "https://fenerhotspur.github.io/Bbliotek/",
+  "play": null,
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "A current browser",
+      "A free Google Gemini key for the AI features"
+    ],
+    "tr": [
+      "Güncel bir tarayıcı",
+      "Yapay zekâ özellikleri için ücretsiz Google Gemini anahtarı"
+    ],
+    "da": [
+      "En opdateret browser",
+      "En gratis Google Gemini-nøgle til AI-funktionerne"
+    ]
+  },
+  "controls": null,
+  "saveData": null,
+  "knownIssues": {
+    "en": [
+      "The world map currently shows \"API key required\" instead of map images. The places and lists still work.",
+      "The Android package is still a debug build, so this store offers only the web version."
+    ],
+    "tr": [
+      "Dünya haritası şu an harita görüntüsü yerine “API key required” yazısı gösteriyor. Mekânlar ve listeler çalışıyor.",
+      "Android paketi hâlâ deneme sürümü; bu yüzden mağaza yalnız web sürümünü sunuyor."
+    ],
+    "da": [
+      "Verdenskortet viser lige nu \"API key required\" i stedet for kortbilleder. Steder og lister virker.",
+      "Android-pakken er stadig en debug-version, så butikken tilbyder kun webversionen."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "1.0.9",
+      "date": "2026-12-23",
+      "notes": {
+        "en": [
+          "First version in this store"
+        ],
+        "tr": [
+          "Bu mağazadaki ilk sürüm"
+        ],
+        "da": [
+          "Første version i denne butik"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/Bbliotek",
+  "license": "No licence stated in the repository",
+  "credits": {
+    "en": "Book data: Open Library and Project Gutenberg. Map: OpenStreetMap.",
+    "tr": "Kitap verisi: Open Library ve Project Gutenberg. Harita: OpenStreetMap.",
+    "da": "Bogdata: Open Library og Project Gutenberg. Kort: OpenStreetMap."
+  },
+  "related": [
+    "holte"
+  ]
+}

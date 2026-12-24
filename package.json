@@ -1,0 +1,25 @@
+{
+  "name": "fyr-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A static app and game shop: one JSON file per title, built into plain HTML.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node scripts/validate.mjs",
+    "fetch": "node scripts/fetch-games.mjs",
+    "build": "node scripts/validate.mjs && node scripts/fetch-games.mjs && node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test tests/unit.test.mjs tests/site.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "links": "node scripts/check-links.mjs",
+    "new": "node scripts/new-title.mjs",
+    "bump": "node scripts/bump.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.66.1"
+  }
+}

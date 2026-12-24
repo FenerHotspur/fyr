@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "id": "hygge-hattrick",
+  "name": "Hygge Hattrick",
+  "type": "game",
+  "developer": "sefblood",
+  "categories": [
+    "indie",
+    "adventure",
+    "retro"
+  ],
+  "tags": [
+    "football",
+    "rpg",
+    "16-bit",
+    "copenhagen",
+    "2 players",
+    "snes"
+  ],
+  "status": "beta",
+  "price": "free",
+  "version": "0.5.0",
+  "released": "2026-12-16",
+  "updated": "2026-12-16",
+  "added": "2026-12-24",
+  "platforms": [
+    "browser"
+  ],
+  "languages": [
+    "da",
+    "en"
+  ],
+  "accent": "#d62828",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 4
+  },
+  "tagline": {
+    "en": "Save the football cage in Nyhavn",
+    "tr": "Nyhavn'daki futbol kafesini kurtar",
+    "da": "Red panna-buret i Nyhavn"
+  },
+  "description": {
+    "en": [
+      "You arrive in Copenhagen with a ball and a dream. Coach Holm is building a street team, and Director Krag wants the Nyhavn cage for his private academy. Win the city tournament or lose it.",
+      "Matches are fast and physical, with shoulder charges and four super shots. Between them there is a whole city to walk: Valby, Frederiksberg, Holte, Christiania and more."
+    ],
+    "tr": [
+      "Kopenhag'a bir top ve bir hayalle geliyorsun. Antrenör Holm sokak takımı kuruyor; Direktör Krag ise Nyhavn'daki kafesi özel akademisine istiyor. Ya şehir turnuvasını kazanırsın ya da kafesi kaybedersin.",
+      "Maçlar hızlı ve sert: omuz omuza mücadele, dört süper şut. Aralarda gezilecek koca bir şehir var: Valby, Frederiksberg, Holte, Christiania ve ötesi."
+    ],
+    "da": [
+      "Du ankommer til København med en bold og en drøm. Træner Holm samler et gadehold, og Direktør Krag vil have buret i Nyhavn til sit private akademi. Vind byens turnering, eller mist det.",
+      "Kampene er hurtige og fysiske med skuldertacklinger og fire superskud. Imellem dem er der en hel by at gå i: Valby, Frederiksberg, Holte, Christiania og flere."
+    ]
+  },
+  "features": {
+    "en": [
+      "The Hygge League with ten teams and three endings",
+      "Local two-player matches",
+      "Six mini-games and side quests",
+      "Three save slots",
+      "CRT, VHS and sepia filters"
+    ],
+    "tr": [
+      "On takımlı, üç sonlu Hygge Ligi",
+      "Aynı cihazda iki kişilik maç",
+      "Altı küçük oyun ve yan görevler",
+      "Üç kayıt yeri",
+      "CRT, VHS ve sepya süzgeçleri"
+    ],
+    "da": [
+      "Hygge-ligaen med ti hold og tre slutninger",
+      "Kampe for to spillere på samme enhed",
+      "Seks minispil og sidemissioner",
+      "Tre gemmepladser",
+      "CRT-, VHS- og sepiafiltre"
+    ]
+  },
+  "web": null,
+  "play": {
+    "source": {
+      "repo": "FenerHotspur/hygge-hattrick",
+      "commit": "e066243bdbb31b79e395905d2f492ad4ab6c1604",
+      "path": "original/index.html"
+    },
+    "sha256": "fa16f0b558fcf25d578608b47f53c9cf11d0ccad9b674cfb6c558927e4a6b8b4",
+    "size": 405344,
+    "ratio": "800/740"
+  },
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "A current browser on a computer, tablet or phone",
+      "Works offline once loaded"
+    ],
+    "tr": [
+      "Bilgisayar, tablet ya da telefonda güncel bir tarayıcı",
+      "Yüklendikten sonra internetsiz çalışır"
+    ],
+    "da": [
+      "En opdateret browser på computer, tablet eller telefon",
+      "Virker offline, når det er hentet"
+    ]
+  },
+  "controls": {
+    "en": [
+      [
+        "Arrows or WASD",
+        "Move"
+      ],
+      [
+        "Z, J or Space",
+        "Pass, hold to shoot"
+      ],
+      [
+        "X or K",
+        "Feint and sprint"
+      ],
+      [
+        "Enter",
+        "Menu"
+      ],
+      [
+        "Shift",
+        "Special shot, map"
+      ],
+      [
+        "L",
+        "Danish or English"
+      ],
+      [
+        "M",
+        "Sound"
+      ]
+    ],
+    "tr": [
+      [
+        "Yön tuşları ya da WASD",
+        "Hareket"
+      ],
+      [
+        "Z, J ya da Boşluk",
+        "Pas, basılı tutunca şut"
+      ],
+      [
+        "X ya da K",
+        "Çalım ve depar"
+      ],
+      [
+        "Enter",
+        "Menü"
+      ],
+      [
+        "Shift",
+        "Özel şut, harita"
+      ],
+      [
+        "L",
+        "Danca ya da İngilizce"
+      ],
+      [
+        "M",
+        "Ses"
+      ]
+    ],
+    "da": [
+      [
+        "Piletaster eller WASD",
+        "Bevæg dig"
+      ],
+      [
+        "Z, J eller mellemrum",
+        "Aflever, hold for at skyde"
+      ],
+      [
+        "X eller K",
+        "Finte og sprint"
+      ],
+      [
+        "Enter",
+        "Menu"
+      ],
+      [
+        "Shift",
+        "Specialskud, kort"
+      ],
+      [
+        "L",
+        "Dansk eller engelsk"
+      ],
+      [
+        "M",
+        "Lyd"
+      ]
+    ]
+  },
+  "saveData": {
+    "en": "Progress is saved in this browser on this device. Clearing the browser's site data deletes it.",
+    "tr": "İlerleme bu cihazda, bu tarayıcıda saklanır. Site verilerini silersen ilerleme de silinir.",
+    "da": "Dine fremskridt gemmes i denne browser på denne enhed. De slettes, hvis du rydder browserens webstedsdata."
+  },
+  "knownIssues": {
+    "en": [
+      "Still in development. Saves may not carry over to later versions."
+    ],
+    "tr": [
+      "Geliştirmesi sürüyor. Kayıtlar sonraki sürümlere taşınmayabilir."
+    ],
+    "da": [
+      "Stadig under udvikling. Gemte spil virker måske ikke i senere versioner."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "0.5.0",
+      "date": "2026-12-16",
+      "notes": {
+        "en": [
+          "The Hygge League",
+          "Five new districts",
+          "Local two-player mode"
+        ],
+        "tr": [
+          "Hygge Ligi",
+          "Beş yeni semt",
+          "Aynı cihazda iki kişi"
+        ],
+        "da": [
+          "Hygge-ligaen",
+          "Fem nye bydele",
+          "To spillere på samme enhed"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/hygge-hattrick",
+  "license": "All rights reserved by the developer",
+  "credits": {
+    "en": "Unofficial fan game. Not affiliated with any club, federation or company. All characters and teams are fictional.",
+    "tr": "Resmî olmayan hayran oyunu. Hiçbir kulüp, federasyon ya da şirketle bağı yoktur. Bütün kişiler ve takımlar kurgudur.",
+    "da": "Uofficielt fanspil uden tilknytning til klubber, forbund eller virksomheder. Alle personer og hold er fiktive."
+  },
+  "related": [
+    "hygge-hattrick-remake",
+    "echoes-of-sjaelland"
+  ]
+}

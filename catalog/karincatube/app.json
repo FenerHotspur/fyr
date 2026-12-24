@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "id": "karincatube",
+  "name": "KarıncaTube",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "media"
+  ],
+  "tags": [
+    "retro tv",
+    "turkish",
+    "yesilcam",
+    "trt",
+    "youtube",
+    "radio",
+    "teletext"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "2.1.1",
+  "released": "2026-12-02",
+  "updated": "2026-12-24",
+  "added": "2026-12-24",
+  "platforms": [
+    "android-tv",
+    "web"
+  ],
+  "languages": [
+    "tr"
+  ],
+  "accent": "#c8102e",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 2
+  },
+  "tagline": {
+    "en": "Turkish retro TV, from Yeşilçam to TRT",
+    "tr": "Yeşilçam'dan TRT'ye Türkçe retro TV",
+    "da": "Tyrkisk retro-tv fra Yeşilçam til TRT"
+  },
+  "description": {
+    "en": [
+      "Yeşilçam classics, the TRT archive, documentaries, live channels and radio, arranged as numbered channels on an old television. No algorithm chooses for you.",
+      "KarıncaTube is the Turkish sibling of Holte Station. The two are separate apps and can sit side by side on one TV."
+    ],
+    "tr": [
+      "Yeşilçam klasikleri, TRT arşivi, belgeseller, canlı kanallar ve radyolar; eski bir televizyonda numaralı kanallar hâlinde. Senin yerine seçen bir algoritma yok.",
+      "KarıncaTube, Holte Station'ın Türkçe kardeşidir. İki uygulama ayrıdır, aynı TV'de yan yana durabilir."
+    ],
+    "da": [
+      "Yeşilçam-klassikere, TRT's arkiv, dokumentarer, live-kanaler og radio som nummererede kanaler på et gammelt fjernsyn. Ingen algoritme vælger for dig.",
+      "KarıncaTube er Holte Stations tyrkiske søskende. De er to separate apps og kan ligge på samme tv."
+    ]
+  },
+  "features": {
+    "en": [
+      "Yeşilçam, TRT archive, documentary, science and music channels",
+      "Live TRT channels and radio",
+      "Search that understands Turkish letters",
+      "Teletext with small games",
+      "Picture filters and TV cabinets"
+    ],
+    "tr": [
+      "Yeşilçam, TRT arşivi, belgesel, bilim ve müzik kanalları",
+      "Canlı TRT kanalları ve radyolar",
+      "Türkçe harfleri anlayan arama",
+      "İçinde küçük oyunlar olan teletekst",
+      "Görüntü süzgeçleri ve TV kabinleri"
+    ],
+    "da": [
+      "Kanaler med Yeşilçam, TRT-arkiv, dokumentar, videnskab og musik",
+      "Live TRT-kanaler og radio",
+      "Søgning, der forstår tyrkiske bogstaver",
+      "Tekst-tv med små spil",
+      "Billedfiltre og tv-kabinetter"
+    ]
+  },
+  "web": "https://fenerhotspur.github.io/karincatube/",
+  "play": null,
+  "downloads": [
+    {
+      "platform": "android-tv",
+      "kind": "apk",
+      "file": "KarincaTube-v2.1.1.apk",
+      "source": {
+        "repo": "FenerHotspur/karincatube",
+        "commit": "1ad5f8854fe47a088b36bbb593950caaf7133c98",
+        "path": "download/KarincaTube-v2.1.1.apk"
+      },
+      "version": "2.1.1",
+      "size": 2556181,
+      "sha256": "8f8f48badd59a1c4cd50694957b52e6dbb7dea2b40857a26509e3c0e12dfb165",
+      "minOs": "Android 5.0",
+      "package": "dk.sefblood.karincatube",
+      "signer": "sefblood-release",
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE"
+      ]
+    }
+  ],
+  "requirements": {
+    "en": [
+      "Internet connection",
+      "An Android TV remote, a keyboard or a touch screen"
+    ],
+    "tr": [
+      "İnternet bağlantısı",
+      "Android TV kumandası, klavye ya da dokunmatik ekran"
+    ],
+    "da": [
+      "Internetforbindelse",
+      "Android TV-fjernbetjening, tastatur eller touchskærm"
+    ]
+  },
+  "controls": null,
+  "saveData": null,
+  "knownIssues": null,
+  "changelog": [
+    {
+      "version": "2.1.1",
+      "date": "2026-12-24",
+      "notes": {
+        "en": [
+          "Turkish search on the TV",
+          "Connection test",
+          "Faster menu"
+        ],
+        "tr": [
+          "TV'de Türkçe arama",
+          "Bağlantı testi",
+          "Daha hızlı menü"
+        ],
+        "da": [
+          "Tyrkisk søgning på tv'et",
+          "Forbindelsestest",
+          "Hurtigere menu"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/karincatube",
+  "license": "No licence stated in the repository",
+  "credits": {
+    "en": "Videos come from official channels and public-domain archives. The app hosts no video.",
+    "tr": "Videolar resmî kanallardan ve telifsiz arşivlerden gelir. Uygulama video barındırmaz.",
+    "da": "Videoer kommer fra officielle kanaler og public domain-arkiver. Appen hoster ingen video."
+  },
+  "related": [
+    "holte-station",
+    "retrovision-danmark"
+  ]
+}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.cache/
+data/releases.json
+*.apk
+*.exe
+*.zip
+*.jks
+*.keystore
+.env*

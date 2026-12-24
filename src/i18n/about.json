@@ -1,0 +1,92 @@
+{
+  "en": [
+    [
+      "What this is",
+      "A shop window for the apps and games made by one independent developer. Everything is free. There are no ratings or reviews, because nobody has collected any honestly yet, and download numbers appear only when GitHub has counted them."
+    ],
+    [
+      "Where files come from",
+      "Every download points to a file in a public GitHub repository. Its size and SHA-256 fingerprint are written in the catalogue. When the shop is rebuilt, each file is fetched again and the build stops if a single byte has changed."
+    ],
+    [
+      "Virus scan",
+      "Before a new version is mirrored to this shop's releases, it is scanned with ClamAV, an open-source virus scanner. A clean scan lowers the risk; it is not a guarantee."
+    ],
+    [
+      "Who signed it",
+      "Android apps are signed with the developer's key. The page of each app shows the certificate fingerprint. Some apps still use a key labelled “Android Debug”; it is a real and stable key, but it does not carry a name, and we say so on the page."
+    ],
+    [
+      "What the shop knows about you",
+      "Nothing. There are no cookies, no trackers and no account. Your library and theme are stored in your own browser. Files are served by GitHub, which sees the request like any web server does."
+    ],
+    [
+      "Updates",
+      "The shop cannot update apps on your device. Add an app to your library and the shop tells you when a newer version is out, or follow the feed."
+    ],
+    [
+      "Removing or reporting something",
+      "If you find a problem, or something here that belongs to you, open an issue on GitHub."
+    ]
+  ],
+  "tr": [
+    [
+      "Burası ne",
+      "Tek bir bağımsız geliştiricinin yaptığı uygulama ve oyunların vitrini. Hepsi ücretsiz. Puan ve yorum yok, çünkü henüz dürüstçe toplanmış puan ve yorum yok. İndirme sayıları yalnız GitHub saydıysa görünür."
+    ],
+    [
+      "Dosyalar nereden geliyor",
+      "Her indirme, herkese açık bir GitHub deposundaki dosyaya gider. Boyutu ve SHA-256 parmak izi katalogda yazılıdır. Dükkân yeniden kurulurken her dosya tekrar alınır; tek bayt bile değişmişse kurulum durur."
+    ],
+    [
+      "Virüs taraması",
+      "Yeni bir sürüm bu dükkânın yayınlarına kopyalanmadan önce açık kaynaklı ClamAV ile taranır. Temiz sonuç riski azaltır ama garanti değildir."
+    ],
+    [
+      "Kim imzaladı",
+      "Android uygulamaları geliştiricinin anahtarıyla imzalıdır. Her uygulamanın sayfasında sertifika parmak izi yazar. Bazı uygulamalar hâlâ “Android Debug” adlı bir anahtar kullanıyor; gerçek ve değişmeyen bir anahtardır ama üzerinde isim yazmaz, bunu sayfada belirtiyoruz."
+    ],
+    [
+      "Dükkân senin hakkında ne biliyor",
+      "Hiçbir şey. Çerez, izleyici ve hesap yok. Kitaplığın ve teman kendi tarayıcında durur. Dosyaları GitHub sunar; her web sunucusu gibi isteği görür."
+    ],
+    [
+      "Güncellemeler",
+      "Dükkân, cihazındaki uygulamaları güncelleyemez. Uygulamayı kitaplığına ekle, yeni sürüm çıkınca dükkân söylesin; ya da akışı takip et."
+    ],
+    [
+      "Kaldırma ve bildirme",
+      "Bir sorun ya da burada sana ait bir şey bulursan GitHub'da kayıt aç."
+    ]
+  ],
+  "da": [
+    [
+      "Hvad er det her",
+      "Et udstillingsvindue for apps og spil lavet af én uafhængig udvikler. Alt er gratis. Der er ingen stjerner eller anmeldelser, for ingen har samlet ærlige ind endnu, og downloadtal vises kun, når GitHub har talt dem."
+    ],
+    [
+      "Hvor filerne kommer fra",
+      "Hver download peger på en fil i et offentligt GitHub-arkiv. Størrelse og SHA-256-fingeraftryk står i kataloget. Når butikken bygges igen, hentes hver fil på ny, og bygningen stopper, hvis en eneste byte er ændret."
+    ],
+    [
+      "Virusscanning",
+      "Før en ny version kopieres til butikkens udgivelser, scannes den med ClamAV, en virusscanner med åben kildekode. En ren scanning mindsker risikoen; den er ingen garanti."
+    ],
+    [
+      "Hvem har signeret",
+      "Android-apps er signeret med udviklerens nøgle. Hver apps side viser certifikatets fingeraftryk. Nogle apps bruger stadig en nøgle med navnet “Android Debug”; den er ægte og stabil, men bærer ikke et navn, og det skriver vi på siden."
+    ],
+    [
+      "Hvad butikken ved om dig",
+      "Ingenting. Ingen cookies, ingen sporing og ingen konto. Dit bibliotek og tema ligger i din egen browser. Filerne kommer fra GitHub, som ser forespørgslen ligesom enhver webserver."
+    ],
+    [
+      "Opdateringer",
+      "Butikken kan ikke opdatere apps på din enhed. Føj en app til dit bibliotek, så siger butikken til, når der er en ny version, eller følg feedet."
+    ],
+    [
+      "Fjern eller meld noget",
+      "Finder du en fejl eller noget, der tilhører dig, så opret en sag på GitHub."
+    ]
+  ]
+}

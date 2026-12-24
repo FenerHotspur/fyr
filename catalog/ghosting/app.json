@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "id": "ghosting",
+  "name": "GHOSTING",
+  "type": "game",
+  "developer": "sefblood",
+  "categories": [
+    "indie",
+    "retro",
+    "arcade"
+  ],
+  "tags": [
+    "platformer",
+    "puzzle",
+    "game boy",
+    "level editor",
+    "pixel art"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "2.0.1",
+  "released": "2026-12-17",
+  "updated": "2026-12-17",
+  "added": "2026-12-24",
+  "platforms": [
+    "browser"
+  ],
+  "languages": [
+    "en",
+    "tr"
+  ],
+  "accent": "#8bac0f",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 4
+  },
+  "tagline": {
+    "en": "Every death leaves a trail. Climb it.",
+    "tr": "Her ölüm bir iz bırakır. Ona tırman.",
+    "da": "Hver død efterlader et spor. Klatr op ad det."
+  },
+  "description": {
+    "en": [
+      "The old Game Boy screen smeared: whatever moved left a ghost behind. Here the ghost is solid. You are the last pixel on a forgotten handheld, and the way out of each room is up your own afterimage.",
+      "Fourteen rooms, four shades, one idea. When you are done, build your own room and share it as a short code."
+    ],
+    "tr": [
+      "Eski Game Boy ekranı iz bırakırdı: hareket eden her şeyin ardında bir hayalet kalırdı. Burada o hayalet katıdır. Unutulmuş bir el konsolundaki son pikselsin; her odadan çıkış kendi izine tırmanmaktan geçer.",
+      "On dört oda, dört ton, tek fikir. Bitirince kendi odanı kur ve kısa bir kodla paylaş."
+    ],
+    "da": [
+      "Den gamle Game Boy-skærm trak spor: alt, der bevægede sig, efterlod et spøgelse. Her er spøgelset massivt. Du er den sidste pixel på en glemt håndholdt konsol, og vejen ud går op ad dit eget efterbillede.",
+      "Fjorten rum, fire nuancer, én idé. Byg bagefter dit eget rum, og del det som en kort kode."
+    ]
+  },
+  "features": {
+    "en": [
+      "14 rooms with three stars each",
+      "Room editor with share codes",
+      "Keyboard, gamepad and touch",
+      "English and Turkish"
+    ],
+    "tr": [
+      "Her biri üç yıldızlı 14 oda",
+      "Paylaşım kodlu oda düzenleyici",
+      "Klavye, oyun kolu ve dokunmatik",
+      "İngilizce ve Türkçe"
+    ],
+    "da": [
+      "14 rum med tre stjerner hver",
+      "Rumeditor med delekoder",
+      "Tastatur, gamepad og touch",
+      "Engelsk og tyrkisk"
+    ]
+  },
+  "web": null,
+  "play": {
+    "source": {
+      "repo": "FenerHotspur/ghosting-advance",
+      "commit": "9aafd61288fa5ac385b29f3a9bb04b8f49c8694c",
+      "path": "web/ghosting-web.html"
+    },
+    "sha256": "2d4babd9aa78f95b8ff9f4d5c7fb0edba45d90cceb9046fb7ac871994002cb07",
+    "size": 109617,
+    "ratio": "800/680"
+  },
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "A current browser on a computer, tablet or phone",
+      "Works offline once loaded"
+    ],
+    "tr": [
+      "Bilgisayar, tablet ya da telefonda güncel bir tarayıcı",
+      "Yüklendikten sonra internetsiz çalışır"
+    ],
+    "da": [
+      "En opdateret browser på computer, tablet eller telefon",
+      "Virker offline, når det er hentet"
+    ]
+  },
+  "controls": {
+    "en": [
+      [
+        "← → or A D",
+        "Move"
+      ],
+      [
+        "Z, Space or ↑",
+        "Jump, hold for higher"
+      ],
+      [
+        "↓",
+        "Drop through an echo"
+      ],
+      [
+        "X or Shift",
+        "Run"
+      ],
+      [
+        "R",
+        "Restart the room"
+      ],
+      [
+        "M",
+        "Sound"
+      ]
+    ],
+    "tr": [
+      [
+        "← → ya da A D",
+        "Yürü"
+      ],
+      [
+        "Z, Boşluk ya da ↑",
+        "Zıpla, basılı tutunca daha yüksek"
+      ],
+      [
+        "↓",
+        "İzin içinden aşağı in"
+      ],
+      [
+        "X ya da Shift",
+        "Koş"
+      ],
+      [
+        "R",
+        "Odayı yeniden başlat"
+      ],
+      [
+        "M",
+        "Ses"
+      ]
+    ],
+    "da": [
+      [
+        "← → eller A D",
+        "Gå"
+      ],
+      [
+        "Z, mellemrum eller ↑",
+        "Hop, hold for at hoppe højere"
+      ],
+      [
+        "↓",
+        "Fald gennem et ekko"
+      ],
+      [
+        "X eller Shift",
+        "Løb"
+      ],
+      [
+        "R",
+        "Start rummet forfra"
+      ],
+      [
+        "M",
+        "Lyd"
+      ]
+    ]
+  },
+  "saveData": {
+    "en": "Progress is saved in this browser on this device. Clearing the browser's site data deletes it.",
+    "tr": "İlerleme bu cihazda, bu tarayıcıda saklanır. Site verilerini silersen ilerleme de silinir.",
+    "da": "Dine fremskridt gemmes i denne browser på denne enhed. De slettes, hvis du rydder browserens webstedsdata."
+  },
+  "knownIssues": null,
+  "changelog": [
+    {
+      "version": "2.0.1",
+      "date": "2026-12-17",
+      "notes": {
+        "en": [
+          "First version in this store"
+        ],
+        "tr": [
+          "Bu mağazadaki ilk sürüm"
+        ],
+        "da": [
+          "Første version i denne butik"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/ghosting-advance",
+  "license": "MIT",
+  "credits": {
+    "en": "Not affiliated with Nintendo.",
+    "tr": "Nintendo ile bağı yoktur.",
+    "da": "Ikke tilknyttet Nintendo."
+  },
+  "related": [
+    "ghosting-advance",
+    "echoes-of-sjaelland"
+  ]
+}

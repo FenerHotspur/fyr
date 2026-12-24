@@ -1,0 +1,68 @@
+{
+  "en": {
+    "android-tv": [
+      "Open this page on the TV's browser, or send the APK to the TV with a USB stick or an app such as Send Files to TV.",
+      "Open the file. Android asks whether you allow this app to install others. Allow it for the app you opened the file with.",
+      "Choose Install. The app appears among your apps.",
+      "For an update, install the new file on top. Your settings stay."
+    ],
+    "android": [
+      "Download the APK on your phone and open it from the notification or the Files app.",
+      "Android asks whether you allow installs from this source. Allow it for your browser only.",
+      "Choose Install.",
+      "Afterwards you can take the permission away again under Settings, Apps, Special access."
+    ],
+    "web": [
+      "Open the web version. Nothing needs to be installed.",
+      "To keep it at hand, choose Install or Add to Home Screen in your browser's menu."
+    ],
+    "browser": [
+      "Choose Play. The game loads on its own page.",
+      "Use Full screen for the best view. On a phone, turn it to match the game."
+    ]
+  },
+  "tr": {
+    "android-tv": [
+      "Bu sayfayı TV'nin tarayıcısında aç ya da APK'yı USB bellekle veya Send Files to TV gibi bir uygulamayla TV'ye gönder.",
+      "Dosyayı aç. Android, bu uygulamanın başka uygulama kurmasına izin verip vermediğini sorar. Dosyayı açtığın uygulama için izin ver.",
+      "Yükle'yi seç. Uygulama, uygulamalarının arasında görünür.",
+      "Güncellemek için yeni dosyayı üstüne kur. Ayarların kalır."
+    ],
+    "android": [
+      "APK'yı telefonuna indir; bildirimden ya da Dosyalar uygulamasından aç.",
+      "Android bu kaynaktan kuruluma izin verip vermediğini sorar. Yalnız tarayıcın için izin ver.",
+      "Yükle'yi seç.",
+      "Sonra bu izni Ayarlar, Uygulamalar, Özel erişim altından geri alabilirsin."
+    ],
+    "web": [
+      "Web sürümünü aç. Kurulacak bir şey yok.",
+      "Elinin altında dursun istersen tarayıcı menüsünden Yükle ya da Ana ekrana ekle'yi seç."
+    ],
+    "browser": [
+      "Oyna'yı seç. Oyun kendi sayfasında açılır.",
+      "En iyi görüntü için Tam ekran'ı kullan. Telefonu oyuna göre çevir."
+    ]
+  },
+  "da": {
+    "android-tv": [
+      "Åbn siden i tv'ets browser, eller send APK-filen til tv'et med et USB-stik eller en app som Send Files to TV.",
+      "Åbn filen. Android spørger, om appen må installere andre apps. Tillad det for den app, du åbnede filen med.",
+      "Vælg Installer. Appen dukker op blandt dine apps.",
+      "Når du opdaterer, installerer du den nye fil oven i. Dine indstillinger bliver."
+    ],
+    "android": [
+      "Hent APK-filen på telefonen, og åbn den fra notifikationen eller Filer.",
+      "Android spørger, om du tillader installation fra denne kilde. Tillad det kun for din browser.",
+      "Vælg Installer.",
+      "Bagefter kan du fjerne tilladelsen igen under Indstillinger, Apps, Særlig adgang."
+    ],
+    "web": [
+      "Åbn webversionen. Intet skal installeres.",
+      "Vil du have den ved hånden, så vælg Installer eller Føj til startskærm i browserens menu."
+    ],
+    "browser": [
+      "Vælg Spil. Spillet åbner på sin egen side.",
+      "Brug Fuld skærm for det bedste billede. Vend telefonen, så den passer til spillet."
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "download-manager",
+  "name": "Download Manager",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "download-managers"
+  ],
+  "tags": [
+    "downloads",
+    "browser extension",
+    "queue",
+    "video"
+  ],
+  "status": "preparing",
+  "price": "free",
+  "version": "3.0.0",
+  "released": null,
+  "updated": "2026-12-24",
+  "added": "2026-12-24",
+  "platforms": [
+    "windows"
+  ],
+  "languages": [
+    "tr"
+  ],
+  "accent": "#1b5fe0",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 2
+  },
+  "tagline": {
+    "en": "Big files, split up and picked up again",
+    "tr": "Büyük dosyalar parça parça, kaldığı yerden",
+    "da": "Store filer, delt op og genoptaget"
+  },
+  "description": {
+    "en": [
+      "A Windows download manager with a queue, a speed limit, resume and a Chrome extension. It downloads media you are allowed to download and does not bypass DRM, sign-ins or paywalls."
+    ],
+    "tr": [
+      "Kuyruk, hız sınırı, kaldığı yerden sürdürme ve Chrome eklentisi olan bir Windows indirme yöneticisi. İndirme hakkın olan içerik içindir; DRM, giriş ya da ödeme duvarı aşmaz."
+    ],
+    "da": [
+      "En downloadmanager til Windows med kø, hastighedsgrænse, genoptagelse og Chrome-udvidelse. Den henter materiale, du har ret til, og omgår ikke DRM, login eller betalingsmure."
+    ]
+  },
+  "features": {
+    "en": [
+      "Up to eight connections per file",
+      "Queue and speed limit",
+      "Chrome extension"
+    ],
+    "tr": [
+      "Dosya başına sekiz bağlantıya kadar",
+      "Kuyruk ve hız sınırı",
+      "Chrome eklentisi"
+    ],
+    "da": [
+      "Op til otte forbindelser pr. fil",
+      "Kø og hastighedsgrænse",
+      "Chrome-udvidelse"
+    ]
+  },
+  "web": null,
+  "play": null,
+  "downloads": [],
+  "requirements": null,
+  "controls": null,
+  "saveData": null,
+  "knownIssues": null,
+  "changelog": [],
+  "repo": null,
+  "license": "All rights reserved by the developer",
+  "credits": null,
+  "related": [
+    "qbit-remote"
+  ]
+}

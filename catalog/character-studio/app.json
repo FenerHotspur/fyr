@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "character-studio",
+  "name": "Character Studio",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "3d-development",
+    "game-development",
+    "creative"
+  ],
+  "tags": [
+    "3d",
+    "rigging",
+    "animation",
+    "blender",
+    "glb",
+    "fbx"
+  ],
+  "status": "preparing",
+  "price": "free",
+  "version": "1.0.0",
+  "released": null,
+  "updated": "2026-12-24",
+  "added": "2026-12-24",
+  "platforms": [
+    "windows"
+  ],
+  "languages": [
+    "tr",
+    "en"
+  ],
+  "accent": "#2442c8",
+  "media": {
+    "icon": "icon.svg",
+    "cover": "cover.webp",
+    "screenshots": 3
+  },
+  "tagline": {
+    "en": "Describe a person, get a rigged character",
+    "tr": "Kişiyi anlat, kemikli karakterini al",
+    "da": "Beskriv en person, og få en rigget figur"
+  },
+  "description": {
+    "en": [
+      "Build a 3D character from a sentence or with sliders, dress it, give it one of 83 movements and export it for a game engine. Blender does the final export on your own computer."
+    ],
+    "tr": [
+      "Bir cümleyle ya da kaydırıcılarla 3B karakter kur, giydir, 83 hareketten birini ver ve oyun motoruna aktar. Son aktarımı kendi bilgisayarındaki Blender yapar."
+    ],
+    "da": [
+      "Byg en 3D-figur ud fra en sætning eller med skydere, giv den tøj og en af 83 bevægelser, og eksportér den til en spilmotor. Blender klarer eksporten på din egen computer."
+    ]
+  },
+  "features": {
+    "en": [
+      "Faces, bodies, hair and clothes",
+      "83 movements on one skeleton",
+      "GLB and FBX export"
+    ],
+    "tr": [
+      "Yüz, beden, saç ve kıyafet",
+      "Tek iskelette 83 hareket",
+      "GLB ve FBX aktarma"
+    ],
+    "da": [
+      "Ansigter, kroppe, hår og tøj",
+      "83 bevægelser på ét skelet",
+      "Eksport til GLB og FBX"
+    ]
+  },
+  "web": null,
+  "play": null,
+  "downloads": [],
+  "requirements": null,
+  "controls": null,
+  "saveData": null,
+  "knownIssues": null,
+  "changelog": [],
+  "repo": null,
+  "license": "All rights reserved by the developer",
+  "credits": null,
+  "related": [
+    "voice-studio"
+  ]
+}

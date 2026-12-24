@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "id": "anttube-one",
+  "name": "AntTube One",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "utilities",
+    "media"
+  ],
+  "tags": [
+    "launcher",
+    "home screen",
+    "android tv",
+    "themes",
+    "lightweight"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "2.4",
+  "released": "2026-12-09",
+  "updated": "2026-12-09",
+  "added": "2026-12-24",
+  "platforms": [
+    "android-tv"
+  ],
+  "languages": [
+    "en"
+  ],
+  "accent": "#e8b04a",
+  "media": {
+    "icon": "icon.svg",
+    "cover": "cover.webp",
+    "screenshots": 6
+  },
+  "tagline": {
+    "en": "A 200 KB home screen for tired televisions",
+    "tr": "Yorgun televizyonlar için 200 KB'lık ana ekran",
+    "da": "En startskærm på 200 KB til trætte fjernsyn"
+  },
+  "description": {
+    "en": [
+      "AntTube One replaces the crowded Android TV home screen with your apps and nothing else. Six themes change the whole room, from a frosted glass shelf to a private cinema.",
+      "It starts in about a third of a second on a 1.8 GB television. When Android does not allow something, the screen says so instead of pretending."
+    ],
+    "tr": [
+      "AntTube One, kalabalık Android TV ana ekranının yerine yalnız uygulamalarını koyar. Altı tema bütün havayı değiştirir: buzlu cam raftan özel sinemaya.",
+      "1,8 GB bellekli bir televizyonda saniyenin üçte birinde açılır. Android bir şeye izin vermiyorsa ekran bunu açıkça söyler."
+    ],
+    "da": [
+      "AntTube One erstatter den overfyldte Android TV-startskærm med dine apps og intet andet. Seks temaer ændrer hele rummet, fra matteret glas til privat biograf.",
+      "Den starter på cirka et tredjedels sekund på et tv med 1,8 GB. Når Android ikke tillader noget, står det på skærmen."
+    ]
+  },
+  "features": {
+    "en": [
+      "Six themes, switched in about 0.1 seconds",
+      "App Switcher on a long MENU press",
+      "Control Center for sources, sound, picture and network",
+      "No ads, no accounts, no background services",
+      "Open source"
+    ],
+    "tr": [
+      "Yaklaşık 0,1 saniyede değişen altı tema",
+      "MENU'ye uzun basınca uygulama değiştirici",
+      "Kaynak, ses, görüntü ve ağ için denetim merkezi",
+      "Reklam, hesap ve arka plan hizmeti yok",
+      "Açık kaynak"
+    ],
+    "da": [
+      "Seks temaer, der skifter på cirka 0,1 sekund",
+      "App-skifter ved langt tryk på MENU",
+      "Kontrolcenter til kilder, lyd, billede og netværk",
+      "Ingen reklamer, konti eller baggrundstjenester",
+      "Open source"
+    ]
+  },
+  "web": null,
+  "play": null,
+  "downloads": [
+    {
+      "platform": "android-tv",
+      "kind": "apk",
+      "file": "AntTubeOne-2.4.apk",
+      "source": {
+        "repo": "FenerHotspur/anttube-one",
+        "commit": "4e15ba8ed05c61f9dc3e4af0b711adc06042e6d2",
+        "path": "downloads/AntTubeOne-2.4.apk"
+      },
+      "version": "2.4",
+      "size": 207820,
+      "sha256": "71743685ee61d87ad36d54fa9a4a6368391673dbda22554dc0751776bd8d209c",
+      "minOs": "Android 7.0",
+      "package": "dk.anttube.one",
+      "signer": "sefblood-debug-key",
+      "permissions": [
+        "PACKAGE_USAGE_STATS",
+        "ACCESS_NETWORK_STATE",
+        "ACCESS_WIFI_STATE"
+      ]
+    }
+  ],
+  "requirements": {
+    "en": [
+      "Android TV 7 to 14",
+      "Usage access, only if you want the App Switcher"
+    ],
+    "tr": [
+      "Android TV 7–14",
+      "Uygulama değiştirici için kullanım erişimi (isteğe bağlı)"
+    ],
+    "da": [
+      "Android TV 7 til 14",
+      "Brugsadgang, kun hvis du vil bruge app-skifteren"
+    ]
+  },
+  "controls": null,
+  "saveData": null,
+  "knownIssues": {
+    "en": [
+      "Android 14 does not let a launcher close other apps. Removing a card only removes the card."
+    ],
+    "tr": [
+      "Android 14, ana ekran uygulamasının başka uygulamaları kapatmasına izin vermiyor. Kartı kaldırmak yalnız kartı kaldırır."
+    ],
+    "da": [
+      "Android 14 lader ikke en launcher lukke andre apps. Når du fjerner et kort, forsvinder kun kortet."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "2.4",
+      "date": "2026-12-09",
+      "notes": {
+        "en": [
+          "One tile style for every app",
+          "Recently used apps come first in the Glass theme"
+        ],
+        "tr": [
+          "Bütün uygulamalar için tek kutu tarzı",
+          "Glass temasında son kullanılanlar önde"
+        ],
+        "da": [
+          "Samme fliser til alle apps",
+          "Senest brugte apps først i Glass-temaet"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/anttube-one",
+  "license": "MIT",
+  "credits": null,
+  "related": [
+    "retrovision-danmark",
+    "holte-station",
+    "future-television"
+  ]
+}

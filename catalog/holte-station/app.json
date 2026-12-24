@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "id": "holte-station",
+  "name": "Holte Station",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "media"
+  ],
+  "tags": [
+    "retro tv",
+    "danish",
+    "youtube",
+    "iptv",
+    "teletext",
+    "crt",
+    "vhs",
+    "plex"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "9.0.1",
+  "released": "2026-11-30",
+  "updated": "2026-12-24",
+  "added": "2026-12-24",
+  "platforms": [
+    "android-tv",
+    "web"
+  ],
+  "languages": [
+    "da",
+    "en",
+    "es"
+  ],
+  "accent": "#ff2e63",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 3
+  },
+  "tagline": {
+    "en": "Retro television that never stops",
+    "tr": "Hiç durmayan retro televizyon",
+    "da": "Retro-tv, der aldrig stopper"
+  },
+  "description": {
+    "en": [
+      "Turn it on and something is already playing. Holte Station gives Danish YouTube, archive films, live television and radio fixed channel numbers, like an old set with a very long dial.",
+      "The menu is Teletext: type 100 for the index, 200 for channels. The picture can look like a CRT, a worn VHS tape or Super 8."
+    ],
+    "tr": [
+      "Açınca bir şey çoktan oynuyor olur. Holte Station; Danca YouTube'u, arşiv filmlerini, canlı televizyonu ve radyoyu sabit kanal numaralarına yerleştirir.",
+      "Menüsü teletekst: dizin için 100, kanallar için 200 yaz. Görüntü tüplü televizyona, yıpranmış VHS'e ya da Super 8'e benzeyebilir."
+    ],
+    "da": [
+      "Tænd, og der kører allerede noget. Holte Station giver dansk YouTube, arkivfilm, live-tv og radio faste kanalnumre som på et gammelt fjernsyn.",
+      "Menuen er tekst-tv: tast 100 for indeks og 200 for kanaler. Billedet kan ligne CRT, slidt VHS eller Super 8."
+    ]
+  },
+  "features": {
+    "en": [
+      "Fixed channel numbers for every theme",
+      "Search channels and programmes with the remote",
+      "CRT, VHS, black-and-white and Super 8 picture filters",
+      "Your own M3U lists and XMLTV guides",
+      "VHS Video Store for your own Plex films",
+      "Sleep timer, favourites and history"
+    ],
+    "tr": [
+      "Her tema için sabit kanal numarası",
+      "Kumandayla kanal ve program arama",
+      "CRT, VHS, siyah beyaz ve Super 8 görüntü süzgeçleri",
+      "Kendi M3U listelerin ve XMLTV rehberlerin",
+      "Kendi Plex filmlerin için VHS dükkânı",
+      "Uyku zamanlayıcısı, favoriler ve geçmiş"
+    ],
+    "da": [
+      "Faste kanalnumre til hvert tema",
+      "Søg kanaler og programmer med fjernbetjeningen",
+      "Billedfiltre: CRT, VHS, sort/hvid og Super 8",
+      "Egne M3U-lister og XMLTV-guider",
+      "VHS-butik til dine egne Plex-film",
+      "Sleep-timer, favoritter og historik"
+    ]
+  },
+  "web": "https://fenerhotspur.github.io/anttube/",
+  "play": null,
+  "downloads": [
+    {
+      "platform": "android-tv",
+      "kind": "apk",
+      "file": "HolteStation-v9.0.1-gh.apk",
+      "source": {
+        "repo": "FenerHotspur/anttube",
+        "commit": "cb3f858cafae84ab70a768ea80dcc6f6c3b945ea",
+        "path": "download/HolteStation-v9.0.1-gh.apk"
+      },
+      "version": "9.0.1",
+      "size": 3306360,
+      "sha256": "91bbd5bb74db70333b4ecfd1dccc7b47d7eced9d442b3df922a96f753f34df95",
+      "minOs": "Android 5.0",
+      "package": "dk.sefblood.danishanttube",
+      "signer": "sefblood-release",
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE"
+      ]
+    }
+  ],
+  "requirements": {
+    "en": [
+      "Internet connection",
+      "An Android TV remote, a keyboard or a touch screen"
+    ],
+    "tr": [
+      "İnternet bağlantısı",
+      "Android TV kumandası, klavye ya da dokunmatik ekran"
+    ],
+    "da": [
+      "Internetforbindelse",
+      "Android TV-fjernbetjening, tastatur eller touchskærm"
+    ]
+  },
+  "controls": null,
+  "saveData": null,
+  "knownIssues": {
+    "en": [
+      "Some Danish live channels do not play in the app (DR1, DR2, DR Ramasjang and others). They are marked in the channel list.",
+      "Plex works best in the Android TV app."
+    ],
+    "tr": [
+      "Bazı Danca canlı kanallar uygulamada açılmıyor (DR1, DR2, DR Ramasjang ve başkaları). Kanal listesinde işaretlidirler.",
+      "Plex en iyi Android TV uygulamasında çalışır."
+    ],
+    "da": [
+      "Nogle danske live-kanaler virker ikke i appen (DR1, DR2, DR Ramasjang m.fl.). De er mærket i kanallisten.",
+      "Plex virker bedst i Android TV-appen."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "9.0.1",
+      "date": "2026-12-24",
+      "notes": {
+        "en": [
+          "Menus react faster, most of all in the console styles",
+          "Search on the TV with an on-screen keyboard",
+          "Connection test, and the channel resumes when the network returns"
+        ],
+        "tr": [
+          "Menüler daha hızlı, en çok konsol tarzlarında",
+          "TV'de ekran klavyesiyle arama",
+          "Bağlantı testi; ağ gelince kanal kaldığı yerden sürer"
+        ],
+        "da": [
+          "Hurtigere menuer, især i konsol-stilene",
+          "Søgning på tv'et med skærmtastatur",
+          "Forbindelsestest, og kanalen fortsætter, når nettet er tilbage"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/anttube",
+  "license": "No licence stated in the repository",
+  "credits": {
+    "en": "Videos come from official YouTube channels and public archives. The app hosts no video.",
+    "tr": "Videolar resmî YouTube kanallarından ve açık arşivlerden gelir. Uygulama video barındırmaz.",
+    "da": "Videoer kommer fra officielle YouTube-kanaler og åbne arkiver. Appen hoster ingen video."
+  },
+  "related": [
+    "holte-doer",
+    "karincatube",
+    "retrovision-danmark"
+  ]
+}

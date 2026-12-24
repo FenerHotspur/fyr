@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "id": "retrovision-danmark",
+  "name": "RetroVision Danmark",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "media"
+  ],
+  "tags": [
+    "retro tv",
+    "danish",
+    "vhs",
+    "plex",
+    "teletext",
+    "iptv",
+    "archive"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "2.4.0",
+  "released": "2026-12-13",
+  "updated": "2026-12-23",
+  "added": "2026-12-24",
+  "platforms": [
+    "android-tv",
+    "web"
+  ],
+  "languages": [
+    "da"
+  ],
+  "accent": "#c9a24b",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 3
+  },
+  "tagline": {
+    "en": "Television from a future that never came",
+    "tr": "Hiç gelmeyen bir gelecekten televizyon",
+    "da": "Fjernsyn fra en fremtid, der aldrig kom"
+  },
+  "description": {
+    "en": [
+      "RetroVision runs its own channels around the clock, with programmes, breaks, a guide and a test card at night. Films come from the Internet Archive and, if you have one, your Plex library.",
+      "Go into the VHS shop, take a tape off the shelf and rent it. It is written in plain Java without third-party libraries, so it stays quick on slow televisions."
+    ],
+    "tr": [
+      "RetroVision kendi kanallarını gece gündüz yayınlar: program, ara, rehber ve gece test ekranı. Filmler Internet Archive'dan ve varsa Plex kitaplığından gelir.",
+      "VHS dükkânına gir, raftan bir kaset al ve kirala. Hazır kitaplık kullanmadan sade Java ile yazıldı; yavaş televizyonlarda da hızlı kalır."
+    ],
+    "da": [
+      "RetroVision sender sine egne kanaler døgnet rundt med programmer, pauser, guide og testbillede om natten. Filmene kommer fra Internet Archive og fra dit eget Plex-bibliotek, hvis du har et.",
+      "Gå ind i VHS-butikken, tag et bånd ned og lej det. Appen er skrevet i ren Java uden tredjepartsbiblioteker, så den er hurtig på langsomme tv."
+    ]
+  },
+  "features": {
+    "en": [
+      "Round-the-clock channels RV1 to RV4",
+      "VHS shop with real shelves and 48-hour rentals",
+      "Teletext with weather, news and programmes",
+      "TV guide with reminders",
+      "Live TV from your own M3U list",
+      "Profiles with child lock and daily screen time"
+    ],
+    "tr": [
+      "Gün boyu yayında RV1–RV4 kanalları",
+      "Gerçek raflı, 48 saat kiralamalı VHS dükkânı",
+      "Hava, haber ve programlı teletekst",
+      "Hatırlatıcılı TV rehberi",
+      "Kendi M3U listenden canlı TV",
+      "Çocuk kilitli ve günlük süreli profiller"
+    ],
+    "da": [
+      "Døgnkanaler RV1 til RV4",
+      "VHS-butik med hylder og 48 timers leje",
+      "Tekst-tv med vejr, nyheder og programmer",
+      "Tv-guide med påmindelser",
+      "Live-tv fra din egen M3U-liste",
+      "Profiler med børnelås og daglig skærmtid"
+    ]
+  },
+  "web": "https://fenerhotspur.github.io/RetroVision-Danmark/",
+  "play": null,
+  "downloads": [
+    {
+      "platform": "android-tv",
+      "kind": "apk",
+      "file": "RetroVisionDanmark-2.4.0.apk",
+      "source": {
+        "repo": "FenerHotspur/RetroVision-Danmark",
+        "commit": "e8f9d625edbc0742587aae41f6c5653607213c28",
+        "path": "release/arkiv/RetroVisionDanmark-2.4.0.apk"
+      },
+      "version": "2.4.0",
+      "size": 684051,
+      "sha256": "a07456b58e5a4c5b20f8f4b59e8b07649d0543145d2834a5bdd298809c26968d",
+      "minOs": "Android 7.0",
+      "package": "dk.sefblood.retrovision",
+      "signer": "sefblood-debug-key",
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "READ_EPG_DATA",
+        "WRITE_EPG_DATA",
+        "READ_EXTERNAL_STORAGE",
+        "READ_MEDIA_VIDEO"
+      ]
+    }
+  ],
+  "requirements": {
+    "en": [
+      "Internet connection",
+      "A remote with arrow keys",
+      "Tested on a Thomson 4K Android TV and Chromecast with Google TV (Android 14)"
+    ],
+    "tr": [
+      "İnternet bağlantısı",
+      "Yön tuşlu kumanda",
+      "Thomson 4K Android TV ve Google TV'li Chromecast'te (Android 14) denendi"
+    ],
+    "da": [
+      "Internetforbindelse",
+      "Fjernbetjening med piletaster",
+      "Testet på Thomson 4K Android TV og Chromecast med Google TV (Android 14)"
+    ]
+  },
+  "controls": null,
+  "saveData": null,
+  "knownIssues": {
+    "en": [
+      "Shelf screens can scroll unevenly on slow TV chips.",
+      "Endless TV, themes and profiles are only in the Android TV app."
+    ],
+    "tr": [
+      "Raflı ekranlar yavaş TV işlemcilerinde takılarak kayabilir.",
+      "Sonsuz TV, temalar ve profiller yalnız Android TV uygulamasında var."
+    ],
+    "da": [
+      "Hyldeskærme kan rulle ujævnt på langsomme tv-chips.",
+      "Endeløs TV, temaer og profiler findes kun i Android TV-appen."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "2.4.0",
+      "date": "2026-12-23",
+      "notes": {
+        "en": [
+          "All tapes, cases and shelves are now rendered 3D models",
+          "System status page with repair",
+          "Teletext works with the Chromecast remote"
+        ],
+        "tr": [
+          "Bütün kasetler, kutular ve raflar 3B modelden",
+          "Onarımlı sistem durumu sayfası",
+          "Teletekst Chromecast kumandasıyla çalışıyor"
+        ],
+        "da": [
+          "Alle bånd, æsker og hylder er nu renderede 3D-modeller",
+          "Systemstatus med reparation",
+          "Tekst-tv virker med Chromecast-fjernbetjeningen"
+        ]
+      }
+    },
+    {
+      "version": "2.3.0",
+      "date": "2026-12-22",
+      "notes": {
+        "en": [
+          "Yvonnes Video store with search and collections",
+          "New shelves on the home screen"
+        ],
+        "tr": [
+          "Aramalı ve koleksiyonlu Yvonnes Video dükkânı",
+          "Ana ekranda yeni raflar"
+        ],
+        "da": [
+          "Yvonnes Video med søgning og samlinger",
+          "Nye hylder på startskærmen"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/RetroVision-Danmark",
+  "license": "No licence stated in the repository",
+  "credits": {
+    "en": "Archive films: Internet Archive (public domain).",
+    "tr": "Arşiv filmleri: Internet Archive (telifsiz).",
+    "da": "Arkivfilm: Internet Archive (public domain)."
+  },
+  "related": [
+    "holte-station",
+    "anttube-one",
+    "future-television"
+  ]
+}

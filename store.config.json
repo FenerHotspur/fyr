@@ -1,0 +1,33 @@
+{
+  "name": "FYR",
+  "url": "https://fenerhotspur.github.io/fyr/",
+  "repo": "FenerHotspur/fyr",
+  "languages": ["en", "tr", "da"],
+  "featured": ["echoes-of-sjaelland", "retrovision-danmark", "ghosting"],
+  "allowedSourceOwners": ["FenerHotspur"],
+  "allowedHosts": ["github.com", "raw.githubusercontent.com", "fenerhotspur.github.io", "sefkanarikan.dk"],
+  "developers": {
+    "sefblood": {
+      "name": "SefBlood",
+      "url": "https://sefkanarikan.dk/",
+      "github": "https://github.com/FenerHotspur",
+      "about": {
+        "en": "Independent developer in Denmark. Makes retro television, small games and tools for his own use first, then shares them.",
+        "tr": "Danimarka'da yaşayan bağımsız geliştirici. Retro televizyon, küçük oyunlar ve araçları önce kendisi için yapar, sonra paylaşır.",
+        "da": "Uafhængig udvikler i Danmark. Laver retro-tv, små spil og værktøjer til sig selv først og deler dem bagefter."
+      }
+    }
+  },
+  "signers": {
+    "sefblood-release": {
+      "sha256": "b376d14840a39ec27fd1485849de1be2076f68c00af1f6e8a4521a2959d1cfdd",
+      "subject": "Karli Ekran, SefBlood",
+      "kind": "release"
+    },
+    "sefblood-debug-key": {
+      "sha256": "bbecf482d4752e9576807f7411b2eafdc62da799d53578c3fbfa7cff7115f431",
+      "subject": "Android Debug",
+      "kind": "debug"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "app": {
+    "ai": {"en": "AI applications", "tr": "Yapay zekâ", "da": "AI-programmer"},
+    "3d-development": {"en": "3D development", "tr": "3B geliştirme", "da": "3D-udvikling"},
+    "game-development": {"en": "Game development", "tr": "Oyun geliştirme", "da": "Spiludvikling"},
+    "audio-video": {"en": "Audio and video", "tr": "Ses ve video", "da": "Lyd og video"},
+    "download-managers": {"en": "Download managers", "tr": "İndirme yöneticileri", "da": "Downloadmanagere"},
+    "productivity": {"en": "Productivity", "tr": "Üretkenlik", "da": "Produktivitet"},
+    "media": {"en": "Media and television", "tr": "Medya ve televizyon", "da": "Medier og tv"},
+    "creative": {"en": "Creative software", "tr": "Yaratıcı yazılımlar", "da": "Kreativ software"},
+    "developer-tools": {"en": "Developer tools", "tr": "Geliştirici araçları", "da": "Udviklerværktøjer"},
+    "utilities": {"en": "Utilities", "tr": "Yardımcı araçlar", "da": "Hjælpeprogrammer"},
+    "experimental": {"en": "Experiments", "tr": "Denemeler", "da": "Eksperimenter"}
+  },
+  "game": {
+    "indie": {"en": "Indie", "tr": "Bağımsız", "da": "Indie"},
+    "arcade": {"en": "Arcade", "tr": "Arcade", "da": "Arcade"},
+    "strategy": {"en": "Strategy", "tr": "Strateji", "da": "Strategi"},
+    "simulation": {"en": "Simulation", "tr": "Simülasyon", "da": "Simulation"},
+    "adventure": {"en": "Adventure", "tr": "Macera", "da": "Eventyr"},
+    "retro": {"en": "Retro", "tr": "Retro", "da": "Retro"},
+    "casual": {"en": "Casual", "tr": "Hafif oyunlar", "da": "Casual"},
+    "experimental": {"en": "Experimental", "tr": "Deneysel", "da": "Eksperimentelt"}
+  }
+}

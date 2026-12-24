@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "id": "future-television",
+  "name": "Future Television",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "experimental",
+    "media"
+  ],
+  "tags": [
+    "android tv",
+    "prototype",
+    "compose",
+    "interface"
+  ],
+  "status": "experimental",
+  "price": "free",
+  "version": "0.4",
+  "released": "2026-12-23",
+  "updated": "2026-12-23",
+  "added": "2026-12-24",
+  "platforms": [
+    "android-tv"
+  ],
+  "languages": [
+    "en"
+  ],
+  "accent": "#6b5b95",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 5
+  },
+  "tagline": {
+    "en": "Nine rooms instead of rows of apps",
+    "tr": "Uygulama sıraları yerine dokuz oda",
+    "da": "Ni rum i stedet for rækker af apps"
+  },
+  "description": {
+    "en": [
+      "A study of what a television could feel like without app rows. Nine spaces lie on one plane around NOW; press past an edge and the view glides into the next.",
+      "This is a prototype. Navigation, settings and favourites are real. Titles, playback and profiles are placeholders."
+    ],
+    "tr": [
+      "Uygulama sıraları olmasa televizyon nasıl olurdu? Dokuz alan, ŞİMDİ'nin çevresinde tek bir düzlemde durur; kenardan ileri basınca görüntü yandakine kayar.",
+      "Bu bir ilk örnektir. Gezinme, ayarlar ve favoriler gerçek; yapımlar, oynatma ve profiller temsilîdir."
+    ],
+    "da": [
+      "Et studie i, hvordan et fjernsyn kunne føles uden rækker af apps. Ni rum ligger på én flade omkring NU; tryk ud over kanten, og billedet glider videre.",
+      "Det er en prototype. Navigation, indstillinger og favoritter er ægte. Titler, afspilning og profiler er pladsholdere."
+    ]
+  },
+  "features": {
+    "en": [
+      "Nine connected spaces with no menus",
+      "Ambient screens when nobody is watching",
+      "Motion can be reduced"
+    ],
+    "tr": [
+      "Menüsüz, birbirine bağlı dokuz alan",
+      "Kimse izlemezken ortam ekranları",
+      "Hareketler azaltılabilir"
+    ],
+    "da": [
+      "Ni forbundne rum uden menuer",
+      "Stemningsskærme, når ingen ser med",
+      "Bevægelse kan dæmpes"
+    ]
+  },
+  "web": null,
+  "play": null,
+  "downloads": [
+    {
+      "platform": "android-tv",
+      "kind": "apk",
+      "file": "FutureTelevision-0.4.apk",
+      "source": {
+        "repo": "FenerHotspur/future-television",
+        "commit": "42119e6fea913a968c06738a6e1eef3ca2c4552d",
+        "path": "release/FutureTelevision-0.4.apk"
+      },
+      "version": "0.4",
+      "size": 1843686,
+      "sha256": "6e1af4ac50641cefdb0643a6cc29cd5bd13a082f19ef79a0fa72617877e735a6",
+      "minOs": "Android 7.0",
+      "package": "dk.sefblood.futuretelevision",
+      "signer": "sefblood-debug-key",
+      "permissions": [
+        "INTERNET",
+        "ACCESS_NETWORK_STATE",
+        "READ_EPG_DATA"
+      ]
+    }
+  ],
+  "requirements": {
+    "en": [
+      "An Android TV with a remote"
+    ],
+    "tr": [
+      "Kumandalı bir Android TV"
+    ],
+    "da": [
+      "Et Android TV med fjernbetjening"
+    ]
+  },
+  "controls": null,
+  "saveData": null,
+  "knownIssues": {
+    "en": [
+      "Prototype: titles and playback are placeholders.",
+      "The screenshots are rendered previews with sample content."
+    ],
+    "tr": [
+      "İlk örnek: yapımlar ve oynatma temsilî.",
+      "Ekran görüntüleri örnek içerikli önizlemelerdir."
+    ],
+    "da": [
+      "Prototype: titler og afspilning er pladsholdere.",
+      "Skærmbillederne er renderede eksempler med prøveindhold."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "0.4",
+      "date": "2026-12-23",
+      "notes": {
+        "en": [
+          "First version in this store"
+        ],
+        "tr": [
+          "Bu mağazadaki ilk sürüm"
+        ],
+        "da": [
+          "Første version i denne butik"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/future-television",
+  "license": "All rights reserved by the developer",
+  "credits": null,
+  "related": [
+    "retrovision-danmark",
+    "anttube-one"
+  ]
+}

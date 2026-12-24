@@ -1,0 +1,240 @@
+{
+  "schema": 1,
+  "id": "echoes-of-sjaelland",
+  "name": "Echoes of Sjælland",
+  "type": "game",
+  "developer": "sefblood",
+  "categories": [
+    "indie",
+    "adventure"
+  ],
+  "tags": [
+    "action rpg",
+    "time travel",
+    "vikings",
+    "frederiksberg",
+    "crafting",
+    "pixel art"
+  ],
+  "status": "beta",
+  "price": "free",
+  "version": "0.1",
+  "released": "2026-12-16",
+  "updated": "2026-12-16",
+  "added": "2026-12-24",
+  "platforms": [
+    "browser"
+  ],
+  "languages": [
+    "da",
+    "en",
+    "tr"
+  ],
+  "accent": "#5f8a2f",
+  "media": {
+    "icon": "icon.webp",
+    "cover": "cover.webp",
+    "screenshots": 5
+  },
+  "tagline": {
+    "en": "One park, two ages, a thousand years apart",
+    "tr": "Bir park, iki çağ, arada bin yıl",
+    "da": "Én park, to tider, tusind år imellem"
+  },
+  "description": {
+    "en": [
+      "Stand by the Cisterns in Frederiksberg, press one button and the lawn turns into a Viking village. What you move in the past changes what you find today.",
+      "An action adventure with a sword, a bow, a glider and a workshop where Ulf turns scrap into something useful. The first chapters take you from Frederiksberg to Valby."
+    ],
+    "tr": [
+      "Frederiksberg'deki Sarnıçların yanında dur, bir tuşa bas; çimenlik Viking köyüne dönüşsün. Geçmişte değiştirdiğin şey bugün bulduğunu değiştirir.",
+      "Kılıcı, yayı, rüzgâr kanadı ve Ulf'un hurdadan işe yarar şeyler yaptığı atölyesiyle bir aksiyon macerası. İlk bölümler Frederiksberg'den Valby'ye uzanıyor."
+    ],
+    "da": [
+      "Stil dig ved Cisternerne på Frederiksberg, tryk på én knap, og plænen bliver til en vikingelandsby. Det, du flytter i fortiden, ændrer det, du finder i dag.",
+      "Et actioneventyr med sværd, bue, svæver og et værksted, hvor Ulf gør skrammel brugbart. De første kapitler går fra Frederiksberg til Valby."
+    ]
+  },
+  "features": {
+    "en": [
+      "Shift between today and the Viking Age",
+      "Sword, bow, glider and crafting",
+      "Danish, English and Turkish",
+      "Keyboard, gamepad and touch"
+    ],
+    "tr": [
+      "Bugün ile Viking Çağı arasında geçiş",
+      "Kılıç, yay, süzülme ve üretim",
+      "Danca, İngilizce ve Türkçe",
+      "Klavye, oyun kolu ve dokunmatik"
+    ],
+    "da": [
+      "Skift mellem nutid og vikingetid",
+      "Sværd, bue, svæver og håndværk",
+      "Dansk, engelsk og tyrkisk",
+      "Tastatur, gamepad og touch"
+    ]
+  },
+  "web": null,
+  "play": {
+    "source": {
+      "repo": "FenerHotspur/echoes-of-sjaelland",
+      "commit": "b87fee720b77969a93db4bc260dee588180d8977",
+      "path": "index.html"
+    },
+    "sha256": "280f80baae7c20a67479a3841ad5141ca71e13bcd918ba6440a6e20ebf5a863a",
+    "size": 4914394,
+    "ratio": "16/9"
+  },
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "A current browser on a computer, tablet or phone",
+      "Works offline once loaded"
+    ],
+    "tr": [
+      "Bilgisayar, tablet ya da telefonda güncel bir tarayıcı",
+      "Yüklendikten sonra internetsiz çalışır"
+    ],
+    "da": [
+      "En opdateret browser på computer, tablet eller telefon",
+      "Virker offline, når det er hentet"
+    ]
+  },
+  "controls": {
+    "en": [
+      [
+        "Arrows or WASD",
+        "Move"
+      ],
+      [
+        "Z, J or Space",
+        "Talk, strike"
+      ],
+      [
+        "X or K",
+        "Run and roll"
+      ],
+      [
+        "L or C",
+        "Shift time"
+      ],
+      [
+        "I or V",
+        "Use the chosen item"
+      ],
+      [
+        "M",
+        "Map"
+      ],
+      [
+        "Esc",
+        "Menu"
+      ]
+    ],
+    "tr": [
+      [
+        "Yön tuşları ya da WASD",
+        "Hareket"
+      ],
+      [
+        "Z, J ya da Boşluk",
+        "Konuş, vur"
+      ],
+      [
+        "X ya da K",
+        "Koş ve yuvarlan"
+      ],
+      [
+        "L ya da C",
+        "Zaman değiştir"
+      ],
+      [
+        "I ya da V",
+        "Seçili eşyayı kullan"
+      ],
+      [
+        "M",
+        "Harita"
+      ],
+      [
+        "Esc",
+        "Menü"
+      ]
+    ],
+    "da": [
+      [
+        "Piletaster eller WASD",
+        "Bevæg dig"
+      ],
+      [
+        "Z, J eller mellemrum",
+        "Tal, slå"
+      ],
+      [
+        "X eller K",
+        "Løb og rul"
+      ],
+      [
+        "L eller C",
+        "Skift tid"
+      ],
+      [
+        "I eller V",
+        "Brug den valgte ting"
+      ],
+      [
+        "M",
+        "Kort"
+      ],
+      [
+        "Esc",
+        "Menu"
+      ]
+    ]
+  },
+  "saveData": {
+    "en": "Progress is saved in this browser on this device. Clearing the browser's site data deletes it.",
+    "tr": "İlerleme bu cihazda, bu tarayıcıda saklanır. Site verilerini silersen ilerleme de silinir.",
+    "da": "Dine fremskridt gemmes i denne browser på denne enhed. De slettes, hvis du rydder browserens webstedsdata."
+  },
+  "knownIssues": {
+    "en": [
+      "The story is not finished yet."
+    ],
+    "tr": [
+      "Hikâye henüz bitmedi."
+    ],
+    "da": [
+      "Historien er ikke færdig endnu."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "0.1",
+      "date": "2026-12-16",
+      "notes": {
+        "en": [
+          "First chapters"
+        ],
+        "tr": [
+          "İlk bölümler"
+        ],
+        "da": [
+          "De første kapitler"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/echoes-of-sjaelland",
+  "license": "All rights reserved by the developer",
+  "credits": {
+    "en": "Art and music: Ninja Adventure by Pixel-Boy and AAA (CC0).",
+    "tr": "Çizim ve müzik: Pixel-Boy ve AAA'dan Ninja Adventure (CC0).",
+    "da": "Grafik og musik: Ninja Adventure af Pixel-Boy og AAA (CC0)."
+  },
+  "related": [
+    "hygge-hattrick-remake",
+    "ghosting"
+  ]
+}
