@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "id": "omnifile",
+  "name": "OmniFile",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "tags": [
+    "files",
+    "wi-fi",
+    "transfer",
+    "cleaner",
+    "laptop"
+  ],
+  "status": "preparing",
+  "price": "free",
+  "version": "1.1.0",
+  "released": null,
+  "updated": "2026-12-24",
+  "added": "2026-12-24",
+  "platforms": [
+    "android",
+    "windows"
+  ],
+  "languages": [
+    "tr",
+    "en"
+  ],
+  "accent": "#0b5c69",
+  "media": {
+    "icon": "icon.svg",
+    "cover": null,
+    "screenshots": 2
+  },
+  "tagline": {
+    "en": "Your laptop's files, on your phone",
+    "tr": "Laptobundaki dosyalar telefonunda",
+    "da": "Din bærbares filer på telefonen"
+  },
+  "description": {
+    "en": [
+      "Browse, open, copy and tidy the files on a Windows laptop from an Android phone. Both have to be on the same home Wi-Fi. There is no cloud and no account.",
+      "Nothing is deleted by itself. Every deletion shows a preview first and goes to the recycle bin where Windows allows it."
+    ],
+    "tr": [
+      "Windows laptobundaki dosyaları Android telefondan gez, aç, kopyala ve düzenle. İkisinin aynı ev Wi-Fi'ında olması gerekir. Bulut yok, hesap yok.",
+      "Kendiliğinden hiçbir şey silinmez. Her silme önce önizleme gösterir ve Windows izin verdikçe geri dönüşüm kutusuna gider."
+    ],
+    "da": [
+      "Gennemse, åbn, kopiér og ryd op i filerne på en Windows-bærbar fra en Android-telefon. Begge skal være på samme wi-fi derhjemme. Ingen sky og ingen konto.",
+      "Intet slettes af sig selv. Hver sletning vises først og går i papirkurven, når Windows tillader det."
+    ]
+  },
+  "features": {
+    "en": [
+      "Pair with a QR code, encrypted connection",
+      "Large transfers continue where they stopped",
+      "Photos, video, PDF and text open on the phone",
+      "Smart cleaner that explains every suggestion",
+      "Shares only the folders you choose"
+    ],
+    "tr": [
+      "QR kodla eşleştirme, şifreli bağlantı",
+      "Büyük aktarımlar kaldığı yerden sürer",
+      "Fotoğraf, video, PDF ve metin telefonda açılır",
+      "Her önerisini açıklayan akıllı temizlik",
+      "Yalnızca seçtiğin klasörleri paylaşır"
+    ],
+    "da": [
+      "Parring med QR-kode, krypteret forbindelse",
+      "Store overførsler fortsætter, hvor de slap",
+      "Fotos, video, PDF og tekst åbner på telefonen",
+      "Smart oprydning, der forklarer hvert forslag",
+      "Deler kun de mapper, du vælger"
+    ]
+  },
+  "web": null,
+  "play": null,
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "Windows 10 or 11, 64-bit",
+      "Android 10 or later",
+      "Both on the same home network"
+    ],
+    "tr": [
+      "64 bit Windows 10 ya da 11",
+      "Android 10 ya da üzeri",
+      "İkisi de aynı ev ağında"
+    ],
+    "da": [
+      "Windows 10 eller 11, 64-bit",
+      "Android 10 eller nyere",
+      "Begge på samme hjemmenetværk"
+    ]
+  },
+  "controls": null,
+  "saveData": null,
+  "knownIssues": {
+    "en": [
+      "Not yet tested on a real phone"
+    ],
+    "tr": [
+      "Henüz gerçek bir telefonda denenmedi"
+    ],
+    "da": [
+      "Endnu ikke afprøvet på en rigtig telefon"
+    ]
+  },
+  "changelog": [],
+  "repo": null,
+  "license": "All rights reserved by the developer",
+  "credits": null,
+  "related": [
+    "qbit-remote",
+    "download-manager"
+  ]
+}

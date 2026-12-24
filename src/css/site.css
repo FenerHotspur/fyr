@@ -46,7 +46,8 @@ a:hover>strong,a:hover>h2,a:hover>h3{text-decoration-color:currentColor}
 .grid.first-big .card:first-child{grid-column:1/-1}.grid.first-big .card:first-child .art{aspect-ratio:2/1}
 
 main:has(.home)+footer .brand{display:none}main:has(.home)+footer nav:not(.langs){grid-column:1/9}main:has(.home)+footer .fine{grid-column:1/-1}
-.home{padding-top:clamp(8px,1.6vw,24px)}.home .line,.home .state{display:none}.home .card strong{font-size:clamp(23px,2.1vw,32px)}
+.home{padding-top:clamp(8px,1.6vw,24px)}.home .line,.home .state:not(:has(.preparing)){display:none}.home .state{margin-top:4px}
+.home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(32px,3.2vw,52px) var(--col)}.home .card:first-child{grid-area:span 2/span 2}.home .card:first-child a{display:flex;flex-direction:column;height:100%}.home .card:first-child .art{flex:1;aspect-ratio:auto;min-height:0}.home .card:first-child strong{font-size:clamp(28px,3vw,46px)}.home .card strong{font-size:clamp(23px,2.1vw,32px)}
 .part{padding-top:clamp(96px,13vw,216px)}
 .shows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(48px,5vw,80px) var(--col)}.shows.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(56px,7vw,120px) calc(var(--col)*2)}
 .wall{display:flex;gap:3px;background:none;aspect-ratio:4/3;margin-bottom:18px}.wall img{flex:1 1 0;min-width:0;height:100%;object-fit:cover;transition:flex-grow .8s var(--ease)}.show .line{display:block;margin:8px 0;max-width:46ch}.many h2{font-size:clamp(28px,3vw,44px)}
@@ -83,10 +84,10 @@ dialog::backdrop{background:var(--wall)}.finder,.light{border:0;color:var(--ink)
 footer{margin-top:clamp(110px,15vw,240px);padding-bottom:40px}footer .wrap{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col);row-gap:20px;align-items:end}footer .brand{grid-column:1/5;font-size:clamp(72px,11vw,180px);line-height:.8;margin:0}footer nav:not(.langs){grid-column:5/10;display:flex;flex-wrap:wrap;gap:2px 28px}footer a,footer button{color:var(--soft);padding:9px 0;min-height:42px;border:0;background:none;text-decoration-color:transparent}footer a:hover,footer button:hover{color:var(--ink)}footer .langs{grid-column:10/-1;justify-content:end;flex-wrap:wrap;gap:2px 20px}.fine{grid-column:5/-1;font-size:15px;color:var(--soft);margin:0}
 .toast{position:fixed;left:50%;bottom:26px;translate:-50% 0;background:var(--ink);color:var(--wall);padding:13px 24px;border-radius:999px;z-index:30;max-width:90vw}
 
-@media (max-width:1000px){.name>div:first-child,.get{grid-column:1/-1}.get{margin-top:28px}.text{grid-column:1/-1}.does{grid-column:1/-1;margin-top:48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}footer .brand,footer nav:not(.langs),footer .langs,.fine{grid-column:1/-1;justify-content:start}}
+@media (max-width:1000px){.name>div:first-child,.get{grid-column:1/-1}.get{margin-top:28px}.text{grid-column:1/-1}.does{grid-column:1/-1;margin-top:48px}.grid,.home .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home .card:first-child{grid-area:auto/span 2}.home .card:first-child .art{flex:none;aspect-ratio:16/10}footer .brand,footer nav:not(.langs),footer .langs,.fine{grid-column:1/-1;justify-content:start}}
 @media (max-width:700px){
 .js .menu{display:block}.js .top .nav{display:none}.top .wrap,.sheet-top{padding-top:18px;padding-bottom:18px}.top .wrap{flex-wrap:wrap;gap:0 24px}
-.grid,.shows,.shows.many{grid-template-columns:minmax(0,1fr)}.home .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}.home .art{aspect-ratio:1;margin-bottom:10px}.home .card strong{font-size:20px}.grid.first-big .card:first-child .art{aspect-ratio:4/5}
+.grid,.shows,.shows.many{grid-template-columns:minmax(0,1fr)}.home .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 14px}.home .card:first-child .art{aspect-ratio:1.25}.home .card:first-child strong{font-size:27px}.home .art{aspect-ratio:1;margin-bottom:10px}.home .card strong{font-size:20px}.grid.first-big .card:first-child .art{aspect-ratio:4/5}
 .plate{aspect-ratio:1;margin:0 calc(var(--gap)*-1)}.get .btn{width:100%}.shots button,.shots button:first-child:nth-last-child(odd){grid-column:1/-1}.facts{grid-template-columns:minmax(96px,auto) 1fr;gap:8px 18px}.keys td{padding-right:20px}.playbar h1{flex-basis:100%}.q{flex-basis:100%}}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}*,::before,::after{animation:none!important;transition:none!important}}
 @media print{.top,footer,.btns{display:none}}

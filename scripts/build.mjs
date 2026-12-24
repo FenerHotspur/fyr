@@ -100,8 +100,8 @@ const main = (a, l, R, root) => a.play ? `<a class="btn" href="${R}play/${a.id}/
 for (const l of LANGS) {
   const t = T[l];
   // ---- front page
-  // The front page is the apps and nothing else: drawing and name. Games and collections have their own pages in the menu.
-  const first = ["retrovision-danmark", "holte-station", "bbliotek"], place = a => (first.indexOf(a.id) + 1 || 9), home = apps.filter(a => a.type === "app" && a.status !== "preparing").sort((a, b) => place(a) - place(b) || (b.status === "stable") - (a.status === "stable") || a.name.localeCompare(b.name));
+  // The front page is all the apps and nothing else: drawing and name, and a note on those without a download yet. Games and collections have their own pages in the menu.
+  const first = ["retrovision-danmark", "holte-station", "bbliotek"], place = a => (first.indexOf(a.id) + 1 || 9), home = apps.filter(a => a.type === "app").sort((a, b) => place(a) - place(b) || (a.status === "preparing") - (b.status === "preparing") || (b.status === "stable") - (a.status === "stable") || a.name.localeCompare(b.name));
   page(l, "", { desc: t["home.intro"], image: `media/${home[0].id}/share.webp` }, root => `<div class="wrap home"><h1 class="hide">${esc(t["nav.apps"])}</h1><ul class="grid">${E(l, home).map((e, i) => card(e, t, root, lp(l), "", i < 3)).join("")}</ul></div>`);
 
   // ---- lists with filters
