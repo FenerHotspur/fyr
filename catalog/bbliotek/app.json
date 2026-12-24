@@ -19,9 +19,9 @@
   ],
   "status": "beta",
   "price": "free",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "released": "2026-12-23",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "added": "2026-12-24",
   "platforms": [
     "web"
@@ -97,19 +97,34 @@
   "saveData": null,
   "knownIssues": {
     "en": [
-      "The world map currently shows \"API key required\" instead of map images. The places and lists still work.",
       "The Android package is still a debug build, so this store offers only the web version."
     ],
     "tr": [
-      "Dünya haritası şu an harita görüntüsü yerine “API key required” yazısı gösteriyor. Mekânlar ve listeler çalışıyor.",
       "Android paketi hâlâ deneme sürümü; bu yüzden mağaza yalnız web sürümünü sunuyor."
     ],
     "da": [
-      "Verdenskortet viser lige nu \"API key required\" i stedet for kortbilleder. Steder og lister virker.",
       "Android-pakken er stadig en debug-version, så butikken tilbyder kun webversionen."
     ]
   },
   "changelog": [
+    {
+      "version": "1.0.10",
+      "date": "2026-12-24",
+      "notes": {
+        "en": [
+          "The world map works again, now with OpenStreetMap",
+          "New icon"
+        ],
+        "tr": [
+          "Dünya haritası yeniden çalışıyor, artık OpenStreetMap ile",
+          "Yeni ikon"
+        ],
+        "da": [
+          "Verdenskortet virker igen, nu med OpenStreetMap",
+          "Nyt ikon"
+        ]
+      }
+    },
     {
       "version": "1.0.9",
       "date": "2026-12-23",

@@ -18,9 +18,9 @@
   ],
   "status": "beta",
   "price": "free",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "released": "2026-12-23",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "added": "2026-12-24",
   "platforms": [
     "web"
@@ -109,6 +109,24 @@
     ]
   },
   "changelog": [
+    {
+      "version": "1.0.8",
+      "date": "2026-12-24",
+      "notes": {
+        "en": [
+          "Maps from OpenStreetMap",
+          "New icon"
+        ],
+        "tr": [
+          "Haritalar artık OpenStreetMap'ten",
+          "Yeni ikon"
+        ],
+        "da": [
+          "Kort fra OpenStreetMap",
+          "Nyt ikon"
+        ]
+      }
+    },
     {
       "version": "1.0.7",
       "date": "2026-12-23",
