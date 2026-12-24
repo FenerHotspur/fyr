@@ -28,8 +28,8 @@
   ],
   "accent": "#6b5b95",
   "media": {
-    "icon": "icon.webp",
-    "cover": "cover.webp",
+    "icon": "icon.svg",
+    "cover": null,
     "screenshots": 5
   },
   "tagline": {

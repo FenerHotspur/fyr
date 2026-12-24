@@ -19,7 +19,7 @@ scripts/build.mjs  →  dist/          HTML per title and language, search index
 
 **The name** is in `store.config.json`. To rename the shop, change `name`, `url` and `repo` there, and draw a new icon in `src/img`.
 
-**The look** is a white room with black text, in one typeface. The only colour comes from the work shown. The front page holds every released title once, as icon and name, without pictures. The rest is one click away, in the footer or behind a line on the title's page. Before adding something, remove something.
+**The look** is a gallery: quiet walls (`--wall`, `--stone`), large works, small labels. Hedvig Letters Serif is for titles, Hedvig Letters Sans for everything else, both in one weight; size and space make the order. The one accent is the green of Copenhagen's copper roofs, used for status, focus and hover. The colour comes from the works. Every title has one drawing (`art.svg`), and the front page shows only those drawings, each released title once; screenshots belong on the title's own page. A drawing bleeds 25% past the icon on each side, so it fits a frame of any proportion. Before adding something, remove something.
 
 ## Interfaces for other programs
 - `api/v1/catalog.json`: everything, with final download addresses

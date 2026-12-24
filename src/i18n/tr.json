@@ -1,7 +1,7 @@
 {
   "lang": "Türkçe",
   "skip": "İçeriğe geç",
-  "slogan": "Danimarka'da yapılmış ücretsiz uygulamalar ve oyunlar",
+  "slogan": "Küçük yazılımlar, sergide",
   "nav.apps": "Uygulamalar",
   "nav.games": "Oyunlar",
   "nav.collections": "Koleksiyonlar",
@@ -9,7 +9,7 @@
   "nav.menu": "Menü",
   "nav.main": "Ana menü",
   "nav.home": "Ana sayfa",
-  "theme": "Siyah ya da beyaz",
+  "theme": "Gündüz ya da akşam",
   "language": "Dil",
   "search": "Ara",
   "search.hint": "Ad, konu ya da platform",
@@ -50,8 +50,8 @@
   "s.preparing": "Henüz yayımlanmadı",
   "free": "Ücretsiz",
   "paid": "Ücretli",
-  "b.apps.about": "Televizyon uygulamaları, kumandalar ve araçlar. Hepsi ücretsiz.",
-  "b.games.about": "Tarayıcıda başlayan küçük oyunlar.",
+  "b.apps.about": "Televizyon, telefon ve kitapla geçen sakin saatler için.",
+  "b.games.about": "Tarayıcıda başlar, kurulum istemez.",
   "b.all": "Hepsi",
   "b.results": "Arama sonuçları",
   "b.filter": "Süz",
@@ -147,5 +147,11 @@
   "n.about": "Hakkında",
   "n.install": "Kurulum yardımı",
   "n.privacy": "Bu sitede çerez ve izleyici yok.",
-  "n.source": "GitHub'daki kaynak"
+  "n.source": "GitHub'daki kaynak",
+  "home.intro": "Fyr, Danca deniz feneri demek. Burası Danimarka'da yaşayan bağımsız bir geliştiricinin galerisi: özenle yapılmış uygulamalar ve oyunlar, hepsi ücretsiz.",
+  "home.all": "{n} eserin hepsi",
+  "c.about": "Elle seçilmiş küçük sergiler.",
+  "c.count": "{n} eser",
+  "d.gallery": "Yakından bak",
+  "search.lead": "Ne arıyorsun?"
 }

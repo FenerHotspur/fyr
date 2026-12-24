@@ -1,5 +1,5 @@
 import { prepare, search, filter, SORT } from "./search.js";
-import { row, esc } from "./row.js";
+import { card, esc } from "./row.js";
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.body.dataset.root, lang = document.body.dataset.lang, home = root + lang;
@@ -13,10 +13,15 @@ const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const toast = m => { $(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 3200) };
 
 // ---- theme: white unless the visitor asks for black
-$("[data-theme-btn]").onclick = () => {
+for (const b of $$("[data-theme-btn]")) b.onclick = () => {
   const el = document.documentElement, dark = el.dataset.theme === "dark";
   el.dataset.theme = dark ? "light" : "dark"; store.set("theme", el.dataset.theme);
 };
+
+// ---- the menu on small screens
+const menu = $("[data-menu]"), sheet = $(".sheet");
+menu.onclick = () => sheet.showModal(); $("[data-close]", sheet).onclick = () => sheet.close();
+sheet.addEventListener("click", e => { if (e.target.closest("[data-find]")) { e.preventDefault(); sheet.close(); openFinder() } });
 
 // ---- search window: click, "/" or Ctrl+K
 let finder;
@@ -32,7 +37,7 @@ async function openFinder() {
     const mark = n => { const li = $$("li", ul); if (!li.length) return; at = (n + li.length) % li.length; li.forEach((x, i) => x.setAttribute("aria-selected", i === at)); input.setAttribute("aria-activedescendant", li[at].id); li[at].scrollIntoView({ block: "nearest" }) };
     const draw = async () => {
       try {
-        const { index, docs, t } = await load(); $("[data-x]", finder).setAttribute("aria-label", t.close); input.placeholder = t.search;
+        const { index, docs, t } = await load(); $("[data-x]", finder).setAttribute("aria-label", t.close); input.placeholder = t["search.lead"];
         const q = input.value.trim(), hits = (q ? search(docs, q) : index).slice(0, 8); at = -1; input.removeAttribute("aria-activedescendant");
         ul.innerHTML = hits.map((e, i) => `<li role="option" id="hit-${i}" aria-selected="false"><a href="${home}app/${e.i}/" tabindex="-1"><img class="icon" src="${root}${e.ic}" alt="" width="56" height="56"><span><strong>${esc(e.n)}</strong><small>${esc(e.g)}</small></span></a></li>`).join("");
         msg.hidden = hits.length > 0; msg.textContent = hits.length ? "" : fill(t["search.none"], { q });
@@ -58,7 +63,7 @@ if (box) {
     const { index, docs, t } = await load(), f = Object.fromEntries(fields.map(k => [k, form.elements[k]?.value.trim() ?? ""]));
     let list = filter(f.q ? search(docs, f.q) : index, { ...f, type });
     if (!f.q || sort.dataset.touched) list = [...list].sort(SORT[sort.value]);
-    ul.innerHTML = list.slice(0, limit).map(e => row(e, t, root, lang)).join("");
+    ul.innerHTML = list.slice(0, limit).map(e => card(e, t, root, lang)).join("");
     more.hidden = list.length <= limit; $("[data-empty]", box).hidden = list.length > 0;
     $("[data-count]", box).textContent = list.length === 1 ? t["b.count1"] : fill(t["b.count"], { n: list.length });
     const u = new URLSearchParams(Object.entries(f).filter(([, v]) => v)); if (sort.value !== "updated") u.set("sort", sort.value);
@@ -114,7 +119,7 @@ if (shelf) {
   const draw = async () => {
     const { index, t } = await load(), l = lib(), list = index.filter(e => e.i in l).sort(SORT.name);
     $("[data-lib-empty]").hidden = list.length > 0;
-    shelf.innerHTML = list.map(e => { const fresh = l[e.i] !== e.v; return `<div class="lib-item"><a class="row-main" href="${home}app/${e.i}/"><img class="icon" src="${root}${e.ic}" alt="" width="64" height="64"><span class="row-text"><strong>${esc(e.n)}</strong><span>${esc(fill(t["l.have"], { v: l[e.i] }))}</span><small>${fresh ? `<em class="stage">${esc(fill(t["l.new"], { v: e.v }))}</em>` : esc(t["l.same"])}</small></span></a>${fresh ? `<button class="btn btn-small" data-got="${e.i}" data-v="${esc(e.v)}">${esc(t["l.got"])}</button>` : ""}<button class="btn btn-quiet btn-small" data-drop="${e.i}" aria-label="${esc(t["l.remove"])}: ${esc(e.n)}">${esc(t["l.remove"])}</button></div>` }).join("");
+    shelf.innerHTML = list.map(e => { const fresh = l[e.i] !== e.v; return `<div class="lib-item"><a href="${home}app/${e.i}/"><img class="icon" src="${root}${e.ic}" alt="" width="72" height="72"><span><strong>${esc(e.n)}</strong><span>${esc(fill(t["l.have"], { v: l[e.i] }))}</span><small>${fresh ? `<em>${esc(fill(t["l.new"], { v: e.v }))}</em>` : esc(t["l.same"])}</small></span></a>${fresh ? `<button class="btn btn-small" data-got="${e.i}" data-v="${esc(e.v)}">${esc(t["l.got"])}</button>` : ""}<button class="btn btn-quiet btn-small" data-drop="${e.i}" aria-label="${esc(t["l.remove"])}: ${esc(e.n)}">${esc(t["l.remove"])}</button></div>` }).join("");
   };
   shelf.onclick = e => { const b = e.target.closest("button"); if (!b) return; const l = lib(); if (b.dataset.got) l[b.dataset.got] = b.dataset.v; else delete l[b.dataset.drop]; store.set("library", l); draw() };
   draw().catch(() => { });

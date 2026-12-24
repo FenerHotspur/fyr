@@ -21,4 +21,4 @@ Building needs Node 22 or newer and nothing else.
 | set up the repository from nothing | [docs/SETUP.md](docs/SETUP.md) |
 | plan the desktop launcher | [docs/LAUNCHER.md](docs/LAUNCHER.md) |
 
-The titles in the shop keep their own licences, shown on their pages. The shop's own code is all rights reserved by its owner. The typeface is Jost (SIL Open Font License, `src/fonts/OFL.txt`).
+The titles in the shop keep their own licences, shown on their pages. The shop's own code is all rights reserved by its owner. The typefaces are Hedvig Letters Serif and Sans (SIL Open Font License, `src/fonts/OFL.txt`).

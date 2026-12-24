@@ -60,7 +60,7 @@ export function validate(apps, cfg = config) {
     }
     if (a._dir) {
       need(fs.existsSync(path.join(a._dir, "media", a.media.icon)), "icon file is missing");
-      if (a.media.cover) for (const f of ["cover.webp", "cover-s.webp"]) need(fs.existsSync(path.join(a._dir, "media", f)), `${f} is missing`);
+      for (const f of ["art.svg", "share.webp"]) need(fs.existsSync(path.join(a._dir, "media", f)), `${f} is missing`);
       for (let i = 1; i <= a.media.screenshots; i++) for (const f of [`s${i}.webp`, `s${i}-s.webp`]) need(fs.existsSync(path.join(a._dir, "media", f)), `${f} is missing`);
       for (const f of fs.readdirSync(path.join(a._dir, "media"))) {
         need(/\.(webp|svg)$/.test(f), `media/${f}: only .webp and .svg are allowed`);

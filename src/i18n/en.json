@@ -1,7 +1,7 @@
 {
   "lang": "English",
   "skip": "Skip to content",
-  "slogan": "Free apps and games, made in Denmark",
+  "slogan": "Small software, on show",
   "nav.apps": "Apps",
   "nav.games": "Games",
   "nav.collections": "Collections",
@@ -9,7 +9,7 @@
   "nav.menu": "Menu",
   "nav.main": "Main",
   "nav.home": "Home",
-  "theme": "Black or white",
+  "theme": "Day or evening",
   "language": "Language",
   "search": "Search",
   "search.hint": "Name, theme or platform",
@@ -50,8 +50,8 @@
   "s.preparing": "Not released yet",
   "free": "Free",
   "paid": "Paid",
-  "b.apps.about": "Television apps, remotes and tools. All free.",
-  "b.games.about": "Small games that start in the browser.",
+  "b.apps.about": "For the television, the phone and the quiet hour with a book.",
+  "b.games.about": "They start in the browser. Nothing to install.",
   "b.all": "Everything",
   "b.results": "Search results",
   "b.filter": "Filter",
@@ -147,5 +147,11 @@
   "n.about": "About",
   "n.install": "Installation help",
   "n.privacy": "This site sets no cookies and has no trackers.",
-  "n.source": "Source on GitHub"
+  "n.source": "Source on GitHub",
+  "home.intro": "Fyr is Danish for lighthouse. This is the gallery of one independent developer in Denmark: apps and games made with care, and free to take home.",
+  "home.all": "See all {n}",
+  "c.about": "Small exhibitions, put together by hand.",
+  "c.count": "{n} works",
+  "d.gallery": "Look closer",
+  "search.lead": "What are you looking for?"
 }

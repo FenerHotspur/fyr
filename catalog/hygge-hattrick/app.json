@@ -32,8 +32,8 @@
   ],
   "accent": "#d62828",
   "media": {
-    "icon": "icon.webp",
-    "cover": "cover.webp",
+    "icon": "icon.svg",
+    "cover": null,
     "screenshots": 4
   },
   "tagline": {

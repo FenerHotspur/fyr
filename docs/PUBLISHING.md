@@ -12,7 +12,7 @@ A browser game works the same way. The file is taken from the newest commit of i
 
 ## A new title
 1. `npm run new -- my-title app "My Title"` creates the folder.
-2. Add `media/icon.webp` (256×256). Optional: `cover.webp` (1280 wide) with `cover-s.webp` (640), and `s1.webp`, `s2.webp` … with `s1-s.webp` … (560).
+2. Add `media/icon.svg` (the drawing at launcher size), `media/art.svg` (the same drawing with 25% more ground on each side) and `media/share.webp` (1200×630, for links shared elsewhere). Screenshots are optional: `s1.webp`, `s2.webp` … with `s1-s.webp` … (560 wide).
 3. Fill in the texts. `npm run check` lists what is missing, in plain words.
 4. Leave `status` at `preparing` until there is something to download. Such a title may not have a download button.
 

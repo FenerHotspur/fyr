@@ -31,7 +31,7 @@
   "accent": "#2f7d6b",
   "media": {
     "icon": "icon.svg",
-    "cover": "cover.webp",
+    "cover": null,
     "screenshots": 2
   },
   "tagline": {

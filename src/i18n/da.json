@@ -1,7 +1,7 @@
 {
   "lang": "Dansk",
   "skip": "Gå til indhold",
-  "slogan": "Gratis apps og spil, lavet i Danmark",
+  "slogan": "Små programmer, udstillet",
   "nav.apps": "Apps",
   "nav.games": "Spil",
   "nav.collections": "Samlinger",
@@ -9,7 +9,7 @@
   "nav.menu": "Menu",
   "nav.main": "Hovedmenu",
   "nav.home": "Forside",
-  "theme": "Sort eller hvid",
+  "theme": "Dag eller aften",
   "language": "Sprog",
   "search": "Søg",
   "search.hint": "Navn, emne eller platform",
@@ -50,8 +50,8 @@
   "s.preparing": "Ikke udgivet endnu",
   "free": "Gratis",
   "paid": "Betalt",
-  "b.apps.about": "Tv-apps, fjernbetjeninger og værktøjer. Alle gratis.",
-  "b.games.about": "Små spil, der starter i browseren.",
+  "b.apps.about": "Til fjernsynet, telefonen og den stille time med en bog.",
+  "b.games.about": "De starter i browseren. Intet skal installeres.",
   "b.all": "Alt",
   "b.results": "Søgeresultater",
   "b.filter": "Filtrér",
@@ -147,5 +147,11 @@
   "n.about": "Om",
   "n.install": "Installationshjælp",
   "n.privacy": "Siden bruger ingen cookies og ingen sporing.",
-  "n.source": "Kilde på GitHub"
+  "n.source": "Kilde på GitHub",
+  "home.intro": "Et fyr viser vej. Her udstiller én uafhængig udvikler i Danmark sine apps og spil. De er lavet med omhu og gratis at tage med hjem.",
+  "home.all": "Se alle {n}",
+  "c.about": "Små udstillinger, sat sammen i hånden.",
+  "c.count": "{n} værker",
+  "d.gallery": "Se nærmere",
+  "search.lead": "Hvad leder du efter?"
 }

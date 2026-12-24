@@ -1,22 +1,135 @@
 [
-  {"id": "editors-choice", "name": {"en": "Editor's choice", "tr": "Editörün seçimi", "da": "Redaktørens valg"},
-   "about": {"en": "Three to begin with, picked by the people who made this shop.", "tr": "Başlamak için üç tane; bu dükkânı yapanların seçimi.", "da": "Tre at begynde med, valgt af dem, der har lavet butikken."},
-   "ids": ["echoes-of-sjaelland", "retrovision-danmark", "ghosting"]},
-  {"id": "television", "name": {"en": "For your television", "tr": "Televizyonun için", "da": "Til dit fjernsyn"},
-   "about": {"en": "Made for a remote control and a sofa. They run on Android TV and Google TV.", "tr": "Kumanda ve koltuk için yapıldı. Android TV ve Google TV'de çalışır.", "da": "Lavet til fjernbetjening og sofa. De kører på Android TV og Google TV."},
-   "ids": ["holte-station", "retrovision-danmark", "karincatube", "anttube-one"]},
-  {"id": "recommended", "name": {"en": "Good evening in Copenhagen", "tr": "Kopenhag'da güzel bir akşam", "da": "En god aften i København"},
-   "about": {"en": "Danish streets, Danish television, a football cage by the canal.", "tr": "Danimarka sokakları, Danimarka televizyonu, kanal kenarında bir futbol kafesi.", "da": "Danske gader, dansk fjernsyn og et panna-bur ved kanalen."},
-   "ids": ["hygge-hattrick", "holte-station", "echoes-of-sjaelland"]},
-  {"id": "hidden-gems", "name": {"en": "Hidden gems", "tr": "Gizli hazineler", "da": "Skjulte perler"},
-   "about": {"en": "Easy to overlook, and every one is smaller than a single photo.", "tr": "Gözden kaçması kolay; her biri tek bir fotoğraftan küçük.", "da": "Nemme at overse, og hver eneste fylder mindre end ét foto."},
-   "ids": ["anttube-one", "ghosting-advance", "qbit-remote", "holte-doer"]},
-  {"id": "new", "name": {"en": "New releases", "tr": "Yeni çıkanlar", "da": "Nye udgivelser"},
-   "about": {"en": "Newest first.", "tr": "En yenisi başta.", "da": "Nyeste først."}, "rule": "released", "limit": 12},
-  {"id": "updated", "name": {"en": "Recently updated", "tr": "Son güncellenenler", "da": "Senest opdateret"},
-   "about": {"en": "Sorted by the date of the latest version.", "tr": "Son sürümün tarihine göre sıralı.", "da": "Sorteret efter datoen for seneste version."}, "rule": "updated", "limit": 12},
-  {"id": "free", "name": {"en": "Free", "tr": "Ücretsiz", "da": "Gratis"},
-   "about": {"en": "No price, no account, no adverts added by this shop.", "tr": "Ücret yok, hesap yok, dükkânın eklediği reklam yok.", "da": "Ingen pris, ingen konto og ingen reklamer fra butikken."}, "rule": "free"},
-  {"id": "popular", "name": {"en": "Most downloaded", "tr": "En çok indirilenler", "da": "Mest hentet"},
-   "about": {"en": "Counted by GitHub Releases, not by us.", "tr": "Sayıları biz değil, GitHub Releases tutuyor.", "da": "Talt af GitHub Releases, ikke af os."}, "rule": "downloads", "limit": 12}
+  {
+    "id": "editors-choice",
+    "name": {
+      "en": "Three to begin with",
+      "tr": "Başlamak için üç eser",
+      "da": "Tre at begynde med"
+    },
+    "about": {
+      "en": "The editor's choice: a hill with a light in it, a television from another future, and a pixel that will not give up.",
+      "tr": "Editörün seçimi: içinde ışık yanan bir tepe, başka bir gelecekten bir televizyon ve pes etmeyen bir piksel.",
+      "da": "Redaktørens valg: en høj med lys i, et fjernsyn fra en anden fremtid og en pixel, der ikke giver op."
+    },
+    "ids": [
+      "echoes-of-sjaelland",
+      "retrovision-danmark",
+      "ghosting"
+    ]
+  },
+  {
+    "id": "television",
+    "name": {
+      "en": "Rooms with a remote",
+      "tr": "Kumandalı odalar",
+      "da": "Rum med fjernbetjening"
+    },
+    "about": {
+      "en": "Made for a remote control and a sofa. They run on Android TV and Google TV.",
+      "tr": "Kumanda ve koltuk için yapıldı. Android TV ve Google TV'de çalışır.",
+      "da": "Lavet til fjernbetjening og sofa. De kører på Android TV og Google TV."
+    },
+    "ids": [
+      "holte-station",
+      "retrovision-danmark",
+      "karincatube",
+      "anttube-one"
+    ]
+  },
+  {
+    "id": "recommended",
+    "name": {
+      "en": "Good evening, Copenhagen",
+      "tr": "İyi akşamlar Kopenhag",
+      "da": "God aften, København"
+    },
+    "about": {
+      "en": "Danish streets, Danish television, a football cage by the canal.",
+      "tr": "Danimarka sokakları, Danimarka televizyonu, kanal kenarında bir futbol kafesi.",
+      "da": "Danske gader, dansk fjernsyn og et panna-bur ved kanalen."
+    },
+    "ids": [
+      "hygge-hattrick",
+      "holte-station",
+      "echoes-of-sjaelland"
+    ]
+  },
+  {
+    "id": "hidden-gems",
+    "name": {
+      "en": "Smaller than a photograph",
+      "tr": "Bir fotoğraftan küçük",
+      "da": "Mindre end et fotografi"
+    },
+    "about": {
+      "en": "Hidden gems. Each of these files is smaller than a single photo.",
+      "tr": "Gizli hazineler. Bu dosyaların her biri tek bir fotoğraftan küçük.",
+      "da": "Skjulte perler. Hver af disse filer fylder mindre end ét foto."
+    },
+    "ids": [
+      "anttube-one",
+      "ghosting-advance",
+      "qbit-remote",
+      "holte-doer"
+    ]
+  },
+  {
+    "id": "new",
+    "name": {
+      "en": "New releases",
+      "tr": "Yeni çıkanlar",
+      "da": "Nye udgivelser"
+    },
+    "about": {
+      "en": "Newest first.",
+      "tr": "En yenisi başta.",
+      "da": "Nyeste først."
+    },
+    "rule": "released",
+    "limit": 12
+  },
+  {
+    "id": "updated",
+    "name": {
+      "en": "Recently updated",
+      "tr": "Son güncellenenler",
+      "da": "Senest opdateret"
+    },
+    "about": {
+      "en": "Sorted by the date of the latest version.",
+      "tr": "Son sürümün tarihine göre sıralı.",
+      "da": "Sorteret efter datoen for seneste version."
+    },
+    "rule": "updated",
+    "limit": 12
+  },
+  {
+    "id": "free",
+    "name": {
+      "en": "Free",
+      "tr": "Ücretsiz",
+      "da": "Gratis"
+    },
+    "about": {
+      "en": "No price, no account, no adverts added by this shop.",
+      "tr": "Ücret yok, hesap yok, dükkânın eklediği reklam yok.",
+      "da": "Ingen pris, ingen konto og ingen reklamer fra butikken."
+    },
+    "rule": "free"
+  },
+  {
+    "id": "popular",
+    "name": {
+      "en": "Most downloaded",
+      "tr": "En çok indirilenler",
+      "da": "Mest hentet"
+    },
+    "about": {
+      "en": "Counted by GitHub Releases, not by us.",
+      "tr": "Sayıları biz değil, GitHub Releases tutuyor.",
+      "da": "Talt af GitHub Releases, ikke af os."
+    },
+    "rule": "downloads",
+    "limit": 12
+  }
 ]
