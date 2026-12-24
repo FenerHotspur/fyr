@@ -52,8 +52,10 @@ test("all languages have the same strings", () => {
 });
 
 test("the weekly look at parts", async () => {
-  const { isNewer, licenceChanged } = await import("../scripts/parts.mjs"), { parts, candidates, searches } = JSON.parse(fs.readFileSync(p("upkeep/parts.json"), "utf8"));
+  const { isNewer, licenceChanged, open } = await import("../scripts/parts.mjs"), { parts, candidates, searches } = JSON.parse(fs.readFileSync(p("upkeep/parts.json"), "utf8"));
   assert.ok(isNewer("1.27.5", "1.26.12") && isNewer("0.3.6.post2", "0.3.6.post1") && isNewer("2.0", "1.9.9") && !isNewer("2.2.6", "2.2.6") && !isNewer("1.9", "1.10"));
+  assert.deepEqual(open({ accepted: { A: "why" } }, [{ id: "A" }, { id: "B", aliases: ["A"] }, { id: "C" }]).map(x => x.id), ["C"]);
+  for (const a of parts) for (const [k, why] of Object.entries(a.accepted ?? {})) assert.ok(why.length > 20, `${a.id}: ${k} needs a reason`);
   assert.ok(!licenceChanged("MIT", "MIT") && !licenceChanged("BSD-3-Clause", "NOASSERTION") && !licenceChanged("Apache-2.0", null) && !licenceChanged("BSD-2-Clause; ffmpeg itself GPL", "BSD-2-Clause") && licenceChanged("MIT", "BUSL-1.1") && licenceChanged("Apache-2.0", "AGPL-3.0"));
   for (const a of parts) for (const k of ["id", "name", "version", "licence", "kind", "job", "fallback"]) assert.ok(a[k], `${a.id}: ${k}`);
   assert.equal(new Set(parts.map(a => a.id)).size, parts.length); for (const c of candidates) assert.ok(c.github && c.waiting && Date.parse(c.seen)); for (const s of searches) assert.ok(s.licences.length && s.stars >= 100);

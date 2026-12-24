@@ -9,14 +9,17 @@ export const isNewer = (a, b) => { const x = num(a), y = num(b); for (let i = 0;
 const get = async (u, o = {}) => { for (let i = 0; ; i++) { try { const r = await fetch(u, { ...o, signal: AbortSignal.timeout(20000), headers: { "User-Agent": "fyr-watch", ...(u.startsWith("https://api.github.com/") && process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}), ...o.headers } }); if (r.ok) return r.json(); if (r.status < 500 && r.status !== 429) throw Error(`${r.status} from ${new URL(u).host}`); throw Error("again") } catch (e) { if (i >= 2 || /^4\d\d/.test(e.message)) throw e; await new Promise(f => setTimeout(f, 2000 * (i + 1))) } } };
 const step = async (name, f) => { try { await f() } catch (e) { failed.push(`${name}: ${e.message}`) } };
 const osv = async (name, ecosystem, version) => (await get("https://api.osv.dev/v1/query", { method: "POST", body: JSON.stringify({ package: { name, ecosystem }, version }) })).vulns ?? [];
-const report = (a, v) => { if (v.length) urgent.push(`**${a.name} ${a.version}** has ${v.length} known security ${v.length > 1 ? "holes" : "hole"}: ${v.slice(0, 6).map(x => `[${x.aliases?.find(y => y.startsWith("CVE")) ?? x.id}](https://osv.dev/vulnerability/${x.id})`).join(", ")}${v.length > 6 ? " and more" : ""}. Used by ${a.apps.join(", ")}.`) };
+const report = (a, all) => { const v = open(a, all); if (v.length) urgent.push(`**${a.name} ${a.version}** has ${v.length} known security ${v.length > 1 ? "holes" : "hole"}: ${v.slice(0, 6).map(x => `[${x.aliases?.find(y => y.startsWith("CVE")) ?? x.id}](https://osv.dev/vulnerability/${x.id})`).join(", ")}${v.length > 6 ? " and more" : ""}. Used by ${a.apps.join(", ")}.`) };
+/** Holes that are not on the list of accepted ones. Each accepted one carries its reason in parts.json. */
+export const open = (a, v) => v.filter(x => !a.accepted?.[x.id] && !x.aliases?.some(y => a.accepted?.[y]));
 export const licenceChanged = (known, seen) => !!seen && seen !== "NOASSERTION" && !known.toLowerCase().split(/[;, ]+/).some(k => k && (k === seen.toLowerCase() || seen.toLowerCase().startsWith(k) || k.startsWith(seen.toLowerCase())));
 
 async function repo(a, candidate) {
   const r = await get(`https://api.github.com/repos/${a.github}`), out = candidate ? look : urgent;
-  if (r.archived) out.push(`**${a.name}**: the project is archived. ${candidate ? "Drop it from the list." : `Fallback: ${a.fallback}.`}`);
+  if (r.archived && a.archived) { /* known, the decision is in ROADMAP.md */ }
+  else if (r.archived) out.push(`**${a.name}**: the project is archived. ${candidate ? "Drop it from the list." : `Fallback: ${a.fallback}.`}`);
   else if (now - Date.parse(r.pushed_at) > 730 * day && !a.finished) look.push(`**${a.name}**: no work on it since ${r.pushed_at.slice(0, 10)}. ${a.fallback ? `Fallback: ${a.fallback}.` : ""}`);
-  if (licenceChanged(a.licence, r.license?.spdx_id)) out.push(`**${a.name}**: GitHub now says the licence is ${r.license.spdx_id}, the list says ${a.licence}. Read it before the next update.`);
+  if (licenceChanged(a.codeLicence ?? a.licence, r.license?.spdx_id)) out.push(`**${a.name}**: GitHub now says the licence is ${r.license.spdx_id}, the list says ${a.licence}. Read it before the next update.`);
   if (candidate && a.seen) { const t = (await get(`https://api.github.com/repos/${a.github}/releases?per_page=1`))[0]; if (t && Date.parse(t.published_at) > Date.parse(a.seen)) look.push(`**${a.name}**: new release [${t.tag_name}](${t.html_url}) since the last look. ${a.waiting}`) }
 }
 

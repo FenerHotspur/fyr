@@ -73,7 +73,7 @@
   {
    "id": "pillow",
    "name": "Pillow",
-   "version": "12.0.0",
+   "version": "13.0.0",
    "licence": "MIT-CMU",
    "kind": "pypi",
    "github": "python-pillow/Pillow",
@@ -81,7 +81,10 @@
     "Character Studio"
    ],
    "job": "textures",
-   "fallback": "NumPy with a PNG writer"
+   "fallback": "NumPy with a PNG writer",
+   "accepted": {
+    "GHSA-rr9w-vmjp-9cg9": "ImageMath only. Character Studio does not use it."
+   }
   },
   {
    "id": "three",
@@ -188,7 +191,9 @@
     "Voice Studio"
    ],
    "job": "speech in 31 languages",
-   "fallback": "Piper voices, or an engine through docs/MOTOR.md"
+   "fallback": "Piper voices, or an engine through docs/MOTOR.md",
+   "codeLicence": "MIT",
+   "archived": "2026-07-23"
   },
   {
    "id": "kokoro",
