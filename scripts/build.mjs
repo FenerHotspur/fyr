@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { p, config, categories, collections, LANGS, loadCatalog, rawUrl, sha256, webpSize, releaseTag } from "./lib.mjs";
-import { card, row, esc } from "../src/js/row.js";
+import { card, esc } from "../src/js/row.js";
 import { SORT } from "../src/js/search.js";
 
 const OUT = p("dist"), apps = loadCatalog(), byId = Object.fromEntries(apps.map(a => [a.id, a]));
@@ -94,23 +94,15 @@ ${body(root, R)}
 
 const E = (l, list) => list.map(a => entry(a, l));
 const cards = (list, l, root, cls = "") => `<ul class="grid ${cls}">${E(l, list).map(e => card(e, T[l], root, lp(l))).join("")}</ul>`;
-const index = (list, l, root) => `<ul class="index">${E(l, list).map(e => row(e, T[l], root, lp(l))).join("")}</ul>`;
 const exhibit = (c, l, root, R, h = "h2") => `<li class="show"><a href="${R}collections/${c.id}/"><span class="wall">${c.list.slice(0, 3).map(a => `<img src="${root}media/${a.id}/art.svg" alt="" width="1536" height="1536" loading="lazy">`).join("")}</span><${h}>${esc(c.name[l])}</${h}><span class="line">${esc(c.about[l])}</span><span class="state">${esc(fill(T[l]["c.count"], { n: c.list.length }))}</span></a></li>`;
 const main = (a, l, R, root) => a.play ? `<a class="btn" href="${R}play/${a.id}/">${esc(T[l].play)}</a>` : a.web ? `<a class="btn" href="${esc(a.web)}">${esc(T[l].open)}</a>` : "";
 
 for (const l of LANGS) {
   const t = T[l];
   // ---- front page
-  // The front page shows works, not screenshots: the drawn mark of each title is its picture.
-  const lead = byId[config.featured[0]], on = ty => apps.filter(a => a.type === ty && a.status !== "preparing" && a !== lead);
-  const games = ["hygge-hattrick", "ghosting", "ghosting-advance", "hygge-hattrick-remake"].map(i => byId[i]).filter(Boolean).concat(on("game")).filter((a, i, x) => x.indexOf(a) === i).slice(0, 4);
-  const stars = ["retrovision-danmark", "holte-station", "bbliotek"].map(i => byId[i]).filter(Boolean), rest = on("app").filter(a => !stars.includes(a)).sort((a, b) => (b.status === "stable") - (a.status === "stable") || a.name.localeCompare(b.name));
-  const room = (list, cls, root) => `<ul class="room ${cls}">${E(l, list).map((e, i) => card(e, t, root, lp(l), "p" + (i + 1))).join("")}</ul>`, total = ty => apps.filter(a => a.type === ty).length;
-  page(l, "", { image: `media/${lead.id}/share.webp` }, (root, R) => `<div class="wrap"><section class="open"><h1>${esc(t.slogan)}</h1><p>${esc(t["home.intro"])}</p>
-<div class="lead"><a class="art" href="${R}app/${lead.id}/" tabindex="-1" aria-hidden="true"><img src="${root}media/${lead.id}/art.svg" alt="" width="1536" height="1536" fetchpriority="high"></a><div><h2><a href="${R}app/${lead.id}/">${esc(lead.name)}</a></h2><p class="line">${esc(lead.tagline[l])}</p>${main(lead, l, R, root)}</div></div></section>
-<section class="part"><header><h2>${esc(t["nav.games"])}</h2><p>${esc(t["b.games.about"])}</p><a href="${R}games/">${esc(fill(t["home.all"], { n: total("game") }))}</a></header>${room(games, "one", root)}</section>
-<section class="part"><header><h2>${esc(t["nav.apps"])}</h2><p>${esc(t["b.apps.about"])}</p><a href="${R}apps/">${esc(fill(t["home.all"], { n: total("app") }))}</a></header>${room(stars, "two", root)}${index(rest, l, root)}</section>
-<section class="part"><header><h2>${esc(t["nav.collections"])}</h2><p>${esc(t["c.about"])}</p><a href="${R}collections/">${esc(fill(t["home.all"], { n: shown.length }))}</a></header><ul class="shows">${shown.slice(0, 3).map(c => exhibit(c, l, root, R, "h3")).join("")}</ul></section></div>`);
+  // The front page is the apps and nothing else: drawing and name. Games and collections have their own pages in the menu.
+  const first = ["retrovision-danmark", "holte-station", "bbliotek"], place = a => (first.indexOf(a.id) + 1 || 9), home = apps.filter(a => a.type === "app" && a.status !== "preparing").sort((a, b) => place(a) - place(b) || (b.status === "stable") - (a.status === "stable") || a.name.localeCompare(b.name));
+  page(l, "", { desc: t["home.intro"], image: `media/${home[0].id}/share.webp` }, root => `<div class="wrap home"><h1 class="hide">${esc(t["nav.apps"])}</h1><ul class="grid">${E(l, home).map((e, i) => card(e, t, root, lp(l), "", i < 3)).join("")}</ul></div>`);
 
   // ---- lists with filters
   const all = apps.map(a => entry(a, l)).sort(SORT.updated);

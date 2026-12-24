@@ -1,6 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict"; import fs from "node:fs";
 import { loadCatalog, validate, config, rawUrl, LANGS, p } from "../scripts/lib.mjs";
-import { fold, prepare, search, filter, SORT } from "../src/js/search.js"; import { row } from "../src/js/row.js";
+import { fold, prepare, search, filter, SORT } from "../src/js/search.js"; import { card } from "../src/js/row.js";
 const E = (i, n, k = "", g = "", o = {}) => ({ i, n, k, g, c: [], p: ["web"], s: "stable", f: "free", u: "2026-01-01", r: "2026-01-01", v: "1", ic: "x", ...o });
 
 test("the catalogue is valid", () => assert.deepEqual(validate(loadCatalog()), []));
@@ -44,7 +44,7 @@ test("5000 titles are searched in well under a frame or two", () => {
 });
 
 test("text from the catalogue cannot become HTML", () => {
-  const h = row(E("a", '<img src=x onerror="alert(1)">', "", "</a><script>"), { "p.web": "Web" }, "./", ""); assert.ok(!h.includes("<img src=x") && !h.includes("<script>"));
+  const h = card(E("a", '<img src=x onerror="alert(1)">', "", "</a><script>"), { "p.web": "Web" }, "./", ""); assert.ok(!h.includes("<img src=x") && !h.includes("<script>"));
 });
 
 test("all languages have the same strings", () => {
