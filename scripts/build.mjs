@@ -29,7 +29,6 @@ const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const lp = l => l === LANGS[0] ? "" : l + "/";
 const img = (root, a, f, alt, o = "") => { const [w, h] = webpSize(path.join(a._dir, "media", f)); return `<img src="${root}media/${a.id}/${f}" alt="${esc(alt)}" width="${w}" height="${h}" ${o}>` };
 const icon = a => `media/${a.id}/${a.media.icon}`;
-const PIX = new Set(["ghosting", "hygge-hattrick"]);
 const entry = (a, l) => ({ i: a.id, n: a.name, t: a.type, g: a.tagline[l], c: a.categories, k: [...a.tags, ...a.categories.map(c => LANGS.map(x => categories[a.type][c][x]).join(" ")), ...a.platforms, a.type, T[l][a.type === "game" ? "nav.games" : "nav.apps"], ...LANGS.map(x => a.tagline[x])].join(" "), p: a.platforms, s: a.status, f: a.price, u: a.updated, r: a.released, v: a.version, ic: icon(a), pl: a.play ? 1 : 0 });
 
 function members(c) {
@@ -91,18 +90,15 @@ ${body(root, R)}
 }
 
 const rows = (list, l, root, cls = "") => `<ul class="rows ${cls}">${list.map(a => row(entry(a, l), T[l], root, lp(l))).join("")}</ul>`;
-const cover = (root, a, small, o = "") => a.media.cover ? img(root, a, small ? "cover-s.webp" : "cover.webp", "", o) : `<img src="${root}${icon(a)}" alt="" width="256" height="256" ${o}>`;
 const main = (a, l, R, root) => a.play ? `<a class="btn" href="${R}play/${a.id}/">${esc(T[l].play)}</a>` : a.web ? `<a class="btn" href="${esc(a.web)}">${esc(T[l].open)}</a>` : "";
 
 for (const l of LANGS) {
   const t = T[l];
   // ---- front page
-  const lead = byId[config.featured[0]], others = apps.filter(a => a.type === "game" && a.play && a !== lead).sort((a, b) => (b.status === "stable") - (a.status === "stable") || a.name.localeCompare(b.name));
-  const ready = apps.filter(a => a.type === "app" && a.status !== "preparing").sort((a, b) => SORT.updated({ s: a.status, u: a.updated, n: a.name }, { s: b.status, u: b.updated, n: b.name }));
-  const work = (root, R, a, big) => `<a class="work${big ? " big" : ""}" href="${R}app/${a.id}/">${cover(root, a, false, `${big ? 'fetchpriority="high"' : 'loading="lazy"'}${PIX.has(a.id) ? ' class="pixel"' : ""}`)}<strong>${esc(a.name)}</strong><span>${esc(a.tagline[l])}</span></a>`;
-  page(l, "", { image: `media/${lead.id}/cover.webp` }, (root, R) => `<div class="wrap first"><h1>${esc(t.slogan)}</h1>
-${work(root, R, lead, true)}<div class="pair">${others.map(a => work(root, R, a)).join("")}</div>
-<section class="part"><h2>${esc(t["nav.apps"])}</h2>${rows(ready, l, root, "two")}</section></div>`);
+  // Names and icons only. Pictures belong on the page of the title itself.
+  const ready = ty => apps.filter(a => a.type === ty && a.status !== "preparing").sort((a, b) => (b.id === config.featured[0]) - (a.id === config.featured[0]) || (b.status === "stable") - (a.status === "stable") || a.name.localeCompare(b.name));
+  page(l, "", { image: `media/${config.featured[0]}/cover.webp` }, (root, R) => `<div class="wrap first"><h1>${esc(t.slogan)}</h1>
+${["game", "app"].map(ty => `<section class="part"><h2>${esc(t[`nav.${ty}s`])}</h2>${rows(ready(ty), l, root, "two")}</section>`).join("")}</div>`);
 
   // ---- lists with filters
   const index = apps.map(a => entry(a, l)).sort(SORT.updated);

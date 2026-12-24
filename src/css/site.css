@@ -29,13 +29,7 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}button
 .brand{font-size:22px;font-weight:500;letter-spacing:.02em;margin-right:auto}.brand:hover{text-decoration:none!important}
 .nav{display:flex;gap:clamp(16px,4vw,40px)}
 
-.first{padding-top:clamp(24px,5vw,64px)}.first h1{max-width:15em;margin-bottom:clamp(40px,6vw,80px)}
-.work{display:block;text-decoration:none}.work img{width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--pale)}
-.work.big img{aspect-ratio:16/9}
-.work strong{display:block;font-weight:500;margin-top:16px;line-height:1.3}.work>span{display:block;color:var(--soft);line-height:1.4}
-.work:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
-.pixel{image-rendering:pixelated}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,80px) clamp(22px,4vw,48px);margin-top:clamp(40px,6vw,80px)}
+.first{padding-top:clamp(24px,5vw,64px)}.first h1{max-width:15em}.first .part{padding-top:clamp(56px,8vw,104px)}
 section.part{padding-top:clamp(80px,12vw,160px)}section.part>h2{margin-bottom:clamp(24px,4vw,48px)}
 
 .rows{list-style:none}.row{display:flex;align-items:center;gap:16px}
@@ -88,7 +82,7 @@ footer{margin-top:clamp(96px,14vw,180px);padding:0 0 48px;color:var(--soft);font
 .langs{display:flex;gap:18px;margin-left:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;z-index:30;max-width:90vw}
 
-@media (max-width:760px){.top .wrap{min-height:76px}.pair,.rows.two{grid-template-columns:minmax(0,1fr)}.rows.two{gap:8px}.get .btn{width:100%}.langs{margin-left:0;flex-basis:100%}.facts{gap:6px 18px}.playbar{gap:0 24px}.playbar h1{flex-basis:100%}.filters .q{flex-basis:100%}}
+@media (max-width:760px){.top .wrap{min-height:76px}.rows.two{grid-template-columns:minmax(0,1fr)}.rows.two{gap:8px}.get .btn{width:100%}.langs{margin-left:0;flex-basis:100%}.facts{gap:6px 18px}.playbar{gap:0 24px}.playbar h1{flex-basis:100%}.filters .q{flex-basis:100%}}
 @media (max-width:360px){.top .wrap,.nav{gap:14px}.top{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.top,footer,.btns{display:none}}
