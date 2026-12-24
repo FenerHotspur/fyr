@@ -31,7 +31,8 @@ await step("library", async () => {
 });
 for (const a of apps.filter(a => a.play)) await step("game " + a.id, async () => {
   await s.goto(B + `play/${a.id}/`); const f = await (await s.locator("iframe").elementHandle()).contentFrame(); await f.waitForSelector("canvas", { state: "attached", timeout: 20000 }); await s.waitForTimeout(1500);
-  const el = s.locator("iframe"), one = await el.screenshot(); await el.click(); for (const k of ["Enter", "Enter", "z", "ArrowRight", "Enter"]) { await s.keyboard.down(k); await s.waitForTimeout(140); await s.keyboard.up(k); await s.waitForTimeout(350) } ok(!one.equals(await el.screenshot()), `${a.name} starts and answers the keyboard`);
+  const el = s.locator("iframe"), shot = () => el.screenshot({ caret: "initial" }), one = await shot(); // "initial": otherwise Playwright adds a style of its own, which the page policy rightly refuses
+   await el.click(); for (const k of ["Enter", "Enter", "z", "ArrowRight", "Enter"]) { await s.keyboard.down(k); await s.waitForTimeout(140); await s.keyboard.up(k); await s.waitForTimeout(350) } ok(!one.equals(await shot()), `${a.name} starts and answers the keyboard`);
 });
 await step("404", async () => { const r = await s.goto(B + "no/such/page/"); ok(r.status() === 404 && (await s.locator("h1").textContent()).length > 3 && (await s.locator("main .btn").getAttribute("href")) === new URL(B).pathname, "an unknown address gets a helpful page") });
 
