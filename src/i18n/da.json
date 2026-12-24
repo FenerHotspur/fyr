@@ -1,7 +1,7 @@
 {
   "lang": "Dansk",
   "skip": "Gå til indhold",
-  "slogan": "Gratis apps og spil fra et lille værksted i Danmark",
+  "slogan": "Gratis apps og spil, lavet i Danmark",
   "nav.apps": "Apps",
   "nav.games": "Spil",
   "nav.collections": "Samlinger",
@@ -9,7 +9,7 @@
   "nav.menu": "Menu",
   "nav.main": "Hovedmenu",
   "nav.home": "Forside",
-  "theme": "Lyst eller mørkt",
+  "theme": "Sort eller hvid",
   "language": "Sprog",
   "search": "Søg",
   "search.hint": "Navn, emne eller platform",
@@ -144,7 +144,7 @@
   "e.about": "Siden findes ikke eller er flyttet.",
   "e.home": "Gå til forsiden",
   "offline": "Du er offline. Sider, du har besøgt, åbner stadig.",
-  "n.about": "Om og sikkerhed",
+  "n.about": "Om",
   "n.install": "Installationshjælp",
   "n.privacy": "Siden bruger ingen cookies og ingen sporing.",
   "n.source": "Kilde på GitHub"

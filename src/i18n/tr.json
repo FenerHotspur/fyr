@@ -1,7 +1,7 @@
 {
   "lang": "Türkçe",
   "skip": "İçeriğe geç",
-  "slogan": "Danimarka'daki küçük bir atölyeden ücretsiz uygulama ve oyunlar",
+  "slogan": "Danimarka'da yapılmış ücretsiz uygulamalar ve oyunlar",
   "nav.apps": "Uygulamalar",
   "nav.games": "Oyunlar",
   "nav.collections": "Koleksiyonlar",
@@ -9,7 +9,7 @@
   "nav.menu": "Menü",
   "nav.main": "Ana menü",
   "nav.home": "Ana sayfa",
-  "theme": "Aydınlık ya da karanlık",
+  "theme": "Siyah ya da beyaz",
   "language": "Dil",
   "search": "Ara",
   "search.hint": "Ad, konu ya da platform",
@@ -144,7 +144,7 @@
   "e.about": "Sayfa yok ya da taşınmış.",
   "e.home": "Ana sayfaya git",
   "offline": "İnternet yok. Daha önce açtığın sayfalar çalışır.",
-  "n.about": "Hakkında ve güvenlik",
+  "n.about": "Hakkında",
   "n.install": "Kurulum yardımı",
   "n.privacy": "Bu sitede çerez ve izleyici yok.",
   "n.source": "GitHub'daki kaynak"

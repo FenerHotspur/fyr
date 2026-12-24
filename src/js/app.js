@@ -11,35 +11,19 @@ const get = f => fetch(home + f).then(r => { if (!r.ok) throw Error(r.status); r
 let loading; const load = () => loading ??= Promise.all([get("index.json"), get("strings.json")]).then(([index, t]) => ({ index, docs: prepare(index), t })).catch(e => { loading = null; throw e });
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 const toast = m => { $(".toast")?.remove(); const d = document.createElement("div"); d.className = "toast"; d.setAttribute("role", "status"); d.textContent = m; document.body.append(d); setTimeout(() => d.remove(), 3200) };
-const calm = matchMedia("(prefers-reduced-motion:reduce)");
 
-// ---- theme and menu
+// ---- theme: white unless the visitor asks for black
 $("[data-theme-btn]").onclick = () => {
-  const el = document.documentElement, dark = el.dataset.theme ? el.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  const el = document.documentElement, dark = el.dataset.theme === "dark";
   el.dataset.theme = dark ? "light" : "dark"; store.set("theme", el.dataset.theme);
 };
-const menu = $("[data-menu]");
-menu.onclick = () => menu.setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
-$("#nav").addEventListener("keydown", e => { if (e.key === "Escape") { $("#nav").classList.remove("open"); menu.setAttribute("aria-expanded", "false"); menu.focus() } });
-
-// ---- the lighthouse: pick a title and the beam swings over to it
-const buoys = $("[data-buoys]");
-if (buoys) buoys.addEventListener("click", e => {
-  const a = e.target.closest("a"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.getAttribute("aria-current")) return;
-  e.preventDefault();
-  $$("a", buoys).forEach(x => x === a ? x.setAttribute("aria-current", "true") : x.removeAttribute("aria-current"));
-  const lit = $("[data-lit]"), show = () => $$("article", lit).forEach(x => x.hidden = x.id !== a.dataset.for);
-  if (calm.matches) return show();
-  for (const x of [$("[data-beam]"), lit]) { x.classList.remove("turn"); void x.offsetWidth; x.classList.add("turn") }
-  setTimeout(show, 400);
-});
 
 // ---- search window: click, "/" or Ctrl+K
 let finder;
 async function openFinder() {
   if (!finder) {
     finder = document.createElement("dialog"); finder.className = "finder";
-    const label = $("[data-find]").getAttribute("aria-label");
+    const label = $("[data-find]").textContent;
     finder.innerHTML = `<form action="${home}search/" role="search"><input name="q" type="search" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="hits" aria-label="${esc(label)}"><button class="tool" type="button" data-x>✕</button></form><ul id="hits" role="listbox" aria-label="${esc(label)}"></ul><p class="msg" role="status" hidden></p>`;
     document.body.append(finder);
     const input = $("input", finder), ul = $("ul", finder), msg = $(".msg", finder); let at = -1;
@@ -48,9 +32,9 @@ async function openFinder() {
     const mark = n => { const li = $$("li", ul); if (!li.length) return; at = (n + li.length) % li.length; li.forEach((x, i) => x.setAttribute("aria-selected", i === at)); input.setAttribute("aria-activedescendant", li[at].id); li[at].scrollIntoView({ block: "nearest" }) };
     const draw = async () => {
       try {
-        const { index, docs, t } = await load(); $("[data-x]", finder).setAttribute("aria-label", t.close); input.placeholder = t["search.hint"];
+        const { index, docs, t } = await load(); $("[data-x]", finder).setAttribute("aria-label", t.close); input.placeholder = t.search;
         const q = input.value.trim(), hits = (q ? search(docs, q) : index).slice(0, 8); at = -1; input.removeAttribute("aria-activedescendant");
-        ul.innerHTML = hits.map((e, i) => `<li role="option" id="hit-${i}" aria-selected="false"><a href="${home}app/${e.i}/" tabindex="-1"><img class="icon" src="${root}${e.ic}" alt="" width="46" height="46"><span><strong>${esc(e.n)}</strong><small>${esc(e.g)}</small></span></a></li>`).join("");
+        ul.innerHTML = hits.map((e, i) => `<li role="option" id="hit-${i}" aria-selected="false"><a href="${home}app/${e.i}/" tabindex="-1"><img class="icon" src="${root}${e.ic}" alt="" width="56" height="56"><span><strong>${esc(e.n)}</strong><small>${esc(e.g)}</small></span></a></li>`).join("");
         msg.hidden = hits.length > 0; msg.textContent = hits.length ? "" : fill(t["search.none"], { q });
       } catch { msg.hidden = false; msg.textContent = document.documentElement.lang === "tr" ? "Katalog yüklenemedi. Bağlantını kontrol et." : document.documentElement.lang === "da" ? "Kataloget kunne ikke hentes. Tjek forbindelsen." : "The catalogue could not be loaded. Check your connection." }
     };
@@ -67,7 +51,7 @@ addEventListener("keydown", e => { if ((e.key === "/" && !/INPUT|TEXTAREA|SELECT
 const box = $("[data-browse]");
 if (box) {
   const form = $("form", box), sort = $("[data-sort]", box), ul = $("[data-rows]", box), more = $("[data-more]", box), type = box.dataset.type, STEP = 60; let limit = STEP;
-  const fields = ["q", "category", "platform", "status", "price"], url = new URLSearchParams(location.search);
+  const fields = ["q", "category", "platform", "price"], url = new URLSearchParams(location.search);
   for (const k of fields) if (url.has(k) && form.elements[k]) form.elements[k].value = url.get(k);
   if (SORT[url.get("sort")]) sort.value = url.get("sort");
   const draw = async () => {
@@ -97,7 +81,7 @@ if (shots) {
       d = document.createElement("dialog"); d.className = "light"; d.setAttribute("aria-label", shots.getAttribute("aria-label"));
       d.innerHTML = `<img alt=""><div class="btns"><button class="tool" data-p aria-label="←">←</button><button class="tool" data-x aria-label="✕">✕</button><button class="tool" data-n aria-label="→">→</button></div>`; document.body.append(d);
       $("[data-p]", d).onclick = () => show(at - 1); $("[data-n]", d).onclick = () => show(at + 1); $("[data-x]", d).onclick = () => d.close();
-      d.onclick = e => { if (e.target === d) d.close() }; d.onkeydown = e => { if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1) };
+      d.onclick = e => { if (e.target === d || e.target.tagName === "IMG") d.close() }; d.onkeydown = e => { if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1) };
       if (all.length < 2) $("[data-p]", d).hidden = $("[data-n]", d).hidden = true;
       load().then(({ t }) => $("[data-x]", d).setAttribute("aria-label", t.close)).catch(() => { });
     }

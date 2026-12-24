@@ -1,7 +1,7 @@
 {
   "lang": "English",
   "skip": "Skip to content",
-  "slogan": "Free apps and games from one small workshop in Denmark",
+  "slogan": "Free apps and games, made in Denmark",
   "nav.apps": "Apps",
   "nav.games": "Games",
   "nav.collections": "Collections",
@@ -9,7 +9,7 @@
   "nav.menu": "Menu",
   "nav.main": "Main",
   "nav.home": "Home",
-  "theme": "Light or dark",
+  "theme": "Black or white",
   "language": "Language",
   "search": "Search",
   "search.hint": "Name, theme or platform",
@@ -144,7 +144,7 @@
   "e.about": "The page does not exist, or it has moved.",
   "e.home": "Go to the front page",
   "offline": "You are offline. Pages you have visited still open.",
-  "n.about": "About and safety",
+  "n.about": "About",
   "n.install": "Installation help",
   "n.privacy": "This site sets no cookies and has no trackers.",
   "n.source": "Source on GitHub"
