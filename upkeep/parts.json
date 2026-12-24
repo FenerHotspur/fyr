@@ -1,0 +1,429 @@
+{
+ "parts": [
+  {
+   "id": "sherpa-onnx",
+   "name": "sherpa-onnx",
+   "version": "2.0.4",
+   "licence": "Apache-2.0",
+   "kind": "pypi",
+   "github": "k2-fsa/sherpa-onnx",
+   "apps": [
+    "Voice Studio"
+   ],
+   "job": "runs every speech model",
+   "fallback": "onnxruntime directly, or an engine through docs/MOTOR.md"
+  },
+  {
+   "id": "numpy",
+   "name": "NumPy",
+   "version": "2.2.6",
+   "licence": "BSD-3-Clause",
+   "kind": "pypi",
+   "github": "numpy/numpy",
+   "apps": [
+    "Voice Studio",
+    "Character Studio"
+   ],
+   "job": "arrays",
+   "fallback": "none needed; the pinned wheel keeps working",
+   "note": "2.3 and later need Python 3.11, 2.5 needs 3.12. Move when Python 3.10 support ends."
+  },
+  {
+   "id": "soundfile",
+   "name": "soundfile",
+   "version": "0.14.0",
+   "licence": "BSD-3-Clause",
+   "kind": "pypi",
+   "github": "bastibe/python-soundfile",
+   "apps": [
+    "Voice Studio"
+   ],
+   "job": "reads and writes sound files",
+   "fallback": "ffmpeg, already a part"
+  },
+  {
+   "id": "pyworld",
+   "name": "pyworld-prebuilt",
+   "version": "0.3.6.post1",
+   "licence": "MIT",
+   "kind": "pypi",
+   "github": "JeremyCCHsu/Python-Wrapper-for-World-Vocoder",
+   "apps": [
+    "Voice Studio"
+   ],
+   "job": "pitch and timbre",
+   "fallback": "a phase vocoder in NumPy, lower quality",
+   "package": "pyworld-prebuilt",
+   "finished": true
+  },
+  {
+   "id": "imageio-ffmpeg",
+   "name": "imageio-ffmpeg",
+   "version": "0.8.2",
+   "licence": "BSD-2-Clause; ffmpeg itself GPL",
+   "kind": "pypi",
+   "github": "imageio/imageio-ffmpeg",
+   "apps": [
+    "Voice Studio",
+    "Download Manager"
+   ],
+   "job": "audio and video formats",
+   "fallback": "any ffmpeg on the computer"
+  },
+  {
+   "id": "pillow",
+   "name": "Pillow",
+   "version": "12.0.0",
+   "licence": "MIT-CMU",
+   "kind": "pypi",
+   "github": "python-pillow/Pillow",
+   "apps": [
+    "Character Studio"
+   ],
+   "job": "textures",
+   "fallback": "NumPy with a PNG writer"
+  },
+  {
+   "id": "three",
+   "name": "three.js",
+   "version": "0.188.0",
+   "licence": "MIT",
+   "kind": "npm",
+   "github": "mrdoob/three.js",
+   "apps": [
+    "Character Studio"
+   ],
+   "job": "3D view, shipped with the program",
+   "fallback": "the shipped copy never expires; Babylon.js reads the same GLB"
+  },
+  {
+   "id": "yt-dlp",
+   "name": "yt-dlp",
+   "version": "installed by the user",
+   "licence": "Unlicense",
+   "kind": "tool",
+   "github": "yt-dlp/yt-dlp",
+   "apps": [
+    "Download Manager"
+   ],
+   "job": "video sites",
+   "fallback": "built-in page scan, or a finder through docs/MOTOR.md"
+  },
+  {
+   "id": "deno",
+   "name": "Deno",
+   "version": "installed by the user",
+   "licence": "MIT",
+   "kind": "tool",
+   "github": "denoland/deno",
+   "apps": [
+    "Download Manager"
+   ],
+   "job": "JavaScript for yt-dlp",
+   "fallback": "Node.js"
+  },
+  {
+   "id": "blender",
+   "name": "Blender",
+   "version": "5.3.1",
+   "licence": "GPL-3.0-or-later",
+   "kind": "tool",
+   "github": "blender/blender",
+   "apps": [
+    "Character Studio"
+   ],
+   "job": "FBX, LOD and importing models; a separate program",
+   "fallback": "GLB export needs no Blender; other formats through docs/MOTOR.md"
+  },
+  {
+   "id": "go",
+   "name": "Go",
+   "version": "1.27.5",
+   "licence": "BSD-3-Clause",
+   "kind": "go",
+   "github": "golang/go",
+   "apps": [
+    "OmniFile"
+   ],
+   "job": "Windows companion, standard library only",
+   "fallback": "none needed",
+   "note": "Only the two newest major versions get security fixes."
+  },
+  {
+   "id": "qrcode-generator",
+   "name": "qrcode-generator",
+   "version": "2.0.4",
+   "licence": "MIT",
+   "kind": "npm",
+   "github": "kazuhikoarase/qrcode-generator",
+   "apps": [
+    "OmniFile"
+   ],
+   "job": "pairing code",
+   "fallback": "typing the code by hand works already",
+   "finished": true
+  },
+  {
+   "id": "jsqr",
+   "name": "jsQR",
+   "version": "1.4.0",
+   "licence": "Apache-2.0",
+   "kind": "npm",
+   "github": "cozmo/jsQR",
+   "apps": [
+    "OmniFile"
+   ],
+   "job": "reads the pairing code",
+   "fallback": "typing the code by hand; BarcodeDetector in Chrome",
+   "finished": true
+  },
+  {
+   "id": "supertonic",
+   "name": "Supertonic 3",
+   "version": "2026-05-11",
+   "licence": "OpenRAIL-M",
+   "kind": "model",
+   "github": "supertone-inc/supertonic",
+   "apps": [
+    "Voice Studio"
+   ],
+   "job": "speech in 31 languages",
+   "fallback": "Piper voices, or an engine through docs/MOTOR.md"
+  },
+  {
+   "id": "kokoro",
+   "name": "Kokoro",
+   "version": "1.0",
+   "licence": "Apache-2.0",
+   "kind": "model",
+   "github": "hexgrad/kokoro",
+   "apps": [
+    "Voice Studio"
+   ],
+   "job": "English narration",
+   "fallback": "Supertonic",
+   "finished": true
+  },
+  {
+   "id": "whisper",
+   "name": "Whisper Base and Turbo",
+   "version": "large-v3-turbo",
+   "licence": "MIT",
+   "kind": "model",
+   "github": "openai/whisper",
+   "apps": [
+    "Voice Studio"
+   ],
+   "job": "speech to text, 99 languages",
+   "fallback": "an engine through docs/MOTOR.md",
+   "finished": true
+  },
+  {
+   "id": "parakeet",
+   "name": "Parakeet TDT 0.6B v3",
+   "version": "v3 int8",
+   "licence": "CC-BY-4.0",
+   "kind": "model",
+   "apps": [
+    "Voice Studio"
+   ],
+   "job": "fast speech to text for Danish, English and 23 European languages",
+   "fallback": "Whisper Turbo"
+  },
+  {
+   "id": "makehuman",
+   "name": "MakeHuman body data",
+   "version": "CC0 set",
+   "licence": "CC0-1.0",
+   "kind": "data",
+   "github": "makehumancommunity/makehuman",
+   "apps": [
+    "Character Studio"
+   ],
+   "job": "body shapes, shipped with the program",
+   "fallback": "shipped copy never expires",
+   "finished": true
+  }
+ ],
+ "candidates": [
+  {
+   "name": "Chatterbox Multilingual",
+   "github": "resemble-ai/chatterbox",
+   "licence": "MIT",
+   "waiting": "Turkish and Danish voice cloning for Voice Studio. Waiting for a test of the ONNX version on a processor without CUDA.",
+   "seen": "2026-12-24"
+  },
+  {
+   "name": "SkinTokens",
+   "github": "VAST-AI-Research/SkinTokens",
+   "licence": "MIT",
+   "waiting": "Automatic skeletons for non-human models in Character Studio. Waiting for a version that needs neither CUDA nor 14 GB of video memory.",
+   "seen": "2026-12-24"
+  },
+  {
+   "name": "TRELLIS.2",
+   "github": "microsoft/TRELLIS.2",
+   "licence": "MIT",
+   "waiting": "Pictures to 3D models for Character Studio. Waiting for a pipeline without the non-commercial NVIDIA parts that runs in 4 GB or on the processor.",
+   "seen": "2026-12-24"
+  },
+  {
+   "name": "Pixal3D",
+   "github": "TencentARC/Pixal3D",
+   "licence": "MIT",
+   "waiting": "Pictures to 3D models. Same conditions as TRELLIS.2.",
+   "seen": "2026-12-24"
+  },
+  {
+   "name": "Vexira",
+   "github": "uixova/vexira",
+   "licence": "Apache-2.0",
+   "waiting": "Turkish and English translation for dubbing in Voice Studio. Waiting for a measurement against OPUS-MT.",
+   "seen": "2026-12-24"
+  },
+  {
+   "name": "zerre-tts",
+   "github": "erkinemreta1/zerre-tts",
+   "licence": "Apache-2.0",
+   "waiting": "Turkish speech in 8.5 MB, a possible reserve for Supertonic. Waiting for clear consent papers for its two voices.",
+   "seen": "2026-12-24"
+  }
+ ],
+ "searches": [
+  {
+   "slot": "Speech",
+   "query": "topic:text-to-speech",
+   "stars": 400,
+   "licences": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0"
+   ]
+  },
+  {
+   "slot": "Speech to text",
+   "query": "topic:speech-recognition",
+   "stars": 400,
+   "licences": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0"
+   ]
+  },
+  {
+   "slot": "Voice cloning",
+   "query": "topic:voice-cloning",
+   "stars": 400,
+   "licences": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0"
+   ]
+  },
+  {
+   "slot": "3D models",
+   "query": "topic:3d-generation",
+   "stars": 300,
+   "licences": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0"
+   ]
+  },
+  {
+   "slot": "Rigging and motion",
+   "query": "topic:rigging",
+   "stars": 100,
+   "licences": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0"
+   ]
+  },
+  {
+   "slot": "Motion capture",
+   "query": "topic:motion-capture",
+   "stars": 200,
+   "licences": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0"
+   ]
+  },
+  {
+   "slot": "Downloads",
+   "query": "topic:download-manager",
+   "stars": 500,
+   "licences": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0"
+   ]
+  },
+  {
+   "slot": "File sharing",
+   "query": "topic:file-sharing",
+   "stars": 500,
+   "licences": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0"
+   ]
+  },
+  {
+   "slot": "Local translation",
+   "query": "topic:machine-translation",
+   "stars": 300,
+   "licences": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "BSD-2-Clause",
+    "MPL-2.0",
+    "ISC",
+    "Unlicense",
+    "CC0-1.0"
+   ]
+  }
+ ]
+}

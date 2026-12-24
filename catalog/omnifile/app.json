@@ -17,7 +17,7 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "released": null,
   "updated": "2026-12-24",
   "added": "2026-12-24",
@@ -60,21 +60,24 @@
       "Large transfers continue where they stopped",
       "Photos, video, PDF and text open on the phone",
       "Smart cleaner that explains every suggestion",
-      "Shares only the folders you choose"
+      "Shares only the folders you choose",
+      "Go back to the previous version with one click"
     ],
     "tr": [
       "QR kodla eşleştirme, şifreli bağlantı",
       "Büyük aktarımlar kaldığı yerden sürer",
       "Fotoğraf, video, PDF ve metin telefonda açılır",
       "Her önerisini açıklayan akıllı temizlik",
-      "Yalnızca seçtiğin klasörleri paylaşır"
+      "Yalnızca seçtiğin klasörleri paylaşır",
+      "Tek tıkla önceki sürüme dönüş"
     ],
     "da": [
       "Parring med QR-kode, krypteret forbindelse",
       "Store overførsler fortsætter, hvor de slap",
       "Fotos, video, PDF og tekst åbner på telefonen",
       "Smart oprydning, der forklarer hvert forslag",
-      "Deler kun de mapper, du vælger"
+      "Deler kun de mapper, du vælger",
+      "Tilbage til forrige version med ét klik"
     ]
   },
   "web": null,

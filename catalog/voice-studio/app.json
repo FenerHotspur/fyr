@@ -17,7 +17,7 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "released": null,
   "updated": "2026-12-24",
   "added": "2026-12-24",
@@ -54,17 +54,20 @@
     "en": [
       "Voices in several languages",
       "Transcription and dubbing",
-      "Sound effects and music"
+      "Sound effects and music",
+      "Go back to the previous version with one click"
     ],
     "tr": [
       "Birkaç dilde ses",
       "Yazıya dökme ve dublaj",
-      "Ses efekti ve müzik"
+      "Ses efekti ve müzik",
+      "Tek tıkla önceki sürüme dönüş"
     ],
     "da": [
       "Stemmer på flere sprog",
       "Transskription og dubbing",
-      "Lydeffekter og musik"
+      "Lydeffekter og musik",
+      "Tilbage til forrige version med ét klik"
     ]
   },
   "web": null,

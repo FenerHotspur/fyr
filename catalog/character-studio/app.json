@@ -19,7 +19,7 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "released": null,
   "updated": "2026-12-24",
   "added": "2026-12-24",
@@ -56,17 +56,20 @@
     "en": [
       "Faces, bodies, hair and clothes",
       "83 movements on one skeleton",
-      "GLB and FBX export"
+      "GLB and FBX export",
+      "Go back to the previous version with one click"
     ],
     "tr": [
       "Yüz, beden, saç ve kıyafet",
       "Tek iskelette 83 hareket",
-      "GLB ve FBX aktarma"
+      "GLB ve FBX aktarma",
+      "Tek tıkla önceki sürüme dönüş"
     ],
     "da": [
       "Ansigter, kroppe, hår og tøj",
       "83 bevægelser på ét skelet",
-      "Eksport til GLB og FBX"
+      "Eksport til GLB og FBX",
+      "Tilbage til forrige version med ét klik"
     ]
   },
   "web": null,

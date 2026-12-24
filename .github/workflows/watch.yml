@@ -1,4 +1,5 @@
-# Every Monday: are all links and files still right, and is there something newer? Findings go into one issue.
+# Every Monday: are all links and files still right, is there something newer, and are the parts the apps are built from still safe,
+# maintained and under the same licence (upkeep/README.md)? Findings go into one issue. This workflow only reports.
 name: Watch
 on:
   schedule: [{cron: "23 5 * * 1"}]
@@ -17,7 +18,8 @@ jobs:
         run: |
           node scripts/check-links.mjs --files > /dev/null 2> broken.txt || true
           node scripts/check-sources.mjs > newer.txt || true
-          { if [ -s broken.txt ]; then echo "## Broken"; sed 's/^/- /' broken.txt; fi; if [ -n "$(tr -d '[:space:]' < newer.txt)" ]; then echo "## Newer versions"; cat newer.txt; fi; } > report.md
+          node scripts/parts.mjs > parts.txt || echo "The look at parts stopped early." >> parts.txt
+          { if [ -s broken.txt ]; then echo "## Broken"; sed 's/^/- /' broken.txt; fi; if [ -n "$(tr -d '[:space:]' < newer.txt)" ]; then echo "## Newer versions"; cat newer.txt; fi; cat parts.txt; } > report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
       - name: Write the issue
         run: |

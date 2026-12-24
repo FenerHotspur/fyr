@@ -15,7 +15,7 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "released": null,
   "updated": "2026-12-24",
   "added": "2026-12-24",
@@ -51,17 +51,20 @@
     "en": [
       "Up to eight connections per file",
       "Queue and speed limit",
-      "Chrome extension"
+      "Chrome extension",
+      "Go back to the previous version with one click"
     ],
     "tr": [
       "Dosya başına sekiz bağlantıya kadar",
       "Kuyruk ve hız sınırı",
-      "Chrome eklentisi"
+      "Chrome eklentisi",
+      "Tek tıkla önceki sürüme dönüş"
     ],
     "da": [
       "Op til otte forbindelser pr. fil",
       "Kø og hastighedsgrænse",
-      "Chrome-udvidelse"
+      "Chrome-udvidelse",
+      "Tilbage til forrige version med ét klik"
     ]
   },
   "web": null,
