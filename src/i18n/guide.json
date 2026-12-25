@@ -1,0 +1,329 @@
+{
+  "en": {
+    "lead": "No experience needed. Choose your device and follow the numbered steps one at a time. Every app here is free, needs no account and asks for no payment.",
+    "pick": "Which device do you want to use?",
+    "devices": {
+      "tv": ["TV or TV box", "Android TV, Google TV, Chromecast with Google TV, Nvidia Shield, and Sony, Philips, TCL, Hisense or Xiaomi TVs with Google"],
+      "phone": ["Android phone or tablet", "Samsung, Google Pixel, Xiaomi, OnePlus, Motorola and others"],
+      "apple": ["iPhone or iPad", "Uses the web version. Nothing to install."],
+      "computer": ["Computer", "Windows, Mac or Linux. Uses the web version or plays in the browser."]
+    },
+    "words_title": "Four words you will meet",
+    "words": [
+      ["APK", "The install file of an Android app, like the box an app comes in. Its name ends in .apk."],
+      ["Downloader", "A free app from Google Play that lets a TV download files. It is made by AFTVnews, not by us."],
+      ["Unknown sources", "Android's safety switch. It decides which app may install apps that do not come from Google Play. You turn it on for one app only."],
+      ["Developer mode", "A hidden settings menu on Google TV. It has to be switched on once before the safety switch can be changed. It does not harm the TV."]
+    ],
+    "time": "Time needed",
+    "tv": {
+      "time": "About 10 minutes the first time. After that, one minute.",
+      "check": "Not sure? Press the Home button on the remote. If you see Google Play Store or the words Google TV, your TV can do this. Samsung and LG TVs use their own systems (Tizen, webOS) and cannot install these apps. On those, try the web version in the TV's browser, or plug in a Chromecast with Google TV.",
+      "parts": [
+        ["A. Once: get the Downloader app", null, [
+          "On the TV, open Google Play Store. On Google TV: go to Apps, then Search for apps.",
+          "Search for Downloader and install “Downloader by AFTVnews”. It is free."
+        ]],
+        ["B. Once: switch on developer mode", "Google TV and Chromecast need this. On an older Android TV you can skip to C.", [
+          {"t": "Open the settings (the gear at the top right) and go to:", "path": ["Settings", "System", "About"]},
+          "Scroll down to “Android TV OS build”. Press OK on it seven times in a row.",
+          "The TV says “You are now a developer”. That is all. Nothing else on the TV changes."
+        ]],
+        ["C. Once: allow Downloader to install apps", null, [
+          {"t": "Go back to the main settings and open:", "path": ["Settings", "Apps", "Security & restrictions", "Unknown sources"]},
+          "Find Downloader in the list and switch it to On (Allowed).",
+          "Menus differ a little between brands. If yours looks different, look for “Install unknown apps” under Apps or under Security."
+        ]],
+        ["D. Install the app", null, [
+          "Open Downloader. The first time, it asks for access to files: choose Allow.",
+          {"t": "Select the address field and type exactly:", "type": "fenerhotspur.github.io/fyr/tv"},
+          "Choose Go. A simple page opens with one big button for each TV app.",
+          "Choose the app you want, for example Holte Station or KarıncaTube. The file downloads.",
+          "Choose Install, then Open. Done. Later you find the app under Apps.",
+          "Downloader may ask whether to delete the file. Choose Delete: the app stays, only the box is thrown away."
+        ]]
+      ],
+      "other_title": "Other ways to get the file to the TV",
+      "other": [
+        "From your phone: install “Send files to TV” on both the phone and the TV (it is free on Google Play). Download the APK on the phone, send it to the TV, and open it there.",
+        "With a USB stick: copy the APK to the stick on a computer, put the stick in the TV, and open the file with a file manager such as File Commander."
+      ]
+    },
+    "phone": {
+      "time": "About 3 minutes.",
+      "parts": [
+        ["Install", null, [
+          "On the phone, open this shop in Chrome and go to the app's page.",
+          "Press the download button.",
+          "Chrome may say the file can be harmful. It says that about every app file that is not from Google Play. Choose Download anyway.",
+          "When it has downloaded, press Open. You also find the file in the Files app, under Downloads.",
+          "The phone says it is not allowed to install unknown apps. Press Settings, switch on “Allow from this source”, then press Back.",
+          "Press Install. If Google Play Protect wants to scan the app, let it. If it says it does not know the app, choose More details, then Install anyway. It does not know the app because the app is not in Google Play.",
+          "Press Open. Done."
+        ]]
+      ],
+      "after": {"t": "Afterwards you can switch the permission off again:", "path": ["Settings", "Apps", "Special app access", "Install unknown apps"]}
+    },
+    "apple": {
+      "time": "One minute.",
+      "note": "Apple does not allow app files from outside the App Store, so the Android apps cannot be installed on an iPhone or iPad. Apps that have a web version, such as Holte Station and KarıncaTube, work in Safari, and you can put them on the home screen like a normal app.",
+      "parts": [
+        ["Put the web version on the home screen", null, [
+          "Open the app's page here in Safari and press Open web version.",
+          "Press the Share button: the square with an arrow pointing up.",
+          "Choose Add to Home Screen, then Add. The app's icon appears on your home screen."
+        ]]
+      ]
+    },
+    "computer": {
+      "time": "One minute.",
+      "parts": [
+        ["Use it in the browser", null, [
+          "Open the app's page and press Open web version. It runs in the browser; nothing is installed.",
+          "For a game, press Play. Full screen gives the best view.",
+          "To keep a web version like an app in Chrome or Edge, open the browser menu (three dots) and choose Install."
+        ]]
+      ]
+    },
+    "update_title": "Getting a new version",
+    "update": [
+      "The apps do not update themselves. A new version is shown on the app's page here.",
+      "Install the new file the same way as the first time. It goes on top of the old one, and your settings stay."
+    ],
+    "faq_title": "If something goes wrong",
+    "faq": [
+      ["It says “App not installed”.", "There is an older copy on the device that was signed differently, or there is not enough space. Uninstall the old app first (Settings, Apps, the app, Uninstall) and install again. Uninstalling also removes the app's saved settings."],
+      ["It says “There was a problem parsing the package”.", "The download was broken, or the device is too old for the app. Download the file again. Each app's page shows the oldest Android version it needs."],
+      ["“Unknown sources” is grey or missing.", "Switch on developer mode first (step B), then try again."],
+      ["Downloader says “Unknown sources is disabled”.", "The same cause: do step B, then step C, then try again."],
+      ["I cannot find the app on my Google TV.", "Press Home, go to Apps and choose See all under Your apps. Apps from outside Google Play are sometimes only listed there."],
+      ["Typing with the remote is slow.", "Many remotes have a microphone button for typing by voice. The free Google TV app on your phone can also be used as a keyboard for the TV."],
+      ["Can I switch developer mode off again?", "Yes. Open Developer options in Settings and switch it off at the top. Your installed apps stay."],
+      ["Is this safe?", "Download only from this shop (fenerhotspur.github.io/fyr) or from github.com/FenerHotspur. The apps need no account and no payment details. Each app's page lists exactly what the app is allowed to do, and a fingerprint you can check the file against."]
+    ],
+    "help": "Still stuck? Write to us on GitHub and say what the screen shows. A photo of the screen helps.",
+    "help_link": "Ask for help on GitHub",
+    "full": "Full step-by-step guide",
+    "tv_title": "Apps for your TV",
+    "tv_intro": "Choose an app. It downloads; then choose Install.",
+    "tv_setup": "Downloader must be allowed to install apps first. The full guide is at fenerhotspur.github.io/fyr/install."
+  },
+  "tr": {
+    "lead": "Hiç tecrübe gerekmez. Cihazını seç ve numaralı adımları sırayla takip et. Buradaki her uygulama ücretsizdir; hesap açman ya da ödeme yapman gerekmez.",
+    "pick": "Hangi cihazda kullanmak istiyorsun?",
+    "devices": {
+      "tv": ["Televizyon veya TV kutusu", "Android TV, Google TV, Google TV'li Chromecast, Nvidia Shield ve Google'lı Sony, Philips, TCL, Hisense ya da Xiaomi televizyonlar"],
+      "phone": ["Android telefon veya tablet", "Samsung, Google Pixel, Xiaomi, OnePlus, Motorola ve diğerleri"],
+      "apple": ["iPhone veya iPad", "Web sürümünü kullanır. Bir şey kurulmaz."],
+      "computer": ["Bilgisayar", "Windows, Mac veya Linux. Web sürümünü kullanır ya da tarayıcıda oynar."]
+    },
+    "words_title": "Karşılaşacağın dört kelime",
+    "words": [
+      ["APK", "Bir Android uygulamasının kurulum dosyası; uygulamanın içinde geldiği kutu gibi. Adı .apk ile biter."],
+      ["Downloader", "Google Play'de ücretsiz bir uygulama; televizyonun dosya indirmesini sağlar. Onu biz değil, AFTVnews yapıyor."],
+      ["Bilinmeyen kaynaklar", "Android'in güvenlik anahtarı. Google Play dışından gelen uygulamaları hangi uygulamanın kurabileceğine o karar verir. Sadece tek bir uygulama için açarsın."],
+      ["Geliştirici modu", "Google TV'de gizli bir ayar menüsü. Güvenlik anahtarının değiştirilebilmesi için bir kez açılması gerekir. Televizyona zarar vermez."]
+    ],
+    "time": "Gereken süre",
+    "tv": {
+      "time": "İlk seferde yaklaşık 10 dakika. Sonrasında bir dakika.",
+      "check": "Emin değil misin? Kumandadaki Ana Ekran (Home) tuşuna bas. Google Play Store'u ya da Google TV yazısını görüyorsan televizyonun bunu yapabilir. Samsung ve LG televizyonlar kendi sistemlerini (Tizen, webOS) kullanır ve bu uygulamaları kuramaz. Onlarda televizyonun tarayıcısında web sürümünü dene ya da Google TV'li bir Chromecast tak.",
+      "parts": [
+        ["A. Bir kez: Downloader uygulamasını al", null, [
+          "Televizyonda Google Play Store'u aç. Google TV'de: Uygulamalar'a, sonra Uygulama ara'ya git.",
+          "Downloader yazıp ara ve “Downloader by AFTVnews” uygulamasını yükle. Ücretsizdir."
+        ]],
+        ["B. Bir kez: geliştirici modunu aç", "Google TV ve Chromecast'te gerekir. Eski bir Android TV'de doğrudan C'ye geçebilirsin.", [
+          {"t": "Ayarları aç (sağ üstteki dişli) ve şuraya git:", "path": ["Ayarlar (Settings)", "Sistem (System)", "Hakkında (About)"]},
+          "Aşağı inip “Android TV OS derlemesi” (Android TV OS build) satırına gel. Üstünde art arda yedi kez OK'e bas.",
+          "Televizyon “Artık bir geliştiricisiniz” der. Bu kadar. Televizyonda başka hiçbir şey değişmez."
+        ]],
+        ["C. Bir kez: Downloader'ın uygulama kurmasına izin ver", null, [
+          {"t": "Ana ayarlara geri dön ve şunu aç:", "path": ["Ayarlar (Settings)", "Uygulamalar (Apps)", "Güvenlik ve kısıtlamalar (Security & restrictions)", "Bilinmeyen kaynaklar (Unknown sources)"]},
+          "Listede Downloader'ı bul ve Açık'a (İzin verildi) getir.",
+          "Menüler markaya göre biraz farklı olabilir. Seninki farklı görünüyorsa Uygulamalar ya da Güvenlik altında “Bilinmeyen uygulamaları yükle” seçeneğini ara."
+        ]],
+        ["D. Uygulamayı yükle", null, [
+          "Downloader'ı aç. İlk seferde dosyalara erişim ister: İzin ver'i seç.",
+          {"t": "Adres kutusunu seç ve tam olarak şunu yaz:", "type": "fenerhotspur.github.io/fyr/tr/tv"},
+          "Go'yu seç. Her televizyon uygulaması için büyük bir düğmenin olduğu sade bir sayfa açılır.",
+          "İstediğin uygulamayı seç, örneğin KarıncaTube ya da Holte Station. Dosya iner.",
+          "Yükle'yi, sonra Aç'ı seç. Tamam. Uygulamayı daha sonra Uygulamalar'da bulursun.",
+          "Downloader dosyayı silmek isteyip istemediğini sorabilir. Sil'i seç: uygulama kalır, sadece kutu atılır."
+        ]]
+      ],
+      "other_title": "Dosyayı televizyona götürmenin başka yolları",
+      "other": [
+        "Telefonundan: hem telefona hem televizyona “Send files to TV” uygulamasını kur (Google Play'de ücretsiz). APK'yı telefona indir, televizyona gönder ve orada aç.",
+        "USB bellekle: APK'yı bilgisayarda belleğe kopyala, belleği televizyona tak ve dosyayı File Commander gibi bir dosya yöneticisiyle aç."
+      ]
+    },
+    "phone": {
+      "time": "Yaklaşık 3 dakika.",
+      "parts": [
+        ["Yükle", null, [
+          "Telefonda bu mağazayı Chrome ile aç ve uygulamanın sayfasına git.",
+          "İndirme düğmesine bas.",
+          "Chrome dosyanın zararlı olabileceğini söyleyebilir. Google Play'den gelmeyen her uygulama dosyası için bunu söyler. Yine de indir'i seç.",
+          "İndirme bitince Aç'a bas. Dosyayı Dosyalar uygulamasında, İndirilenler altında da bulursun.",
+          "Telefon bilinmeyen uygulamaları yüklemeye izni olmadığını söyler. Ayarlar'a bas, “Bu kaynaktan izin ver” seçeneğini aç, sonra Geri'ye bas.",
+          "Yükle'ye bas. Google Play Protect uygulamayı taramak isterse izin ver. Uygulamayı tanımadığını söylerse Daha fazla ayrıntı'yı, sonra Yine de yükle'yi seç. Uygulamayı tanımıyor çünkü uygulama Google Play'de değil.",
+          "Aç'a bas. Tamam."
+        ]]
+      ],
+      "after": {"t": "İstersen sonradan izni tekrar kapatabilirsin:", "path": ["Ayarlar", "Uygulamalar", "Özel uygulama erişimi", "Bilinmeyen uygulamaları yükle"]}
+    },
+    "apple": {
+      "time": "Bir dakika.",
+      "note": "Apple, App Store dışından uygulama dosyasına izin vermez; bu yüzden Android uygulamaları iPhone ya da iPad'e kurulamaz. Web sürümü olan uygulamalar, örneğin KarıncaTube ve Holte Station, Safari'de çalışır ve onları normal bir uygulama gibi ana ekrana koyabilirsin.",
+      "parts": [
+        ["Web sürümünü ana ekrana koy", null, [
+          "Uygulamanın buradaki sayfasını Safari'de aç ve Web sürümünü aç'a bas.",
+          "Paylaş düğmesine bas: içinden yukarı ok çıkan kare.",
+          "Ana Ekrana Ekle'yi, sonra Ekle'yi seç. Uygulamanın simgesi ana ekranında belirir."
+        ]]
+      ]
+    },
+    "computer": {
+      "time": "Bir dakika.",
+      "parts": [
+        ["Tarayıcıda kullan", null, [
+          "Uygulamanın sayfasını aç ve Web sürümünü aç'a bas. Tarayıcıda çalışır; hiçbir şey kurulmaz.",
+          "Oyunlarda Oyna'ya bas. En iyi görüntü için tam ekran yap.",
+          "Bir web sürümünü Chrome ya da Edge'de uygulama gibi tutmak için tarayıcı menüsünü (üç nokta) aç ve Yükle'yi seç."
+        ]]
+      ]
+    },
+    "update_title": "Yeni sürüme geçmek",
+    "update": [
+      "Uygulamalar kendi kendini güncellemez. Yeni bir sürüm çıkınca buradaki uygulama sayfasında görünür.",
+      "Yeni dosyayı ilk seferdeki gibi kur. Eskisinin üstüne kurulur ve ayarların kalır."
+    ],
+    "faq_title": "Bir şey ters giderse",
+    "faq": [
+      ["“Uygulama yüklenmedi” diyor.", "Cihazda farklı imzalanmış eski bir kopya var ya da yer yetmiyor. Önce eski uygulamayı kaldır (Ayarlar, Uygulamalar, uygulama, Kaldır) ve tekrar yükle. Kaldırınca uygulamanın kayıtlı ayarları da silinir."],
+      ["“Paket ayrıştırılırken bir sorun oluştu” diyor.", "İndirme bozuk ya da cihaz bu uygulama için çok eski. Dosyayı tekrar indir. Her uygulamanın sayfasında gereken en eski Android sürümü yazar."],
+      ["“Bilinmeyen kaynaklar” gri ya da hiç yok.", "Önce geliştirici modunu aç (B adımı), sonra tekrar dene."],
+      ["Downloader “Unknown sources is disabled” diyor.", "Sebep aynı: B adımını, sonra C adımını yap ve tekrar dene."],
+      ["Uygulamayı Google TV'mde bulamıyorum.", "Ana Ekran tuşuna bas, Uygulamalar'a git ve Uygulamalarınız altında Tümünü gör'ü seç. Google Play dışından gelen uygulamalar bazen sadece orada listelenir."],
+      ["Kumandayla yazmak yavaş.", "Birçok kumandada sesle yazmak için mikrofon tuşu var. Telefonundaki ücretsiz Google TV uygulamasını da televizyona klavye olarak kullanabilirsin."],
+      ["Geliştirici modunu tekrar kapatabilir miyim?", "Evet. Ayarlar'da Geliştirici seçenekleri'ni aç ve en üstten kapat. Kurduğun uygulamalar kalır."],
+      ["Bu güvenli mi?", "Sadece bu mağazadan (fenerhotspur.github.io/fyr) ya da github.com/FenerHotspur adresinden indir. Uygulamalar hesap ya da ödeme bilgisi istemez. Her uygulamanın sayfasında uygulamanın tam olarak neye izni olduğu ve dosyayı kontrol edebileceğin bir parmak izi yazar."]
+    ],
+    "help": "Hâlâ takıldın mı? GitHub'da bize yaz ve ekranda ne yazdığını söyle. Ekranın bir fotoğrafı çok işe yarar.",
+    "help_link": "GitHub'da yardım iste",
+    "full": "Adım adım tam rehber",
+    "tv_title": "Televizyonun için uygulamalar",
+    "tv_intro": "Bir uygulama seç. Dosya iner; sonra Yükle'yi seç.",
+    "tv_setup": "Önce Downloader'ın uygulama kurmasına izin verilmiş olmalı. Tam rehber: fenerhotspur.github.io/fyr/tr/install"
+  },
+  "da": {
+    "lead": "Du behøver ingen erfaring. Vælg din enhed, og følg de nummererede trin et ad gangen. Alle apps her er gratis, kræver ingen konto og beder ikke om betaling.",
+    "pick": "Hvilken enhed vil du bruge?",
+    "devices": {
+      "tv": ["Tv eller tv-boks", "Android TV, Google TV, Chromecast med Google TV, Nvidia Shield og tv fra Sony, Philips, TCL, Hisense eller Xiaomi med Google"],
+      "phone": ["Android-telefon eller -tablet", "Samsung, Google Pixel, Xiaomi, OnePlus, Motorola og andre"],
+      "apple": ["iPhone eller iPad", "Bruger webversionen. Intet skal installeres."],
+      "computer": ["Computer", "Windows, Mac eller Linux. Bruger webversionen eller spiller i browseren."]
+    },
+    "words_title": "Fire ord, du vil møde",
+    "words": [
+      ["APK", "Installationsfilen til en Android-app, ligesom æsken en app kommer i. Navnet slutter på .apk."],
+      ["Downloader", "En gratis app fra Google Play, som lader et tv hente filer. Den er lavet af AFTVnews, ikke af os."],
+      ["Ukendte kilder", "Androids sikkerhedskontakt. Den bestemmer, hvilken app der må installere apps, som ikke kommer fra Google Play. Du slår den til for én app."],
+      ["Udviklertilstand", "En skjult indstillingsmenu på Google TV. Den skal slås til én gang, før sikkerhedskontakten kan ændres. Den skader ikke tv'et."]
+    ],
+    "time": "Tid",
+    "tv": {
+      "time": "Omkring 10 minutter første gang. Derefter et minut.",
+      "check": "Er du i tvivl? Tryk på Hjem-knappen på fjernbetjeningen. Ser du Google Play Butik eller ordene Google TV, kan dit tv det her. Samsung- og LG-tv bruger deres egne systemer (Tizen, webOS) og kan ikke installere disse apps. Prøv webversionen i tv'ets browser, eller sæt en Chromecast med Google TV i.",
+      "parts": [
+        ["A. Én gang: hent appen Downloader", null, [
+          "Åbn Google Play Butik på tv'et. På Google TV: gå til Apps og derefter Søg efter apps.",
+          "Søg efter Downloader, og installer “Downloader by AFTVnews”. Den er gratis."
+        ]],
+        ["B. Én gang: slå udviklertilstand til", "Google TV og Chromecast skal bruge det. På et ældre Android TV kan du springe til C.", [
+          {"t": "Åbn indstillingerne (tandhjulet øverst til højre), og gå til:", "path": ["Indstillinger (Settings)", "System", "Om (About)"]},
+          "Rul ned til “Android TV OS-build” (Android TV OS build). Tryk OK på den syv gange i træk.",
+          "Tv'et skriver “Du er nu udvikler”. Det er det hele. Intet andet på tv'et ændrer sig."
+        ]],
+        ["C. Én gang: lad Downloader installere apps", null, [
+          {"t": "Gå tilbage til hovedindstillingerne, og åbn:", "path": ["Indstillinger (Settings)", "Apps", "Sikkerhed og begrænsninger (Security & restrictions)", "Ukendte kilder (Unknown sources)"]},
+          "Find Downloader på listen, og slå den til (Tilladt).",
+          "Menuerne er lidt forskellige fra mærke til mærke. Ser din anderledes ud, så kig efter “Installer ukendte apps” under Apps eller under Sikkerhed."
+        ]],
+        ["D. Installer appen", null, [
+          "Åbn Downloader. Første gang beder den om adgang til filer: vælg Tillad.",
+          {"t": "Vælg adressefeltet, og skriv præcis:", "type": "fenerhotspur.github.io/fyr/da/tv"},
+          "Vælg Go. En enkel side åbner med én stor knap for hver tv-app.",
+          "Vælg den app, du vil have, for eksempel Holte Station. Filen hentes.",
+          "Vælg Installer og derefter Åbn. Færdig. Senere finder du appen under Apps.",
+          "Downloader spørger måske, om filen skal slettes. Vælg Slet: appen bliver, kun æsken smides ud."
+        ]]
+      ],
+      "other_title": "Andre måder at få filen over på tv'et",
+      "other": [
+        "Fra din telefon: installer “Send files to TV” på både telefonen og tv'et (gratis i Google Play). Hent APK-filen på telefonen, send den til tv'et, og åbn den der.",
+        "Med et USB-stik: kopier APK-filen til stikket på en computer, sæt stikket i tv'et, og åbn filen med en filhåndtering som File Commander."
+      ]
+    },
+    "phone": {
+      "time": "Omkring 3 minutter.",
+      "parts": [
+        ["Installer", null, [
+          "Åbn denne butik i Chrome på telefonen, og gå til appens side.",
+          "Tryk på knappen for at hente.",
+          "Chrome skriver måske, at filen kan være skadelig. Det skriver den om alle app-filer, der ikke kommer fra Google Play. Vælg Download alligevel.",
+          "Når filen er hentet, trykker du Åbn. Du finder også filen i appen Filer under Downloads.",
+          "Telefonen siger, at den ikke må installere ukendte apps. Tryk Indstillinger, slå “Tillad fra denne kilde” til, og tryk Tilbage.",
+          "Tryk Installer. Vil Google Play Protect scanne appen, så lad den. Skriver den, at den ikke kender appen, vælger du Flere oplysninger og derefter Installer alligevel. Den kender ikke appen, fordi appen ikke er i Google Play.",
+          "Tryk Åbn. Færdig."
+        ]]
+      ],
+      "after": {"t": "Bagefter kan du slå tilladelsen fra igen:", "path": ["Indstillinger", "Apps", "Særlig appadgang", "Installer ukendte apps"]}
+    },
+    "apple": {
+      "time": "Et minut.",
+      "note": "Apple tillader ikke app-filer uden for App Store, så Android-apps kan ikke installeres på iPhone eller iPad. Apps med en webversion, som Holte Station og KarıncaTube, virker i Safari, og du kan lægge dem på hjemmeskærmen som en almindelig app.",
+      "parts": [
+        ["Læg webversionen på hjemmeskærmen", null, [
+          "Åbn appens side her i Safari, og tryk Åbn webversion.",
+          "Tryk på Del-knappen: firkanten med en pil, der peger op.",
+          "Vælg Føj til hjemmeskærm og derefter Tilføj. Appens ikon dukker op på din hjemmeskærm."
+        ]]
+      ]
+    },
+    "computer": {
+      "time": "Et minut.",
+      "parts": [
+        ["Brug den i browseren", null, [
+          "Åbn appens side, og tryk Åbn webversion. Den kører i browseren; intet bliver installeret.",
+          "Til et spil trykker du Spil. Fuld skærm giver det bedste billede.",
+          "Vil du have en webversion som en app i Chrome eller Edge, åbner du browserens menu (tre prikker) og vælger Installer."
+        ]]
+      ]
+    },
+    "update_title": "Når der kommer en ny version",
+    "update": [
+      "Apps opdaterer ikke sig selv. En ny version vises på appens side her.",
+      "Installer den nye fil på samme måde som første gang. Den lægges oven i den gamle, og dine indstillinger bliver."
+    ],
+    "faq_title": "Hvis noget går galt",
+    "faq": [
+      ["Der står “Appen blev ikke installeret”.", "Der ligger en ældre kopi på enheden, som er signeret anderledes, eller der er ikke plads nok. Afinstaller den gamle app først (Indstillinger, Apps, appen, Afinstaller), og installer igen. Når du afinstallerer, forsvinder appens gemte indstillinger også."],
+      ["Der står “Der opstod et problem under parsing af pakken”.", "Filen blev ikke hentet helt, eller enheden er for gammel til appen. Hent filen igen. Hver apps side viser den ældste Android-version, den kræver."],
+      ["“Ukendte kilder” er gråt eller mangler.", "Slå udviklertilstand til først (trin B), og prøv igen."],
+      ["Downloader skriver “Unknown sources is disabled”.", "Samme årsag: tag trin B, så trin C, og prøv igen."],
+      ["Jeg kan ikke finde appen på mit Google TV.", "Tryk Hjem, gå til Apps, og vælg Se alle under Dine apps. Apps uden for Google Play står nogle gange kun der."],
+      ["Det går langsomt at skrive med fjernbetjeningen.", "Mange fjernbetjeninger har en mikrofonknap, så du kan skrive med stemmen. Den gratis Google TV-app på telefonen kan også bruges som tastatur til tv'et."],
+      ["Kan jeg slå udviklertilstand fra igen?", "Ja. Åbn Udviklerindstillinger i Indstillinger, og slå det fra øverst. Dine installerede apps bliver."],
+      ["Er det sikkert?", "Hent kun fra denne butik (fenerhotspur.github.io/fyr) eller fra github.com/FenerHotspur. Apps kræver ingen konto og ingen betalingsoplysninger. Hver apps side viser præcis, hvad appen må, og et fingeraftryk, som du kan tjekke filen mod."]
+    ],
+    "help": "Sidder du stadig fast? Skriv til os på GitHub, og fortæl, hvad der står på skærmen. Et billede af skærmen hjælper.",
+    "help_link": "Bed om hjælp på GitHub",
+    "full": "Hele vejledningen trin for trin",
+    "tv_title": "Apps til dit tv",
+    "tv_intro": "Vælg en app. Den hentes; vælg derefter Installer.",
+    "tv_setup": "Downloader skal først have lov til at installere apps. Hele vejledningen: fenerhotspur.github.io/fyr/da/install"
+  }
+}

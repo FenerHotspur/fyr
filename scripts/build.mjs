@@ -7,7 +7,7 @@ import { SORT } from "../src/js/search.js";
 
 const OUT = p("dist"), apps = loadCatalog(), byId = Object.fromEntries(apps.map(a => [a.id, a]));
 const T = Object.fromEntries(LANGS.map(l => [l, JSON.parse(fs.readFileSync(p("src/i18n", l + ".json"), "utf8"))]));
-const INSTALL = JSON.parse(fs.readFileSync(p("src/i18n/install.json"), "utf8")), ABOUT = JSON.parse(fs.readFileSync(p("src/i18n/about.json"), "utf8"));
+const INSTALL = JSON.parse(fs.readFileSync(p("src/i18n/install.json"), "utf8")), ABOUT = JSON.parse(fs.readFileSync(p("src/i18n/about.json"), "utf8")), GUIDE = JSON.parse(fs.readFileSync(p("src/i18n/guide.json"), "utf8"));
 const live = fs.existsSync(p("data/releases.json")) ? JSON.parse(fs.readFileSync(p("data/releases.json"), "utf8")) : { assets: {} };
 const LOCALE = { en: "en-GB", tr: "tr-TR", da: "da-DK" };
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -47,7 +47,7 @@ const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 's
 const urls = [];
 function page(l, where, o, body) {
   const t = T[l], depth = (lp(l) + where).split("/").length - 1, root = o.root ?? ("../".repeat(depth) || "./"), here = lp(l) + where, full = x => config.url + x;
-  const nav = [["apps/", "nav.apps"], ["games/", "nav.games"], ["collections/", "nav.collections"], ["library/", "nav.library"]], cur = u => where.startsWith(u) || o.sec === u ? ' aria-current="page"' : "";
+  const nav = [["apps/", "nav.apps"], ["games/", "nav.games"], ["collections/", "nav.collections"], ["library/", "nav.library"], ["install/", "n.install"]], cur = u => where.startsWith(u) || o.sec === u ? ' aria-current="page"' : "";
   const langs = `<nav class="langs" aria-label="${esc(t.language)}">${LANGS.map(x => `<a href="${root}${lp(x)}${where === "404/" ? "" : where}" lang="${x}" hreflang="${x}"${x === l ? ' aria-current="true"' : ""}>${T[x].lang}</a>`).join("")}</nav>`;
   if (!o.noindex) urls.push([here, where]);
   const R = root + lp(l);
@@ -95,6 +95,20 @@ ${body(root, R)}
 const E = (l, list) => list.map(a => entry(a, l));
 const cards = (list, l, root, cls = "") => `<ul class="grid ${cls}">${E(l, list).map(e => card(e, T[l], root, lp(l))).join("")}</ul>`;
 const exhibit = (c, l, root, R, h = "h2") => `<li class="show"><a href="${R}collections/${c.id}/"><span class="wall">${c.list.slice(0, 3).map(a => `<img src="${root}media/${a.id}/art.svg" alt="" width="1536" height="1536" loading="lazy">`).join("")}</span><${h}>${esc(c.name[l])}</${h}><span class="line">${esc(c.about[l])}</span><span class="state">${esc(fill(T[l]["c.count"], { n: c.list.length }))}</span></a></li>`;
+// ---- the installation guide: a step is text, or text with a menu path or an address to type
+const GUIDE_ANCHOR = { "android-tv": "#tv", android: "#phone", web: "#computer", browser: "#computer" };
+const step = s => typeof s === "string" ? esc(s) : `${esc(s.t)}${s.path ? `<span class="path">${s.path.map(x => `<kbd>${esc(x)}</kbd>`).join('<span aria-hidden="true">›</span>')}</span>` : ""}${s.type ? `<code class="type">${esc(s.type).replace(/\//g, "/<wbr>")}</code>` : ""}`;
+const parts = ps => ps.map(([h, note, steps]) => `<h3>${esc(h)}</h3>${note ? `<p class="soft">${esc(note)}</p>` : ""}<ol class="steps">${steps.map(s => `<li>${step(s)}</li>`).join("")}</ol>`).join("");
+const guide = (l, t) => { const g = GUIDE[l], D = Object.keys(g.devices); return `<div class="wrap page guide"><h1>${esc(t["n.install"])}</h1><p class="intro">${esc(g.lead)}</p>
+<h2 id="pick">${esc(g.pick)}</h2><ul class="devices">${D.map(k => `<li><a href="#${k}"><strong>${esc(g.devices[k][0])}</strong><span class="line">${esc(g.devices[k][1])}</span></a></li>`).join("")}</ul>
+<h2>${esc(g.words_title)}</h2><dl class="facts words">${g.words.map(([w, d]) => `<dt>${esc(w)}</dt><dd>${esc(d)}</dd>`).join("")}</dl>
+${D.map(k => { const x = g[k]; return `<section class="device" id="${k}"><h2>${esc(g.devices[k][0])}</h2><p class="state">${esc(g.time)}: ${esc(x.time)}</p>${x.check ? `<p class="note">${esc(x.check)}</p>` : ""}${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}${parts(x.parts)}${x.after ? `<p class="soft after">${step(x.after)}</p>` : ""}${x.other ? `<h3>${esc(x.other_title)}</h3><ul class="bullets">${x.other.map(o => `<li>${esc(o)}</li>`).join("")}</ul>` : ""}</section>` }).join("")}
+<section class="device" id="update"><h2>${esc(g.update_title)}</h2><ul class="bullets">${g.update.map(o => `<li>${esc(o)}</li>`).join("")}</ul></section>
+<section class="device faq" id="faq"><h2>${esc(g.faq_title)}</h2>${g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>
+<section class="device"><h2>${esc(t["v.title"])}</h2><p>${esc(t["home.trust.about"])}</p><p>${esc(g.help)} <a href="https://github.com/${config.repo}/issues">${esc(g.help_link)}</a></p></section></div>` };
+// A page for the TV's own browser (Downloader): big rows, one per TV app, each a direct download.
+const tvPage = (l, t, root) => { const g = GUIDE[l], list = apps.filter(a => a.status !== "preparing" && a.downloads.some(d => d.platform === "android-tv")).sort((a, b) => a.name.localeCompare(b.name));
+  return `<div class="wrap page tv"><h1>${esc(g.tv_title)}</h1><p class="intro">${esc(g.tv_intro)}</p><ul class="tvlist">${list.map(a => { const d = a.downloads.find(d => d.platform === "android-tv"); return `<li><a class="tvapp" href="${esc(dl(d))}" data-download="android-tv" rel="noopener"><img class="icon" src="${root}${icon(a)}" alt="" width="88" height="88"><span><strong>${esc(a.name)}</strong><span class="line">${esc(a.tagline[l])}</span><span class="state">${esc([`${t["d.version"]} ${a.version}`, size(l, d.size), ...(a.status === "stable" ? [] : [t["s." + a.status]])].join(", "))}</span></span></a></li>` }).join("")}</ul><p class="soft">${esc(g.tv_setup)}</p></div>` };
 const main = (a, l, R, root) => a.play ? `<a class="btn" href="${R}play/${a.id}/">${esc(T[l].play)}</a>` : a.web ? `<a class="btn" href="${esc(a.web)}">${esc(T[l].open)}</a>` : "";
 
 for (const l of LANGS) {
@@ -141,7 +155,7 @@ ${a.media.screenshots ? `<section class="closer"><h2>${esc(t["d.gallery"])}</h2>
 <div class="more">${[
   a.controls && [t["d.controls"], `<table class="keys"><tbody>${a.controls[l].map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`],
   a.knownIssues && [t["d.issues"], list(a.knownIssues[l])],
-  kinds.length && [t["d.install"], `${a.requirements ? `<h3>${esc(t["d.requirements"])}</h3>${list(a.requirements[l])}` : ""}${kinds.map(k => `<h3>${esc(t["p." + k])}</h3><ol class="steps">${INSTALL[l][k].map(s => `<li>${esc(s)}</li>`).join("")}</ol>`).join("")}${a.downloads.length ? `<p class="soft">${esc(t["d.manual"])}</p>` : ""}${a.saveData ? `<h3>${esc(t["d.save"])}</h3><p>${esc(a.saveData[l])}</p>` : ""}`],
+  kinds.length && [t["d.install"], `${a.requirements ? `<h3>${esc(t["d.requirements"])}</h3>${list(a.requirements[l])}` : ""}${kinds.map(k => `<h3>${esc(t["p." + k])}</h3><ol class="steps">${INSTALL[l][k].map(s => `<li>${esc(s)}</li>`).join("")}</ol>`).join("")}<p><a href="${R}install/${GUIDE_ANCHOR[kinds[0]] ?? ""}">${esc(GUIDE[l].full)}</a></p>${a.downloads.length ? `<p class="soft">${esc(t["d.manual"])}</p>` : ""}${a.saveData ? `<h3>${esc(t["d.save"])}</h3><p>${esc(a.saveData[l])}</p>` : ""}`],
   ...a.downloads.map(d => { const s = config.signers[d.signer]; return [t["v.title"], `<div class="verify" data-verify="${d.sha256}"><p>${esc(t["v.about"])}</p><label class="btn btn-quiet"><input class="hide" type="file">${esc(t["v.choose"])}</label><output></output></div>
 <h3>${esc(t["v.sha"])}</h3><p class="hash">${d.sha256}</p><button class="btn-text" type="button" data-copy="${d.sha256}">${esc(t["v.copy"])}</button>${d.permissions ? `<h3>${esc(t["d.permissions"])}</h3>${d.permissions.length ? list(d.permissions.map(x => t["perm." + x] ?? x)) : `<p>${esc(t["g.none"])}</p>`}` : ""}${s ? `<h3>${esc(t["g.signer"])}</h3><p>${esc(fill(t[s.kind === "debug" ? "g.debug" : "g.release"], { s: s.subject }))}</p><h3>${esc(t["g.cert"])}</h3><p class="hash">${s.sha256}</p>` : ""}`] }),
   a.changelog.length && [t["d.changes"], a.changelog.map(c => `<h3>${esc(c.version)}<time datetime="${c.date}">${fmt(l, c.date)}</time></h3>${list(c.notes[l])}`).join("")],
@@ -156,7 +170,8 @@ ${rel.length ? `<section class="part related"><h2>${esc(t[a.type === "game" ? "d
 
   // ---- library, help, about
   page(l, "library/", { title: t["nav.library"], noindex: true }, (root, R) => `<div class="wrap page"><h1>${esc(t["nav.library"])}</h1><p class="intro">${esc(t["l.about"])}</p><div data-library><noscript><p>${esc(t["l.js"])}</p></noscript></div><div class="empty" data-lib-empty hidden><p>${esc(t["l.empty"])}</p><a class="btn" href="${R}apps/">${esc(t["nav.apps"])}</a></div></div>`);
-  page(l, "install/", { title: t["n.install"] }, () => `<div class="wrap page about"><h1>${esc(t["n.install"])}</h1>${["android-tv", "android", "web", "browser"].map(k => `<h2>${esc(t["p." + k])}</h2><ol class="steps">${INSTALL[l][k].map(s => `<li>${esc(s)}</li>`).join("")}</ol>`).join("")}<h2>${esc(t["v.title"])}</h2><p>${esc(t["home.trust.about"])}</p></div>`);
+  page(l, "install/", { title: t["n.install"], desc: GUIDE[l].lead }, () => guide(l, t));
+  page(l, "tv/", { title: GUIDE[l].tv_title, desc: GUIDE[l].tv_intro }, root => tvPage(l, t, root));
   page(l, "about/", { title: t["n.about"] }, () => `<div class="wrap page about"><h1>${esc(t["n.about"])}</h1>${ABOUT[l].map(([h, b]) => `<h2>${esc(h)}</h2><p>${esc(b)}</p>`).join("")}<p><a href="https://github.com/${config.repo}/issues">${esc(t["d.report"])}</a></p></div>`);
 
   // ---- feed
@@ -180,7 +195,7 @@ write("manifest.webmanifest", JSON.stringify({ name: config.name, short_name: co
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${config.url}sitemap.xml\n`);
 write("sitemap.xml", `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls.map(([u, w]) => `<url><loc>${config.url}${u}</loc>${LANGS.map(x => `<xhtml:link rel="alternate" hreflang="${x}" href="${config.url}${lp(x)}${w}"/>`).join("")}</url>`).join("")}</urlset>\n`);
 write(".nojekyll", "");
-const stamp = sha256(Buffer.from(JSON.stringify(apps.map(a => [a.id, a.version, a.updated])) + V + JSON.stringify(live.assets) + fs.readFileSync(p("scripts/build.mjs")) + JSON.stringify(T))).slice(0, 12);
+const stamp = sha256(Buffer.from(JSON.stringify(apps.map(a => [a.id, a.version, a.updated])) + V + JSON.stringify(live.assets) + fs.readFileSync(p("scripts/build.mjs")) + JSON.stringify([T, GUIDE, INSTALL]))).slice(0, 12);
 write("sw.js", fs.readFileSync(p("src/sw.js"), "utf8").replace("__BUILD__", stamp).replace("__SHELL__", JSON.stringify(["./", ...Object.keys(assets).map(f => A + f), ...LANGS.flatMap(l => [lp(l) + "index.json", lp(l) + "strings.json", lp(l)]).filter(Boolean)])));
 write("build.json", JSON.stringify({ build: stamp, commit: process.env.GITHUB_SHA ?? null, titles: apps.length }));
 let n = 0, bytes = 0; (function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name)) : (n++, bytes += fs.statSync(path.join(d, e.name)).size) })(OUT);

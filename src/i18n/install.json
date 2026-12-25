@@ -1,9 +1,9 @@
 {
   "en": {
     "android-tv": [
-      "Open this page on the TV's browser, or send the APK to the TV with a USB stick or an app such as Send Files to TV.",
-      "Open the file. Android asks whether you allow this app to install others. Allow it for the app you opened the file with.",
-      "Choose Install. The app appears among your apps.",
+      "Once: install “Downloader by AFTVnews” from Google Play and allow it to install apps (Settings, Apps, Security & restrictions, Unknown sources). On Google TV, switch on developer mode first; the full guide shows how.",
+      "Open Downloader and type: fenerhotspur.github.io/fyr/tv",
+      "Choose the app. It downloads; choose Install, then Open.",
       "For an update, install the new file on top. Your settings stay."
     ],
     "android": [
@@ -23,9 +23,9 @@
   },
   "tr": {
     "android-tv": [
-      "Bu sayfayı TV'nin tarayıcısında aç ya da APK'yı USB bellekle veya Send Files to TV gibi bir uygulamayla TV'ye gönder.",
-      "Dosyayı aç. Android, bu uygulamanın başka uygulama kurmasına izin verip vermediğini sorar. Dosyayı açtığın uygulama için izin ver.",
-      "Yükle'yi seç. Uygulama, uygulamalarının arasında görünür.",
+      "Bir kez: Google Play'den “Downloader by AFTVnews” uygulamasını kur ve uygulama yüklemesine izin ver (Ayarlar, Uygulamalar, Güvenlik ve kısıtlamalar, Bilinmeyen kaynaklar). Google TV'de önce geliştirici modunu aç; tam rehber nasıl yapılacağını gösterir.",
+      "Downloader'ı aç ve şunu yaz: fenerhotspur.github.io/fyr/tr/tv",
+      "Uygulamayı seç. Dosya iner; Yükle'yi, sonra Aç'ı seç.",
       "Güncellemek için yeni dosyayı üstüne kur. Ayarların kalır."
     ],
     "android": [
@@ -45,9 +45,9 @@
   },
   "da": {
     "android-tv": [
-      "Åbn siden i tv'ets browser, eller send APK-filen til tv'et med et USB-stik eller en app som Send Files to TV.",
-      "Åbn filen. Android spørger, om appen må installere andre apps. Tillad det for den app, du åbnede filen med.",
-      "Vælg Installer. Appen dukker op blandt dine apps.",
+      "Én gang: installer “Downloader by AFTVnews” fra Google Play, og giv den lov til at installere apps (Indstillinger, Apps, Sikkerhed og begrænsninger, Ukendte kilder). På Google TV slår du først udviklertilstand til; hele vejledningen viser hvordan.",
+      "Åbn Downloader, og skriv: fenerhotspur.github.io/fyr/da/tv",
+      "Vælg appen. Den hentes; vælg Installer og derefter Åbn.",
       "Når du opdaterer, installerer du den nye fil oven i. Dine indstillinger bliver."
     ],
     "android": [
