@@ -17,9 +17,9 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "1.2.0",
+  "version": "3.1.0",
   "released": null,
-  "updated": "2026-12-24",
+  "updated": "2026-12-26",
   "added": "2026-12-24",
   "platforms": [
     "android",
@@ -57,27 +57,36 @@
   "features": {
     "en": [
       "Pair with a QR code, encrypted connection",
-      "Large transfers continue where they stopped",
-      "Photos, video, PDF and text open on the phone",
-      "Smart cleaner that explains every suggestion",
-      "Shares only the folders you choose",
-      "Go back to the previous version with one click"
+      "Browse every drive, open photos, video, PDF and text",
+      "Task manager: see and end programs, open and close apps",
+      "Media remote, touchpad and keyboard for the laptop",
+      "See the laptop screen and tap to click",
+      "Shared clipboard between phone and laptop",
+      "One-tap modes, startup apps, stay-awake and smart alerts",
+      "Play a laptop video on the TV (Chromecast)",
+      "Smart cleaner that explains every suggestion"
     ],
     "tr": [
       "QR kodla eşleştirme, şifreli bağlantı",
-      "Büyük aktarımlar kaldığı yerden sürer",
-      "Fotoğraf, video, PDF ve metin telefonda açılır",
-      "Her önerisini açıklayan akıllı temizlik",
-      "Yalnızca seçtiğin klasörleri paylaşır",
-      "Tek tıkla önceki sürüme dönüş"
+      "Bütün sürücüleri gez; fotoğraf, video, PDF ve metin aç",
+      "Görev yöneticisi: programları gör ve sonlandır, uygulama aç ve kapat",
+      "Laptop için medya kumandası, touchpad ve klavye",
+      "Laptop ekranını gör, dokunarak tıkla",
+      "Telefon ve laptop arasında ortak pano",
+      "Tek dokunuşla modlar, açılış uygulamaları, uyumasın ve akıllı uyarılar",
+      "Laptoptaki videoyu TV’de oynat (Chromecast)",
+      "Her önerisini açıklayan akıllı temizlik"
     ],
     "da": [
       "Parring med QR-kode, krypteret forbindelse",
-      "Store overførsler fortsætter, hvor de slap",
-      "Fotos, video, PDF og tekst åbner på telefonen",
-      "Smart oprydning, der forklarer hvert forslag",
-      "Deler kun de mapper, du vælger",
-      "Tilbage til forrige version med ét klik"
+      "Gennemse alle drev, åbn fotos, video, PDF og tekst",
+      "Joblister: se og afslut programmer, åbn og luk apps",
+      "Medie-fjernbetjening, touchpad og tastatur til den bærbare",
+      "Se den bærbares skærm og tryk for at klikke",
+      "Fælles udklipsholder mellem telefon og bærbar",
+      "Tilstande med ét tryk, opstartsapps, hold vågen og smarte advarsler",
+      "Afspil en video fra den bærbare på tv’et (Chromecast)",
+      "Smart oprydning, der forklarer hvert forslag"
     ]
   },
   "web": null,
@@ -104,16 +113,56 @@
   "saveData": null,
   "knownIssues": {
     "en": [
-      "Not yet tested on a real phone"
+      "Not yet tested on a real phone and laptop",
+      "Signed with a temporary key: until a permanent key is set, each update must be installed after removing the old app"
     ],
     "tr": [
-      "Henüz gerçek bir telefonda denenmedi"
+      "Henüz gerçek telefon ve laptopta denenmedi",
+      "Geçici anahtarla imzalı: kalıcı anahtar konana kadar her güncellemede eski uygulama kaldırılıp kurulmalı"
     ],
     "da": [
-      "Endnu ikke afprøvet på en rigtig telefon"
+      "Endnu ikke afprøvet på en rigtig telefon og bærbar",
+      "Signeret med en midlertidig nøgle: indtil en fast nøgle er sat, skal den gamle app fjernes før hver opdatering"
     ]
   },
-  "changelog": [],
+  "changelog": [
+    {
+      "version": "3.1.0",
+      "date": "2026-12-26",
+      "notes": {
+        "en": [
+          "Modes, media remote, touchpad and keyboard",
+          "Screen view, shared clipboard, startup apps, stay awake",
+          "Smart alerts and playing on the TV"
+        ],
+        "tr": [
+          "Modlar, medya kumandası, touchpad ve klavye",
+          "Ekran görüntüsü, ortak pano, açılış uygulamaları, uyumasın",
+          "Akıllı uyarılar ve TV’de oynatma"
+        ],
+        "da": [
+          "Tilstande, medie-fjernbetjening, touchpad og tastatur",
+          "Skærmvisning, fælles udklipsholder, opstartsapps, hold vågen",
+          "Smarte advarsler og afspilning på tv"
+        ]
+      }
+    },
+    {
+      "version": "3.0.0",
+      "date": "2026-12-25",
+      "notes": {
+        "en": [
+          "The original 1.x look is back, with a task manager and app control"
+        ],
+        "tr": [
+          "İlk 1.x arayüzü geri döndü; görev yöneticisi ve uygulama kontrolü eklendi"
+        ],
+        "da": [
+          "Det oprindelige 1.x-udseende er tilbage, med joblister og app-styring"
+        ]
+      }
+    }
+  ],
   "repo": null,
   "license": "All rights reserved by the developer",
   "credits": null,
