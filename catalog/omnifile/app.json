@@ -17,9 +17,9 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "released": null,
-  "updated": "2026-12-26",
+  "updated": "2026-12-31",
   "added": "2026-12-24",
   "platforms": [
     "android",
@@ -113,19 +113,31 @@
   "saveData": null,
   "knownIssues": {
     "en": [
-      "Not yet tested on a real phone and laptop",
-      "Signed with a temporary key: until a permanent key is set, each update must be installed after removing the old app"
+      "Not yet tested on a real phone and laptop"
     ],
     "tr": [
-      "Henüz gerçek telefon ve laptopta denenmedi",
-      "Geçici anahtarla imzalı: kalıcı anahtar konana kadar her güncellemede eski uygulama kaldırılıp kurulmalı"
+      "Henüz gerçek telefon ve laptopta denenmedi"
     ],
     "da": [
-      "Endnu ikke afprøvet på en rigtig telefon og bærbar",
-      "Signeret med en midlertidig nøgle: indtil en fast nøgle er sat, skal den gamle app fjernes før hver opdatering"
+      "Endnu ikke afprøvet på en rigtig telefon og bærbar"
     ]
   },
   "changelog": [
+    {
+      "version": "3.1.1",
+      "date": "2026-12-31",
+      "notes": {
+        "en": [
+          "Permanent signing key: future updates install over the old version"
+        ],
+        "tr": [
+          "Kalıcı imza anahtarı: sonraki güncellemeler eski sürümün üstüne kurulur"
+        ],
+        "da": [
+          "Fast signeringsnøgle: fremtidige opdateringer installeres oven på den gamle version"
+        ]
+      }
+    },
     {
       "version": "3.1.0",
       "date": "2026-12-26",
