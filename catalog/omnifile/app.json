@@ -17,7 +17,7 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "released": null,
   "updated": "2026-12-31",
   "added": "2026-12-24",
@@ -129,6 +129,24 @@
     ]
   },
   "changelog": [
+    {
+      "version": "3.5.0",
+      "date": "2026-12-31",
+      "notes": {
+        "tr": [
+          "Cam tasarım: şeffaf düğmeler ve kartlar, yüzen sekme çubuğu",
+          "Eşleştirme düzeltmesi: Windows ev ağını Ortak sayarsa da telefon laptopu bulur"
+        ],
+        "en": [
+          "Glass design: translucent buttons and cards, floating tab bar",
+          "Pairing fix: the phone finds the laptop even when Windows marks home Wi-Fi as Public"
+        ],
+        "da": [
+          "Glasdesign: gennemsigtige knapper og kort, svævende fanebjælke",
+          "Parringsrettelse: telefonen finder den bærbare, selv når Windows kalder hjemmenettet Offentligt"
+        ]
+      }
+    },
     {
       "version": "3.4.0",
       "date": "2026-12-31",
