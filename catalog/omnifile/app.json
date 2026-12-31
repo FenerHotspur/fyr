@@ -17,7 +17,7 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "3.1.1",
+  "version": "3.4.0",
   "released": null,
   "updated": "2026-12-31",
   "added": "2026-12-24",
@@ -55,38 +55,44 @@
     ]
   },
   "features": {
-    "en": [
-      "Pair with a QR code, encrypted connection",
-      "Browse every drive, open photos, video, PDF and text",
-      "Task manager: see and end programs, open and close apps",
-      "Media remote, touchpad and keyboard for the laptop",
-      "See the laptop screen and tap to click",
-      "Shared clipboard between phone and laptop",
-      "One-tap modes, startup apps, stay-awake and smart alerts",
-      "Play a laptop video on the TV (Chromecast)",
-      "Smart cleaner that explains every suggestion"
-    ],
     "tr": [
-      "QR kodla eşleştirme, şifreli bağlantı",
-      "Bütün sürücüleri gez; fotoğraf, video, PDF ve metin aç",
-      "Görev yöneticisi: programları gör ve sonlandır, uygulama aç ve kapat",
-      "Laptop için medya kumandası, touchpad ve klavye",
-      "Laptop ekranını gör, dokunarak tıkla",
-      "Telefon ve laptop arasında ortak pano",
-      "Tek dokunuşla modlar, açılış uygulamaları, uyumasın ve akıllı uyarılar",
-      "Laptoptaki videoyu TV’de oynat (Chromecast)",
-      "Her önerisini açıklayan akıllı temizlik"
+      "QR kodla eşleştirme, şifreli bağlantı; bulut ve hesap yok",
+      "Bütün disklerde yazdıkça anında arama",
+      "Disk haritası: yeri neyin kapladığını renkli kutularla gösterir",
+      "Laptopa gönder (paylaş menüsü) ve laptoptan telefona dosya",
+      "Wi-Fi’da otomatik fotoğraf yedekleme",
+      "Laptop bildirimleri: indirme bitti, program çöktü, dosya geldi",
+      "Görev yöneticisi, uygulama aç/kapat, medya kumandası, touchpad ve klavye",
+      "Laptop ekranı ve kamerası telefonda",
+      "Zamanlanmış işler: “film bitince uyut”, “gece 2’de kapat”",
+      "Pil ve sıcaklık geçmişi, pil sağlığı",
+      "qBittorrent kumandası, TV’de oynat (Chromecast), ana ekran widget’ı"
+    ],
+    "en": [
+      "Pair with a QR code, encrypted; no cloud, no account",
+      "Instant search across every drive as you type",
+      "Disk map: see what takes the space as coloured boxes",
+      "Send to laptop (share menu) and files from the laptop to the phone",
+      "Automatic photo backup on Wi-Fi",
+      "Laptop notifications: download done, program crashed, file arrived",
+      "Task manager, open/close apps, media remote, touchpad and keyboard",
+      "The laptop’s screen and camera on the phone",
+      "Schedules: “sleep when the film ends”, “shut down at 2 am”",
+      "Battery and heat history, battery health",
+      "qBittorrent remote, play on TV (Chromecast), home-screen widget"
     ],
     "da": [
-      "Parring med QR-kode, krypteret forbindelse",
-      "Gennemse alle drev, åbn fotos, video, PDF og tekst",
-      "Joblister: se og afslut programmer, åbn og luk apps",
-      "Medie-fjernbetjening, touchpad og tastatur til den bærbare",
-      "Se den bærbares skærm og tryk for at klikke",
-      "Fælles udklipsholder mellem telefon og bærbar",
-      "Tilstande med ét tryk, opstartsapps, hold vågen og smarte advarsler",
-      "Afspil en video fra den bærbare på tv’et (Chromecast)",
-      "Smart oprydning, der forklarer hvert forslag"
+      "Parring med QR-kode, krypteret; ingen sky, ingen konto",
+      "Øjeblikkelig søgning på alle drev, mens du skriver",
+      "Diskkort: se hvad der fylder som farvede felter",
+      "Send til bærbar (del-menu) og filer fra den bærbare til telefonen",
+      "Automatisk fotobackup på Wi-Fi",
+      "Notifikationer fra den bærbare: download færdig, program gik ned, fil modtaget",
+      "Joblister, åbn/luk apps, medie-fjernbetjening, touchpad og tastatur",
+      "Den bærbares skærm og kamera på telefonen",
+      "Planlagte handlinger: “sov når filmen slutter”, “sluk kl. 2”",
+      "Batteri- og temperaturhistorik, batterisundhed",
+      "qBittorrent-fjernbetjening, afspil på tv (Chromecast), widget på startskærmen"
     ]
   },
   "web": null,
@@ -123,6 +129,30 @@
     ]
   },
   "changelog": [
+    {
+      "version": "3.4.0",
+      "date": "2026-12-31",
+      "notes": {
+        "tr": [
+          "Yeni, daha akıcı arayüz",
+          "Hızlı arama, disk haritası, laptoptan telefona dosya",
+          "Laptopa gönder, fotoğraf yedekleme, laptop bildirimleri, widget",
+          "Zamanlanmış işler, pil ve sıcaklık geçmişi, qBittorrent, evden uzakta erişim, laptop kamerası"
+        ],
+        "en": [
+          "A new, smoother interface",
+          "Instant search, disk map, files from the laptop to the phone",
+          "Send to laptop, photo backup, laptop notifications, widget",
+          "Schedules, battery and heat history, qBittorrent, away-from-home access, laptop camera"
+        ],
+        "da": [
+          "Ny, mere flydende brugerflade",
+          "Øjeblikkelig søgning, diskkort, filer fra den bærbare til telefonen",
+          "Send til bærbar, fotobackup, notifikationer, widget",
+          "Planlagte handlinger, batteri- og temperaturhistorik, qBittorrent, adgang hjemmefra, den bærbares kamera"
+        ]
+      }
+    },
     {
       "version": "3.1.1",
       "date": "2026-12-31",
