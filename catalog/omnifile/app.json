@@ -17,7 +17,7 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "released": null,
   "updated": "2027-01-01",
   "added": "2026-12-24",
@@ -144,6 +144,24 @@
     ]
   },
   "changelog": [
+    {
+      "version": "3.7.0",
+      "date": "2027-01-01",
+      "notes": {
+        "tr": [
+          "Apple tasarım dili: saf siyah zemin, yuvarlak ve kapsül düğmeler, büyük başlıklar, ince büyük rakamlar",
+          "Apple TV tarzı kumanda ekranı"
+        ],
+        "en": [
+          "Apple-style design: true black, circle and capsule buttons, large titles, big thin numerals",
+          "An Apple TV style remote screen"
+        ],
+        "da": [
+          "Apple-design: ægte sort, runde og kapselknapper, store titler, store tynde tal",
+          "En fjernbetjening i Apple TV-stil"
+        ]
+      }
+    },
     {
       "version": "3.6.0",
       "date": "2027-01-01",
