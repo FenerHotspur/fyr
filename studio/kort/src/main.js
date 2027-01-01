@@ -34,6 +34,7 @@ const I = { x: 'M6 6l12 12M18 6L6 18', plus: 'M12 5v14M5 12h14', up: 'M6 14l6-6 
 // ---- where things are kept: the KORT program on Windows, or this browser ----
 let S = { shelf: [], slots: [], settings: { lang: '', covers: true, intro: true, couch: false, auto: true, sound: true, paper: 'a4', labelW: 19.5, labelH: 25, roms: [], emu: { retroarch: '', own: {} } }, job: {}, scene: { n: 0 }, playing: '', systems: {}, version: '' }
 const CONSOLES = { nes: 'NES', snes: 'Super Nintendo', n64: 'Nintendo 64', gb: 'Game Boy', gbc: 'Game Boy Color', gba: 'Game Boy Advance', nds: 'Nintendo DS', vb: 'Virtual Boy', sms: 'Master System', md: 'Mega Drive', gg: 'Game Gear', s32x: 'Mega Drive 32X', segacd: 'Mega-CD', saturn: 'Saturn', dc: 'Dreamcast', pce: 'PC Engine', ps1: 'PlayStation', psp: 'PSP', ngp: 'Neo Geo Pocket', ws: 'WonderSwan', lynx: 'Atari Lynx', a26: 'Atari 2600', a78: 'Atari 7800' }
+const EXT = {'nes': 'nes', 'unf': 'nes', 'fds': 'nes', 'sfc': 'snes', 'smc': 'snes', 'n64': 'n64', 'z64': 'n64', 'v64': 'n64', 'gb': 'gb', 'gbc': 'gbc', 'gba': 'gba', 'nds': 'nds', 'vb': 'vb', 'sms': 'sms', 'gen': 'md', 'smd': 'md', 'gg': 'gg', '32x': 's32x', 'cdi': 'dc', 'pce': 'pce', 'cso': 'psp', 'ngp': 'ngp', 'ngc': 'ngp', 'ws': 'ws', 'wsc': 'ws', 'lnx': 'lynx', 'a26': 'a26', 'a78': 'a78'}, LOOSE = new Set(['zip', '7z', 'chd', 'cue', 'iso', 'pbp', 'bin', 'md'])
 const pc = !!token, art = new Map, droid = !token && window.KortApp, app = pc || droid // droid: the Android app around this page
 const waits = new Map; let waitNo = 0
 const native = (what, q = {}) => new Promise(ok => { const id = String(++waitNo); waits.set(id, ok); KortApp.call(id, what, JSON.stringify(q)) })
@@ -123,9 +124,11 @@ function hero() {
   if (!it) { first(); h.append(el('div', {}, el('h1', { textContent: t('empty') }), el('p', { textContent: t(pc ? 'emptyPc' : droid ? 'emptyApp' : 'emptyWeb') })), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('neu'), onclick: () => make() }), droid && el('button', { className: 'alt', textContent: t('readCard'), onclick: readCard }))); return }
   const g = it.games, one = g.length == 1, on = live?.id == it.id && g[live.i], where = on ? t(S.playing == it.id ? 'nowOn' : 'lastOn', { g: on.title }) : !pc ? one || !it.pc ? '' : `${count(g.length, lang())}: ${g.slice(0, 3).map(x => x.title).join(', ')}${g.length > 3 ? '…' : ''}` : one ? `${from(g[0])}, ${t(g[0].kind == 'key' ? 'key' : 'oncard')}` : `${count(g.length, lang())}: ${g.slice(0, 3).map(x => x.title).join(', ')}${g.length > 3 ? '…' : ''}`
   h.append(el('div', {}, el('h1', { textContent: it.title }), el('p', { textContent: [inSlot(it.id) ? t('inslot') : '', where || (one ? it.cover.sub : count(g.length, lang()))].filter(Boolean).join('. ') })),
-    el('div', { className: 'deck' }, el('div', { className: 'acts' }, el('button', { className: 'alt', textContent: t('edit'), onclick: () => make(it), hidden: it == guest }), el('button', { className: 'alt', textContent: t(back ? 'front' : 'back'), onclick: () => { turn(!back); hero() } }), pc && el('button', { className: 'alt', textContent: t('info'), onclick: () => go('info') })),
+    el('div', { className: 'deck' }, el('div', { className: 'acts' }, el('button', { className: 'alt', textContent: t('edit'), onclick: () => make(it), hidden: it == guest }), el('button', { className: 'alt', textContent: t(back ? 'front' : 'back'), onclick: () => { turn(!back); hero() } }), pc && el('button', { className: 'alt', textContent: t('info'), onclick: () => go('info') }), droid && inSlot(it.id) && el('button', { className: 'alt', textContent: t('manage'), onclick: () => go('card') })),
       el('div', { className: 'keys' }, el('div', { className: 'pad' }, [['l', 'prev', () => step(-1)], ['r', 'next', () => step(1)], ['u', back ? 'front' : 'back', () => { turn(!back); hero() }], ['d', 'shelf', () => go('wall')]].map(([c, k, f]) => el('button', { className: c, 'aria-label': t(k), title: t(k), 'aria-hidden': c == 'u' ? 'true' : null, tabIndex: c == 'u' ? -1 : 0, onclick: f }))), pc || (droid && inSlot(it.id)) ? el('button', { className: 'amber', onclick: () => start(it) }, el('span', { textContent: t('play') })) : el('button', { className: 'go', textContent: t('print'), onclick: () => go('print') }))), ...[pc && el('div', { className: 'hints', 'aria-hidden': true }, ['A', 'X', 'Y'].map(k => (k != 'X' || g.length > 1) && el('span', {}, el('b', { textContent: k }), t('hint' + k))))].filter(Boolean))
 }
+
+const fold = s => s.toLocaleLowerCase(lang()).normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i')
 
 // ---- playing ----
 async function start(it, n) {
@@ -140,16 +143,16 @@ async function start(it, n) {
 let rolling = false
 async function pickOf(it) { ask(it); try { const a = await (await call('/api/about', { id: it.id })).json(); if (saying == 'pick') a.forEach((x, i) => { const s = $('.menu')?.children[i]?.querySelector('.cap span'), v = spent(x.log); if (s && v) s.textContent = `${from(it.games[i])}, ${v}` }) } catch { } }
 function ask(it) {
-  const menu = el('div', { className: 'menu' }, it.games.map((g, i) => { const c = cassette(g.title), b = el('button', { onclick: () => { if (!rolling) start(it, i) }, onfocus: () => { b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: rolling || calm() ? 'auto' : 'smooth' }); wear(it, i) }, onpointerenter: e => { if (e.pointerType == 'mouse' && !rolling) b.focus({ preventScroll: true }) } }, c, el('span', { className: 'cap' }, el('b', { textContent: `${i < 9 ? i + 1 + '. ' : ''}${g.title}` }), el('span', { textContent: [from(g)].join() }))); b.look = () => coverOf(g).then(a => a && c.cover(a)); return b }))
-  say('pick', el('div', { className: 'pickTop' }, el('h2', { textContent: t('pick') }), el('button', { className: 'die', onclick: () => roll(it) }, el('img', { src: dieSrc, alt: '' }), el('span', { textContent: t('roll') })), el('button', { className: 'alt', textContent: t('close'), onclick: () => { hush(); if (S.playing != it.id) bareAgain(it.id) } })), menu)
+  const menu = el('div', { className: 'menu' }, it.games.map((g, i) => { const c = el('span', { className: 'cas' }), b = el('button', { title: g.title, onclick: () => { if (!rolling) start(it, i) }, onfocus: () => { b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: rolling || calm() ? 'auto' : 'smooth' }); wear(it, i) }, onpointerenter: e => { if (e.pointerType == 'mouse' && !rolling) b.focus({ preventScroll: true }) } }, c, el('span', { className: 'cap' }, el('b', { textContent: `${i < 9 ? i + 1 + '. ' : ''}${g.title}` }), el('span', { textContent: [from(g)].join() }))); b.look = () => { const k = cassette(g.title); c.replaceWith(k); coverOf(g).then(a => a && k.cover(a)) }; return b }))
+  say('pick', el('div', { className: 'pickTop' }, el('h2', { textContent: t('pick') }), it.games.length > 12 && el('input', { type: 'search', id: 'seekGame', placeholder: t('find'), 'aria-label': t('find'), oninput: e => { const w = fold(e.target.value.trim()).split(/\s+/); [...menu.children].forEach((b, i) => b.hidden = !w.every(x => fold(it.games[i].title).includes(x))); menu.scrollLeft = 0 }, onkeydown: e => { if (e.key == 'Enter') { e.preventDefault(); menu.querySelector('button:not([hidden])')?.focus() } } }), el('button', { className: 'die', onclick: () => roll(it) }, el('img', { src: dieSrc, alt: '' }), el('span', { textContent: t('roll') })), el('button', { className: 'alt', textContent: t('close'), onclick: () => { hush(); if (S.playing != it.id) bareAgain(it.id) } })), menu)
   const see = new IntersectionObserver(l => { for (const x of l) if (x.isIntersecting) { see.unobserve(x.target); x.target.look() } }, { root: menu, rootMargin: '0px 400px' }); for (const b of menu.children) see.observe(b)
   menu.children[Math.max(0, live?.id == it.id ? live.i : 0)].focus(); menu.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { menu.scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false })
 }
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches, pause = ms => new Promise(r => setTimeout(r, ms))
 async function roll(it) { // the die decides
-  const b = [...$('.menu').children]; if (rolling || b.length < 2) return; rolling = true; $('.die').classList.add('roll'); let i = b.indexOf(document.activeElement)
+  const b = [...$('.menu').children].filter(x => !x.hidden); if (rolling || b.length < 2) return; rolling = true; $('.die').classList.add('roll'); let i = b.indexOf(document.activeElement)
   for (let n = 0, all = calm() ? 1 : 13; n < all; n++) { let j; do j = Math.random() * b.length | 0; while (j == i); i = j; b[i]?.focus(); tick(); await pause(calm() ? 0 : 60 + n * n * 2.2); if (saying != 'pick') { rolling = false; return } }
-  await pause(calm() ? 0 : 500); rolling = false; if (saying == 'pick') start(it, i)
+  await pause(calm() ? 0 : 500); rolling = false; if (saying == 'pick') start(it, [...$('.menu').children].indexOf(b[i]))
 }
 const tick = () => { if (!S.settings.sound) return; try { ac ||= new AudioContext; const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime; o.type = 'triangle'; o.frequency.value = 900; g.gain.setValueAtTime(.07, n); g.gain.exponentialRampToValueAtTime(.0001, n + .05); o.connect(g).connect(ac.destination); o.start(n); o.stop(n + .06) } catch { } }
 const spent = l => !l || !l.secs ? '' : l.secs < 60 ? t('min', { n: 1 }) : l.secs < 3600 ? t('min', { n: Math.round(l.secs / 60) }) : t('hour', { h: Math.floor(l.secs / 3600), n: Math.round(l.secs % 3600 / 60) })
@@ -163,7 +166,7 @@ function tell(what, c, n = 0, root) {
   else if (what == 'missing' && g.store == 'steam') { b('install', () => { hush(); act('install', { id: g.ref }) }, 1); b('close', hush) }
   else if (what == 'emulator') { b('toset', () => { hush(); go('set') }, 1); b('close', hush) }
   else if (what != 'started') b('ok', hush, 1)
-  say(what, el('h2', { textContent: t(what, v) }), what != 'started' && el('p', { textContent: t(what + 't', v) }), acts.length && el('div', { className: 'acts' }, acts)); $('#say .go')?.focus()
+  say(what, el('h2', { textContent: t(what, v) }), what != 'started' && el('p', { textContent: t(what == 'ask' && c.by == 'phone' ? 'askPhone' : what + 't', v) }), acts.length && el('div', { className: 'acts' }, acts)); $('#say .go')?.focus()
   if (what == 'started') say.t = setTimeout(() => { if (saying == 'started') hush() }, 6000)
 }
 async function scene(s) {
@@ -186,13 +189,36 @@ const letter = c => new Promise(ok => { const done = () => { hush(); ok() }; say
 
 // ---- on the phone: a card in it, and the shelf of the computer ----
 async function readCard() { const r = await native('pick'); if (r == 'nocard') say('nocard', el('h2', { textContent: t('nocard') }), el('p', { textContent: t('nocardT') }), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('tryAgain'), onclick: () => { hush(); readCard() } }), el('button', { className: 'alt', textContent: t('close'), onclick: hush }))) }
+let cardBusy = null
+async function manage() { // what is on the card in this phone
+  const c = S.slots[0]?.card; if (!c) return go('shelf'); const b = el('div', { className: 'body', 'data-tab': 'c' }), list = el('ul', {}), y = $('.body')?.dataset.tab == 'c' ? $('.body').scrollTop : 0
+  if (cardBusy) b.append(el('h3', { textContent: t('working', { g: cardBusy.now }) }), el('div', { className: 'bar' }, el('i', { style: `transform:scaleX(${cardBusy.total ? cardBusy.done / cardBusy.total : 0})` })), el('p', { textContent: t('keepIn') }))
+  else b.append(el('button', { className: 'go', textContent: t('addDump'), onclick: addDumps }), el('p', { className: 'small', style: 'margin:10px 0', textContent: t('addDumpT') }))
+  if (said) b.append(el('p', { className: 'err', role: 'status', textContent: said }))
+  b.append(el('h3', { textContent: `${t('on')} (${count(c.games.length, lang())})` }), c.games.length > 15 && el('input', { type: 'search', id: 'onfind', value: onq, placeholder: t('findOn'), oninput: e => { onq = e.target.value; fill() } }) || '', list)
+  const fill = () => list.replaceChildren(...c.games.map((g, i) => [g, i]).filter(([g]) => c.games.length <= 15 || fold(g.title).includes(fold(onq.trim()))).slice(0, 150).map(([g, i]) => el('li', { className: 'g' }, thing(g), el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: [from(g), g.size ? size(g.size) : ''].filter(Boolean).join(', ') })), el('button', { className: 'ic', 'aria-label': t('rem', { g: g.title }), disabled: !!cardBusy, onclick: () => offHere(c, i) }, svg(I.x))))); fill(); side(t('manage'), b); $('.body').scrollTop = y
+}
+function offHere(c, n) {
+  const g = c.games[n], last = c.games.length == 1, lib = g.kind == 'lib', no = el('button', { className: 'go', textContent: t(last || lib ? 'ok' : 'rmKeep'), onclick: hush })
+  say('remove', el('h2', { textContent: t(last ? 'offLast' : lib ? 'offLib' : 'offQ', { g: g.title }) }), el('p', { textContent: t(last ? 'offLastT' : lib ? 'offLibT' : g.kind == 'key' ? 'offKey' : 'offT', { s: size(g.size || 0) }) }), el('div', { className: 'acts' }, no, !last && !lib && el('button', { className: 'alt', textContent: t('offCard'), onclick: async () => { hush(); cardBusy = { now: g.title, done: 0, total: 0 }; said = ''; bareAgain(); manage(); const r = await native('off', { n, dir: g.dir || '', title: g.title }); cardBusy = null; said = t(r == 'ok' ? 'offDone' : 'e_' + (r || 'write')); if (mode == 'card') manage() } }))); no.focus()
+}
+async function addDumps() {
+  said = ''; const l = await native('files'); if (!Array.isArray(l) || !l.length) return
+  const cue = l.some(f => /\.cue$/i.test(f.name)), what = cue ? l.filter(f => /\.cue$/i.test(f.name)) : l, ext = f => f.name.split('.').pop().toLowerCase(), sys = new Map(what.map(f => [f, EXT[ext(f)] || ''])), ask = what.filter(f => !sys.get(f)), bad = ask.filter(f => !LOOSE.has(ext(f)))
+  if (bad.length) { said = t('notDump', { g: bad[0].name }); return manage() }
+  if (ask.length) { const s = await new Promise(ok => { const pick = el('select', { id: 'which' }, Object.entries(CONSOLES).sort((a, b) => a[1].localeCompare(b[1])).map(([k, v]) => el('option', { value: k, textContent: v }))); say('which', el('h2', { textContent: t('whichC') }), el('p', { textContent: ask.slice(0, 4).map(f => f.name).join(', ') + (ask.length > 4 ? '…' : '') }), pick, el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('add'), onclick: () => { const v = pick.value; hush(); ok(v) } }), el('button', { className: 'alt', textContent: t('cancel'), onclick: () => { hush(); ok('') } }))) }); if (!s) return; for (const f of ask) sys.set(f, s) }
+  cardBusy = { now: what[0].name, done: 0, total: 1 }; manage(); const r = await native('add', { games: what.map(f => ({ title: nameOf(f.name), sys: sys.get(f), file: f.name, parts: cue ? l.filter(x => what.length == 1 || x == f || x.name.startsWith(f.name.replace(/\.cue$/i, ''))) : [f] })) })
+  cardBusy = null; said = t(r == 'ok' ? 'addDone' : 'e_' + (r || 'write')); if (mode == 'card') manage()
+}
+const nameOf = f => { let s = f.replace(/\.[^.]*$/, '').replace(/\s*[([][^)\]]*[)\]]/g, '').trim(); const i = s.lastIndexOf(', The'); if (i > 0) s = 'The ' + s.slice(0, i) + s.slice(i + 5); return s.replace(/_/g, ' ').replace(/\s+/g, ' ').trim() || f }
 async function playHere(it, n) { hush(); await wear(it, n); const r = await native('play', { n }), g = it.games[n]; if (r == 'ok') return; say('no', el('h2', { textContent: t(r == 'pc' ? 'needsPc' : r == 'retroarch' ? 'needsRa' : 'failedRa', { g: g.title }) }), el('p', { textContent: t(r == 'pc' ? 'needsPcT' : r == 'retroarch' ? 'needsRaT' : 'failedRaT') }), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('ok'), onclick: () => { hush(); if (it.games.length > 1) ask(it) } }))) }
 async function cardHere(c) { // called by the app whenever a card goes in or out
-  const was = S.slots[0]?.card?.id; if (c?.id == was) return
+  const was = S.slots[0]?.card?.id, same = c && c.id == was; if (!c && !was) return; if (same && JSON.stringify([c.title, c.games]) == S.slots[0].raw) return
   if (!c) { S.slots = []; guest = null; if (['pick', 'no', 'letter'].includes(saying)) hush(); bareAgain(was); await show(); hero(); return }
-  const cut = (s, m) => String(s ?? '').slice(0, m), n = (x, m) => Math.max(0, Math.min(m, x | 0)), v = c.cover || {}, k = { id: c.id, title: cut(c.title, 80) || 'KORT', note: cut(c.note, 600), from: cut(c.from, 60), art: null, cover: { frame: n(v.frame, 1), bare: !!v.bare, style: n(v.style, STYLES - 1), pal: n(v.pal, PALS.length - 1), seed: n(v.seed, 1e6), sub: cut(v.sub, 60), num: cut(v.num, 8) }, games: c.games.map(g => ({ kind: cut(g.kind, 8), store: cut(g.store, 10), sys: cut(g.sys, 10), ref: cut(g.ref, 200), title: cut(g.title, 120) || '…', file: cut(g.file, 200) })) }
-  guest = k; S.slots = [{ root: 'card', mine: true, card: k }]; const mineToo = S.shelf.find(x => x.id == k.id); if (mineToo) { mineToo.games = k.games; keep.write() }
+  const cut = (s, m) => String(s ?? '').slice(0, m), n = (x, m) => Math.max(0, Math.min(m, x | 0)), v = c.cover || {}, k = { id: c.id, title: cut(c.title, 80) || 'KORT', note: cut(c.note, 600), from: cut(c.from, 60), art: null, cover: { frame: n(v.frame, 1), bare: !!v.bare, style: n(v.style, STYLES - 1), pal: n(v.pal, PALS.length - 1), seed: n(v.seed, 1e6), sub: cut(v.sub, 60), num: cut(v.num, 8) }, games: c.games.slice(0, 1e5).map(g => ({ kind: cut(g.kind, 8), store: cut(g.store, 10), sys: cut(g.sys, 10), ref: cut(g.ref, 200), title: cut(g.title, 120) || '…', file: cut(g.file, 200), dir: cut(g.dir, 40), size: +g.size || 0 })) }
+  guest = k; S.slots = [{ root: 'card', mine: true, card: k, raw: JSON.stringify([c.title, c.games]) }]; const mineToo = S.shelf.find(x => x.id == k.id); if (mineToo) { mineToo.games = k.games; keep.write() }
   if (c.png) { const i = await load(c.png), f = i && el('canvas', { width: 720, height: Math.round(720 / LABEL) }); if (f) { f.getContext('2d').drawImage(i, 0, 0, f.width, f.height); k.face = f } }
+  if (same) { faces.delete(k.id); await show(); if (mode == 'card') manage(); else hero(); return }
   if (mode == 'make') return; if (mode != 'shelf') go('shelf'); turn(false); sel = k.id; await show(); hero(); ST.lamp(false); ST.drop(k.id, () => { click(); ST.lamp(true) })
   if (S.settings.intro && !calm() && document.visibilityState == 'visible') { await pause(1000); if (S.settings.sound) try { ac ||= new AudioContext; jingle(ac, k.games[0]?.sys) } catch { } const f = faces.get(k.id)?.canvas; if (f) await boot($('#boot'), k.cover.pal, f, k.title) }
   if (S.slots[0]?.card != k) return; if (k.note && !(S.settings.notes || []).includes(k.id)) { S.settings.notes = [...(S.settings.notes || []).slice(-50), k.id]; keep.write(); await letter(k) } if (k.games.length > 1) ask(k)
@@ -207,11 +233,12 @@ async function details(keepOpen) {
 const day = ms => ms ? new Intl.DateTimeFormat(lang(), { day: 'numeric', month: 'long', year: 'numeric' }).format(ms) : '–'
 function infoOf(it, n) { const k = lang() + gameId(it.games[n]); if (!infos.has(k)) infos.set(k, call('/api/info', { id: it.id, n, lang: lang() }).then(r => r.json()).catch(() => null)); return infos.get(k) }
 function drawDetails() {
-  const it = cur(), y = $('.body')?.scrollTop || 0, f = document.activeElement?.id, b = el('div', { className: 'body', 'data-tab': 'i' }), slot = S.slots.find(s => s.card?.id == it.id), job = S.job.state == 'work' && S.job.kind != 'make', A = about || [], logs = A.map(x => x.log || {}), sum = k => logs.reduce((n, l) => n + (l[k] || 0), 0)
+  const it = cur(), y = $('.body')?.scrollTop || 0, f = document.activeElement?.id, b = el('div', { className: 'body', 'data-tab': 'i' }), slot = S.slots.find(s => s.card?.id == it.id), job = S.job.state == 'work' && (S.job.kind != 'make' || taking), A = about || [], logs = A.map(x => x.log || {}), sum = k => logs.reduce((n, l) => n + (l[k] || 0), 0)
   b.append(el('div', { className: 'book' }, el('img', { src: bookSrc, alt: '' }), el('dl', {}, [['played', spent({ secs: sum('secs') }) || '–'], ['times', String(sum('n') || it.played || 0)], ['finished', `${logs.filter(l => l.done).length} / ${it.games.length}`], ['lastT', day(it.last)]].map(([k, v]) => el('div', {}, el('dt', { textContent: t(k) }), el('dd', { textContent: v }))))))
+  if (slot?.mine && !job) b.append(el('button', { className: 'go', style: 'margin-top:16px', textContent: t('addGame'), onclick: () => make(it, 1) }), el('p', { className: 'small', style: 'margin-top:8px', textContent: t('roomLeft', { s: size(slot.free) }) }))
   if (it.note) b.append(el('button', { className: 'alt', style: 'margin-top:14px', textContent: t('noteRead'), onclick: () => letter(it) }))
   if (said) b.append(el('p', { className: 'err', role: 'status', style: 'margin-top:14px', textContent: said }))
-  if (job) b.append(el('h3', { textContent: t('j_' + S.job.kind, { g: S.job.now || '' }) }), el('div', { className: 'bar', role: 'progressbar', 'aria-valuenow': S.job.total ? Math.round(S.job.done / S.job.total * 100) : 0, 'aria-valuemin': 0, 'aria-valuemax': 100 }, el('i', { style: `transform:scaleX(${S.job.total ? S.job.done / S.job.total : 0})` })), el('p', { textContent: `${size(S.job.done)} / ${size(S.job.total)}. ${t('keepIn')}` }), el('button', { className: 'alt', style: 'margin-top:10px', textContent: t('cancel'), onclick: () => act('cancel', {}) }))
+  if (job) b.append(el('h3', { textContent: t('j_' + (taking ? 'off' : S.job.kind), { g: S.job.now || '' }) }), el('div', { className: 'bar', role: 'progressbar', 'aria-valuenow': S.job.total ? Math.round(S.job.done / S.job.total * 100) : 0, 'aria-valuemin': 0, 'aria-valuemax': 100 }, el('i', { style: `transform:scaleX(${S.job.total ? S.job.done / S.job.total : 0})` })), el('p', { textContent: `${size(S.job.done)} / ${size(S.job.total)}. ${t('keepIn')}` }), el('button', { className: 'alt', style: 'margin-top:10px', textContent: t('cancel'), onclick: () => act('cancel', {}) }))
   const ul = el('div', { className: 'games' }); b.append(ul)
   it.games.forEach((g, n) => {
     const l = logs[n] || {}, x = A[n] || {}, open = openGame == n || it.games.length == 1
@@ -222,6 +249,7 @@ function drawDetails() {
     box.append(el('p', { textContent: l.n ? t('logLine', { n: l.n, d: day(l.last) }) : t('logNone') }))
     if (g.store == 'rom') box.append(el('p', { className: 'small', style: 'margin-top:6px', textContent: t(!slot ? 'savesIn' : x.saves ? 'savesOn' : 'savesNo') }))
     if (S.shelf.some(s => s.id == it.id)) box.append(el('label', { className: 'sw' }, el('span', {}, el('b', { textContent: t('finished1') })), el('input', { type: 'checkbox', id: 'fin' + n, checked: !!l.done, onchange: async e => { await act('done', { id: it.id, n, on: e.target.checked }); details(1) } })))
+    if (slot?.mine) box.append(el('button', { className: 'alt', id: 'off' + n, style: 'margin-top:12px', disabled: !!job, textContent: t('offCard'), onclick: () => askOff(it, n, slot) }))
     if (x.here) box.append(el('div', { className: 'here' }, el('img', { src: driveSrc, alt: '' }), el('div', {}, el('p', { textContent: t('hereT', { s: size(x.here.size) }) }), el('button', { className: 'alt', id: 'rm' + n, disabled: job || !slot?.mine, textContent: t('rmGame'), onclick: () => askRemove(it, n, x.here, slot) }))))
   })
   if (it.games.some(g => g.kind != 'key')) {
@@ -230,6 +258,15 @@ function drawDetails() {
       bad && el('ul', { className: 'small' }, h.filter(x => x.state == 'bad').flatMap(x => x.bad.slice(0, 6).map(f => el('li', { style: 'overflow-wrap:anywhere', textContent: `${x.title}: ${f}` })))), slot && el('div', { className: 'acts', style: 'margin-top:12px' }, h && h.some(x => x.fix) && el('button', { className: 'alt', disabled: job, textContent: t('fix'), onclick: () => run('fix') }), el('button', { className: 'alt', id: 'chk', disabled: job || !slot.mine, textContent: t(h ? 'checkAgain' : 'check'), onclick: () => run('check') })), bad && !h.some(x => x.fix) && el('p', { className: 'small', textContent: t('noFix') }))))
   }
   side(it.title, b); b.scrollTop = y; if (f) document.getElementById(f)?.focus()
+}
+// one game off the card; the others stay as they are
+let taking = false
+function askOff(it, n, slot) {
+  const g = it.games[n], last = it.games.length == 1, no = el('button', { className: 'go', textContent: t(last ? 'addGame' : 'rmKeep'), onclick: () => { hush(); if (last) make(it, 1) } })
+  say('remove', el('h2', { textContent: t(last ? 'offLast' : 'offQ', { g: g.title }) }), el('p', { textContent: t(last ? 'offLastT' : g.kind == 'key' ? 'offKey' : 'offT', { s: size(g.size || 0) }) }), el('div', { className: 'acts' }, no, !last && el('button', { className: 'alt', textContent: t('offCard'), onclick: async () => {
+    hush(); said = ''; taking = true; if (live?.id == it.id) bareAgain(); const games = it.games.filter((_, i) => i != n), title = it.title == t('mix', { n: it.games.length }) ? games.length > 1 ? t('mix', { n: games.length }) : games[0].title : it.title
+    const r = await act('make', { root: slot.root, id: it.id, title, want: it.games.map((_, i) => ({ Keep: i + 1 })).filter((_, i) => i != n), cover: it.cover, note: it.note || '', from: it.from || '', png: await png({ ...it, title, games }, await artOf(it)), art: '' }); if (r != 'ok') { taking = false; said = t('e_' + r); drawDetails() } else openGame = -1
+  } }), last && el('button', { className: 'alt', textContent: t('close'), onclick: hush }))); no.focus()
 }
 function askRemove(it, n, h, slot) {
   const g = it.games[n], no = el('button', { className: 'go', textContent: t('rmKeep'), onclick: hush })
@@ -251,14 +288,14 @@ async function sofa(on) {
 }
 
 // ---- making a cartridge ----
-let lib = null, q = '', filt = ''
+let lib = null, q = '', filt = '', onq = ''
 const fresh = () => ({ frame: 1, bare: false, style: Math.random() * 7 | 0, pal: Math.random() * PALS.length | 0, seed: Math.random() * 1e6 | 0, sub: '', num: '' })
-function make(it) {
+function make(it, at) {
   hush(); turn(false); mode = 'make'; S.job = pc ? { ...S.job, seen: S.job.id + S.job.state } : {}
   const slot = it && S.slots.find(s => s.card && s.card.id == it.id)
   D = it ? { id: 'draft', was: it.id, title: it.title, note: it.note || '', from: it.from || '', typed: true, cover: { ...it.cover }, art: null, artNew: false, root: slot?.root || '', locked: pc && !(slot && slot.mine), add: false, games: it.games.map((g, i) => ({ ...g, keep: i + 1 })) } : { id: 'draft', was: '', note: '', from: '', title: '', typed: false, cover: fresh(), auto: true, art: null, games: [], root: '', add: false, locked: false }
   if (it?.art) artOf(it).then(a => { if (D && D.was == it.id && !D.artNew) { D.art = a; show() } })
-  tab = D.locked || it ? 2 : 1; err = ''; nav(); frameView(); panel(); show(); hero(); if (pc) books()
+  tab = at || (D.locked || it ? 2 : 1); err = ''; q = onq = ''; if (it && it.games.length > 1 && it.title == t('mix', { n: it.games.length })) D.typed = false; nav(); frameView(); panel(); show(); hero(); if (pc) books()
 }
 async function books(f) { try { lib = await (await call('/api/games' + (f ? '?fresh=1' : ''))).json() } catch { lib = [] } if (mode == 'make' && tab == 1) panel() }
 function leave(id) { D = null; mode = 'shelf'; if (id) sel = id; $('#side').replaceChildren(); nav(); frameView(); faces.delete('draft'); show(); hero() }
@@ -279,20 +316,21 @@ function tabGames(b, foot) {
   nextTab(foot, 2)
   if (D.locked) b.append(el('p', { className: 'err', textContent: t('notIn') }))
   const change = () => { retitle(); panel(); redraw(); seek() }
-  b.append(el('h3', { textContent: t('on'), style: 'margin-top:4px' }), D.games.length ? el('ul', {}, D.games.map((g, i) => el('li', { className: 'g' }, el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: pc ? [from(g), g.kind == 'key' || (!g.keep && !g.on && g.store != 'rom') ? t('key') : t('oncard') + (g.size ? ' ' + size(g.size) : '')].join(', ') : '' })), !g.keep && g.full && g.store != 'rom' && !D.locked && el('input', { type: 'checkbox', className: 'mini', 'aria-label': `${t('putOn')}: ${g.title}`, title: t('putOn'), checked: !!g.on, onchange: e => { g.on = e.target.checked; panel() } }), i > 0 && el('button', { className: 'ic', 'aria-label': t('up', { g: g.title }), disabled: D.locked, onclick: () => { D.games.splice(i - 1, 0, D.games.splice(i, 1)[0]); change() } }, svg(I.up)), el('button', { className: 'ic', 'aria-label': t('rem', { g: g.title }), disabled: D.locked, onclick: () => { D.games.splice(i, 1); change() } }, svg(I.x))))) : el('p', { className: 'small', textContent: t('none') }))
+  b.append(...[el('h3', { textContent: t('on') + (D.games.length > 1 ? ` (${count(D.games.length, lang())})` : ''), style: 'margin-top:4px' }), D.games.length > 15 && el('input', { type: 'search', id: 'onfind', value: onq, placeholder: t('findOn'), 'aria-label': t('findOn'), oninput: e => { onq = e.target.value; panel() } }), D.games.length ? el('ul', {}, D.games.map((g, i) => [g, i]).filter(([g]) => D.games.length <= 15 || fold(g.title).includes(fold(onq.trim()))).slice(0, 150).map(([g, i]) => el('li', { className: 'g' }, el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: pc ? [from(g), g.kind == 'key' || (!g.keep && !g.on && g.store != 'rom') ? t('key') : t('oncard') + (g.size ? ' ' + size(g.size) : '')].join(', ') : '' })), !g.keep && g.full && g.store != 'rom' && !D.locked && el('input', { type: 'checkbox', className: 'mini', 'aria-label': `${t('putOn')}: ${g.title}`, title: t('putOn'), checked: !!g.on, onchange: e => { g.on = e.target.checked; panel() } }), i > 0 && el('button', { className: 'ic', 'aria-label': t('up', { g: g.title }), disabled: D.locked, onclick: () => { D.games.splice(i - 1, 0, D.games.splice(i, 1)[0]); change() } }, svg(I.up)), el('button', { className: 'ic', 'aria-label': t('rem', { g: g.title }), disabled: D.locked, onclick: () => { D.games.splice(i, 1); change() } }, svg(I.x))))) : el('p', { className: 'small', textContent: t('none') }), D.games.length > 150 && el('p', { className: 'small', style: 'margin:12px 0', textContent: t('manyOn', { m: D.games.length, n: 150 }) })].filter(Boolean))
   const can = D.games.filter(g => !g.keep && g.full && g.store != 'rom'); if (can.length && !D.locked) b.append(el('p', { className: 'small', style: 'margin-top:12px', textContent: [t('putOnT'), can.some(g => g.on && g.store == 'steam') ? t('putSteam') : '', can.some(g => g.on && g.store == 'epic') ? t('putEpic') : ''].filter(Boolean).join(' ') }))
   if (D.locked) return
   if (!pc) {
-    const i = el('input', { type: 'text', id: 'typed', maxLength: 120, placeholder: t('typed'), 'aria-label': t('typed') }), add = () => { const v = i.value.trim(); if (!v || D.games.length >= 200) return; D.games.push({ kind: 'name', store: 'name', title: v }); change(); $('#typed').value = ''; $('#typed').focus() }
+    const i = el('input', { type: 'text', id: 'typed', maxLength: 120, placeholder: t('typed'), 'aria-label': t('typed') }), add = () => { const v = i.value.trim(); if (!v) return; D.games.push({ kind: 'name', store: 'name', title: v }); change(); $('#typed').value = ''; $('#typed').focus() }
     b.append(el('form', { style: 'display:flex;gap:10px;margin-top:18px', onsubmit: e => { e.preventDefault(); add() } }, i, el('button', { className: 'alt', style: 'min-height:48px', textContent: t('add') }))); return
   }
   const all = lib || [], kinds = [...new Set(all.map(g => g.store == 'rom' ? 'rom:' + g.sys : g.store))]
   b.append(el('input', { type: 'search', id: 'find', value: q, placeholder: t('find'), 'aria-label': t('find'), style: 'margin-top:22px', oninput: e => { q = e.target.value; panel() } }))
   if (kinds.length > 1) b.append(el('div', { className: 'chips' }, ['', ...kinds].map(k => el('button', { 'aria-pressed': String(filt == k), textContent: k ? k.startsWith('rom:') ? S.systems[k.slice(4)]?.name : t('s_' + k) : t('all'), onclick: () => { filt = k; panel() } }))))
-  const fold = s => s.toLocaleLowerCase(lang()).normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i'), want = fold(q.trim()).split(/\s+/)
+  const want = fold(q.trim()).split(/\s+/)
   const has = new Set(D.games.map(g => g.store + ':' + (g.store == 'rom' ? g.title : g.ref))), hit = all.filter(g => (!filt || filt == g.store || filt == 'rom:' + g.sys) && want.every(x => fold(g.title).includes(x)))
   if (lib && !all.length) b.append(el('p', { className: 'small', style: 'margin:14px 0', textContent: t('noGames') })); else if (lib && !hit.length) b.append(el('p', { className: 'small', style: 'margin:14px 0', textContent: t('noHit') }))
-  b.append(el('ul', {}, hit.slice(0, 120).map(g => { const on = has.has(g.store + ':' + (g.store == 'rom' ? g.title : g.ref)); return el('li', { className: 'g' }, thing(g), el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: [from(g), g.size ? size(g.size) : ''].filter(Boolean).join(', ') })), el('button', { className: 'ic', disabled: on, 'aria-label': `${t('add')}: ${g.title}`, onclick: () => { if (D.games.length >= 200) return toast(t('limit')); D.games.push({ ...g, on: !!g.full }); change() } }, svg(on ? 'M5 12l5 5 9-10' : I.plus))) })))
+  const rest = hit.filter(g => !has.has(g.store + ':' + (g.store == 'rom' ? g.title : g.ref))); if (rest.length > 1) b.append(el('button', { className: 'alt', style: 'margin:12px 0 4px', textContent: t('addAll', { n: rest.length, s: size(rest.reduce((n, g) => n + (g.size || 0), 0)) }), onclick: () => { D.games.push(...rest.map(g => ({ ...g, on: !!g.full }))); change() } }))
+  b.append(el('ul', {}, hit.slice(0, 120).map(g => { const on = has.has(g.store + ':' + (g.store == 'rom' ? g.title : g.ref)); return el('li', { className: 'g' }, thing(g), el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: [from(g), g.size ? size(g.size) : ''].filter(Boolean).join(', ') })), el('button', { className: 'ic', disabled: on, 'aria-label': `${t('add')}: ${g.title}`, onclick: () => { D.games.push({ ...g, on: !!g.full }); change() } }, svg(on ? 'M5 12l5 5 9-10' : I.plus))) })))
   if (hit.length > 120) b.append(el('p', { className: 'small', style: 'margin:14px 0', textContent: t('manyHit', { n: 120, m: hit.length }) }))
   b.append(el('div', { className: 'acts', style: 'margin-top:20px' }, el('button', { className: 'alt', textContent: t('addRoms'), onclick: async () => { if (await act('pick', { what: 'roms' }) == 'ok') books() } }), el('button', { className: 'alt', textContent: t('fresh'), onclick: () => books(1) })))
 }
@@ -412,11 +450,11 @@ function setup() {
 
 // ---- getting around ----
 function nav() { document.documentElement.lang = lang(); $('nav').replaceChildren(...[['wall', 'shelf'], ['make', 'neu'], ['print', 'print'], ['set', 'set']].map(([m, k]) => el('button', { textContent: t(k), 'aria-current': mode == m ? 'page' : null, onclick: () => go(m) }))) }
-function go(m) { hush(); if (m == 'make') return make(); D = null; mode = m; nav(); frameView(); turn(false); if (m == 'print') printing(); else if (m == 'set') setup(); else if (m == 'info') details(); else $('#side').replaceChildren(); show().then(() => { if (mode == 'wall') wall() }); hero() }
+function go(m) { hush(); if (m == 'make') return make(); D = null; mode = m; nav(); frameView(); turn(false); if (m == 'print') printing(); else if (m == 'set') setup(); else if (m == 'info') details(); else if (m == 'card') { said = ''; onq = ''; manage() } else $('#side').replaceChildren(); show().then(() => { if (mode == 'wall') wall() }); hero() }
 function toast(s) { const e = $('#toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 4200) }
 function step(d) { const l = list(), i = l.findIndex(x => x.id == sel) + d; if (mode != 'shelf' || !l[i]) return; sel = l[i].id; turn(false); show(); hero(); click1() }
 const click1 = () => couch() && tick()
-function move(d) { const m = [...document.querySelectorAll('#say:not([hidden]) ' + (saying == 'pick' ? '.menu button' : 'button'))]; if (!m.length) return step(Math.sign(d)); if (rolling) return; const i = m.indexOf(document.activeElement); m[Math.max(0, Math.min(m.length - 1, i + d))].focus() }
+function move(d) { const m = [...document.querySelectorAll('#say:not([hidden]) ' + (saying == 'pick' ? '.menu button:not([hidden])' : 'button'))]; if (!m.length) return step(Math.sign(d)); if (rolling) return; const i = m.indexOf(document.activeElement); m[Math.max(0, Math.min(m.length - 1, i + d))].focus() }
 const cols = () => 1
 addEventListener('keydown', e => {
   if (e.target.matches('input,select,textarea')) { if (e.key == 'Escape') e.target.blur(); return } if (e.ctrlKey || e.altKey || e.metaKey) return
@@ -462,7 +500,7 @@ async function listen() {
       if (D?.sent && n.job.state != 'work' && n.job.state != 'done' && o.job.state == 'work') { err = n.job.state; D.sent = false; if (D.was) { const s = n.slots.find(x => x.root == D.root); if (s?.card?.id == D.was) { const now = s.card.games.map((g, i) => ({ ...g, keep: i + 1 })); D.games = [...now, ...D.games.filter(g => !g.keep)] } } }
       if (D?.was && !D.sent) { const s = n.slots.find(x => x.card?.id == D.was); D.locked = !(s && s.mine); if (s) D.root = s.root }
       if (n.scene.n != o.scene.n) { await scene(n.scene); if (mode == 'make') panel() } else if (mode == 'make') { if (tab == 3 || JSON.stringify(n.slots) != JSON.stringify(o.slots)) panel() } else { await show(); hero() }
-      if (mode == 'info') { if (n.job.state != 'work' && (o.job.state == 'work' || n.job.seq != o.job.seq) && n.job.kind != 'make') { said = n.job.kind == 'remove' ? t(n.job.state == 'done' ? 'rmDone' : 'e_' + n.job.state) : n.job.state == 'done' ? '' : t('e_' + n.job.state); if (said) { const b = $('.body'); if (b) b.scrollTop = 0 } details(1) } else if (n.playing != o.playing || JSON.stringify(n.slots) != JSON.stringify(o.slots)) details(1); else drawDetails() }
+      if (mode == 'info') { if (n.job.state != 'work' && (o.job.state == 'work' || n.job.seq != o.job.seq) && (n.job.kind != 'make' || taking)) { const off = taking; taking = false; said = off ? t(n.job.state == 'done' ? 'offDone' : 'e_' + n.job.state) : n.job.kind == 'remove' ? t(n.job.state == 'done' ? 'rmDone' : 'e_' + n.job.state) : n.job.state == 'done' ? '' : t('e_' + n.job.state); if (said) { const b = $('.body'); if (b) b.scrollTop = 0 } details(1) } else if (n.playing != o.playing || JSON.stringify(n.slots) != JSON.stringify(o.slots)) details(1); else drawDetails() }
       if (n.playing && n.playing != o.playing && n.scene.n == o.scene.n) { const c = list().find(x => x.id == n.playing); if (c) wear(c, n.playingGame) }
       if (mode == 'set' && !document.activeElement?.matches('input,select')) setup()
     } catch (e) { if (typeof e == 'object' && !(e instanceof TypeError)) console.error(e); if (++lost == 3) toast(t('e_offline')); await new Promise(r => setTimeout(r, Math.min(5000, 400 * lost))) }
@@ -474,5 +512,5 @@ ready.then(() => document.fonts.load('800 40px Archivo')).then(() => document.fo
   if (pc) { history.replaceState(null, '', location.pathname + location.hash); listen() } else { keep.read(); if (location.hash.startsWith('#shelf=')) { try { const h = location.hash, l = await shelfFrom(h); mode = addShelf(l); fromPc = h.slice(7) } catch { } history.replaceState(null, '', location.pathname) } nav(); frameView(); await show(); hero() }
   document.body.dataset.ready = 1
 })
-window.KORT = { answer(id, v) { waits.get(id)?.(v); waits.delete(id) }, card: cardHere, async shelf(d) { try { const l = await shelfFrom('#shelf=' + d); hush(); D = null; go(addShelf(l)) } catch { } }, back() { if (rolling) return; if (!$('#boot').hidden) return $('#boot').end?.(); if (saying || mode != 'shelf') goBack(); else KortApp.leave() },
+window.KORT = { manage: () => go('card'), busy(done, total, now) { if (!cardBusy) return; cardBusy = { done, total, now }; if (mode == 'card') manage() }, answer(id, v) { waits.get(id)?.(v); waits.delete(id) }, card: cardHere, async shelf(d) { try { const l = await shelfFrom('#shelf=' + d); hush(); D = null; go(addShelf(l)) } catch { } }, back() { if (rolling) return; if (!$('#boot').hidden) return $('#boot').end?.(); if (saying || mode != 'shelf') goBack(); else KortApp.leave() },
   ST, sofa, get S() { return S }, get mode() { return mode } }

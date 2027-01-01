@@ -17,12 +17,13 @@ import org.json.*;
 /** KORT on the phone: the same page as on Windows, with the few things a page can't do itself. */
 public class Main extends Activity {
     static final String HOME = "https://kort.local/";
-    private static final int CARD = 1, PDF = 2, PHOTO = 3;
+    private static final int CARD = 1, PDF = 2, PHOTO = 3, FILES = 4;
     private WebView web;
     private final ExecutorService work = Executors.newFixedThreadPool(4);
     private CardFolder folder;
     private volatile JSONObject card;
     private byte[] pdf;
+    private final java.util.Map<String, Uri> chosen = new ConcurrentHashMap<>();
     private String waiting;
     private ValueCallback<Uri[]> photo;
     private boolean ready;
@@ -116,6 +117,9 @@ public class Main extends Activity {
                         case "drop": art(q.getString("id")).delete(); r = "ok"; break;
                         case "pdf": pdf = Base64.decode(q.getString("data"), Base64.DEFAULT); waiting = id; runOnUiThread(() -> ask(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf").putExtra(Intent.EXTRA_TITLE, "KORT.pdf"), PDF)); return;
                         case "pick": waiting = id; runOnUiThread(() -> ask(chooser(), CARD)); return;
+                        case "files": waiting = id; runOnUiThread(() -> ask(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), FILES)); return;
+                        case "off": r = folder.off(q.getInt("n"), q.getString("dir"), q.getString("title")); look(); break;
+                        case "add": r = folder.add(q.getJSONArray("games"), chosen, (d, t, now) -> js("KORT.busy(" + d + "," + t + "," + JSONObject.quote(now) + ")")); chosen.clear(); look(); break;
                         case "play": r = play(q.getInt("n")); break;
                     }
                 } catch (Exception e) { /* null says it */ }
@@ -156,6 +160,23 @@ public class Main extends Activity {
         final String id = waiting;
         if (id == null) return;
         waiting = null;
+        if (code == FILES) {
+            final ClipData c = result == RESULT_OK && i != null ? i.getClipData() : null;
+            final java.util.List<Uri> l = new java.util.ArrayList<>();
+            if (c != null) for (int k = 0; k < c.getItemCount(); k++) l.add(c.getItemAt(k).getUri()); else if (u != null) l.add(u);
+            work.execute(() -> {
+                JSONArray out = new JSONArray();
+                chosen.clear();
+                for (Uri x : l) try (android.database.Cursor q = getContentResolver().query(x, new String[]{android.provider.OpenableColumns.DISPLAY_NAME, android.provider.OpenableColumns.SIZE}, null, null, null)) {
+                    if (q == null || !q.moveToFirst()) continue;
+                    String k = String.valueOf(out.length());
+                    chosen.put(k, x);
+                    out.put(new JSONObject().put("id", k).put("name", q.getString(0).replaceAll("[\\\\/:*?\"<>|]", "_")).put("size", q.getLong(1)));
+                } catch (Exception e) { /* not readable: left out */ }
+                answer(id, out);
+            });
+            return;
+        }
         if (u == null) { answer(id, "none"); return; }
         work.execute(() -> {
             if (code == PDF) {
@@ -164,7 +185,7 @@ public class Main extends Activity {
             } else {
                 JSONObject c = folder.card(u);
                 if (c == null) { answer(id, "nocard"); return; }
-                getContentResolver().takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                getContentResolver().takePersistableUriPermission(u, i.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
                 answer(id, "ok");
                 look();
             }

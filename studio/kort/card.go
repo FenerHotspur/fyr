@@ -53,12 +53,13 @@ type Card struct {
 	Cover Cover   `json:"cover"`
 	Note  string  `json:"note,omitempty"` // a gift: shown once when the card goes into another computer
 	From  string  `json:"from,omitempty"`
+	By    string  `json:"by,omitempty"` // "phone": last changed in the Android app, which can't sign
 	Mac   string  `json:"mac"`
 }
 
 const (
 	folder = "KORT"
-	most   = 200 // games on one card
+	large  = 32 << 20 // of card.json: only so that a strange card can't fill the memory. The number of games has no limit but the room on the card
 )
 
 var (
@@ -108,7 +109,7 @@ func (e Entry) valid() bool {
 	return false
 }
 func (c Card) valid() bool {
-	if c.Kort != 1 || !reArt.MatchString(c.ID) || c.Title == "" || len(c.Title) > 300 || len(c.Games) == 0 || len(c.Games) > most {
+	if c.Kort != 1 || !reArt.MatchString(c.ID) || c.Title == "" || len(c.Title) > 300 || len(c.Games) == 0 {
 		return false
 	}
 	for _, e := range c.Games {
@@ -125,7 +126,7 @@ func readCard(root string) (c Card, e error) {
 		return
 	}
 	defer f.Close()
-	b, e := io.ReadAll(io.LimitReader(f, 512<<10))
+	b, e := io.ReadAll(io.LimitReader(f, large))
 	if e == nil {
 		e = json.Unmarshal(b, &c)
 	}
@@ -302,7 +303,7 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 		}
 		c.Games = append(c.Games, e)
 	}
-	if len(c.Games) == 0 || len(c.Games) > most {
+	if len(c.Games) == 0 {
 		return c, errCard
 	}
 	dir := filepath.Join(v.Root, folder)

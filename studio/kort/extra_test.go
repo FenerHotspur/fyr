@@ -284,3 +284,46 @@ func TestTwin(t *testing.T) {
 		}
 	}
 }
+
+// No limit: thousands of dumps on one card, one of them off again, others added.
+func TestVeryMany(t *testing.T) {
+	d := t.TempDir()
+	for i := 0; i < 2500; i++ {
+		put(t, filepath.Join(d, "gba", "Game "+strings.Repeat("x", i%7)+" "+string(rune('a'+i%26))+jsonInt(int64(i))+".gba"), "rom"+jsonInt(int64(i)))
+	}
+	games := romGames([]string{d})
+	if len(games) != 2500 {
+		t.Fatal(len(games))
+	}
+	var want []Want
+	for i, g := range games {
+		games[i].Key = g.Store + ":" + g.Ref
+		want = append(want, Want{Key: games[i].Key, Full: true})
+	}
+	root, sec := filepath.Join(d, "card"), []byte("k")
+	os.MkdirAll(root, 0o755)
+	v := Vol{Root: root, Free: 1 << 40}
+	c, e := writeCard(context.Background(), v, nil, want[:2400], finder(games), "x", Cover{}, nil, sec, quiet)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var next []Want
+	for i := range c.Games {
+		if i != 1200 {
+			next = append(next, Want{Keep: i + 1})
+		}
+	}
+	n, e := writeCard(context.Background(), v, &c, append(next, want[2400:]...), finder(games), "x", Cover{}, nil, sec, quiet)
+	if e != nil || len(n.Games) != 2499 || n.ID != c.ID {
+		t.Fatal(e, len(n.Games))
+	}
+	if isDir(c.Games[1200].place(root)) || !isFile(filepath.Join(c.Games[1201].place(root), c.Games[1201].File)) {
+		t.Fatal("the wrong one went")
+	}
+	if b, e := readCard(root); e != nil || len(b.Games) != 2499 || !b.mine(sec) {
+		t.Fatal(e)
+	}
+	if l := len(readSums(root)); l != 2499 {
+		t.Fatal(l)
+	}
+}
