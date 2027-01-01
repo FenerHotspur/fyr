@@ -33,20 +33,24 @@ const I = { x: 'M6 6l12 12M18 6L6 18', plus: 'M12 5v14M5 12h14', up: 'M6 14l6-6 
 
 // ---- where things are kept: the KORT program on Windows, or this browser ----
 let S = { shelf: [], slots: [], settings: { lang: '', covers: true, intro: true, couch: false, auto: true, sound: true, paper: 'a4', labelW: 19.5, labelH: 25, roms: [], emu: { retroarch: '', own: {} } }, job: {}, scene: { n: 0 }, playing: '', systems: {}, version: '' }
-const pc = !!token, art = new Map
-const call = async (path, body) => { const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Kort': token }, body: body && JSON.stringify(body) }); if (!r.ok) throw r.status; return r }
+const CONSOLES = { nes: 'NES', snes: 'Super Nintendo', n64: 'Nintendo 64', gb: 'Game Boy', gbc: 'Game Boy Color', gba: 'Game Boy Advance', nds: 'Nintendo DS', vb: 'Virtual Boy', sms: 'Master System', md: 'Mega Drive', gg: 'Game Gear', s32x: 'Mega Drive 32X', segacd: 'Mega-CD', saturn: 'Saturn', dc: 'Dreamcast', pce: 'PC Engine', ps1: 'PlayStation', psp: 'PSP', ngp: 'Neo Geo Pocket', ws: 'WonderSwan', lynx: 'Atari Lynx', a26: 'Atari 2600', a78: 'Atari 7800' }
+const pc = !!token, art = new Map, droid = !token && window.KortApp, app = pc || droid // droid: the Android app around this page
+const waits = new Map; let waitNo = 0
+const native = (what, q = {}) => new Promise(ok => { const id = String(++waitNo); waits.set(id, ok); KortApp.call(id, what, JSON.stringify(q)) })
+const shortId = s => { let a = 7, b = 11; for (const c of s) { const x = c.codePointAt(0); a = Math.imul(a ^ x, 16777619) >>> 0; b = (Math.imul(b, 31) + x) >>> 0 } return 'g' + a.toString(36) + b.toString(36) }
+const call = async (path, body) => { if (droid) return { json: async () => path == '/api/find' ? await native('find', body) || [] : path == '/api/gameart' ? { art: await native('art', { id: shortId([body.store, body.sys, body.title].join('|')), ...(body.art ? { data: body.art } : {}) }) } : [] }; const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Kort': token }, body: body && JSON.stringify(body) }); if (!r.ok) throw r.status; return r }
 const keep = { // the browser version
   read() { try { const d = JSON.parse(localStorage.kort || '{}'); if (Array.isArray(d.shelf)) S.shelf = d.shelf; Object.assign(S.settings, d.settings) } catch { } },
   write() { try { localStorage.kort = JSON.stringify({ shelf: S.shelf, settings: S.settings }); return true } catch { return false } }
 }
 async function act(path, body) { try { return (await (await call('/api/' + path, body)).json()).r } catch { return 'offline' } }
-async function artOf(it) { if (!it.art) return null; if (!pc) return it.art; if (!art.has(it.id)) { try { const b = await (await call('/api/art/' + it.id)).blob(); art.set(it.id, await new Promise(r => { const f = new FileReader; f.onload = () => r(f.result); f.readAsDataURL(b) })) } catch { return null } } return art.get(it.id) }
+async function artOf(it) { if (!it.art) return null; if (droid && it.art === 1) { if (!art.has(it.id)) art.set(it.id, await native('art', { id: it.id })); return art.get(it.id) || null } if (!pc) return it.art; if (!art.has(it.id)) { try { const b = await (await call('/api/art/' + it.id)).blob(); art.set(it.id, await new Promise(r => { const f = new FileReader; f.onload = () => r(f.result); f.readAsDataURL(b) })) } catch { return null } } return art.get(it.id) }
 
 const lang = () => WORDS[S.settings.lang] ? S.settings.lang : pick3(navigator.language)
 const pick3 = l => ({ tr: 'tr', da: 'da', nb: 'da', nn: 'da' })[(l || '').slice(0, 2)] || 'en'
 const t = (k, v = {}) => { const s = WORDS[lang()][k] ?? WORDS.en[k] ?? k; return typeof s == 'string' ? s.replace(/\{(\w)\}/g, (_, x) => v[x] ?? '') : s }
 const size = b => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (b >= 1000 && i < 4) { b /= 1024; i++ } return new Intl.NumberFormat(lang(), { maximumFractionDigits: b < 10 && i > 1 ? 1 : 0 }).format(b) + ' ' + u[i] }
-const from = g => g.store == 'rom' ? S.systems[g.sys]?.name || t('s_rom') : t('s_' + (g.store || 'name'))
+const from = g => g.store == 'rom' ? CONSOLES[g.sys] || t('s_rom') : t('s_' + (g.store || 'name'))
 
 // ---- sound: a card going home, made from noise and two notes ----
 let ac; const click = () => { if (!S.settings.sound) return; try { ac ||= new AudioContext; const n = ac.currentTime, hit = (at, f, len, v) => { const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 6; const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = 1.1; g.gain.value = v; s.connect(q).connect(g).connect(ac.destination); s.start(n + at) }
@@ -56,7 +60,7 @@ let ac; const click = () => { if (!S.settings.sound) return; try { ac ||= new Au
 let sel = '', mode = 'shelf', D = null, back = false, guest = null, faces = new Map, tab = 1, saying = null
 const ST = stage($('#room'), { onPick(id, tap) { if (mode != 'shelf') return; if (id == sel && tap) { const it = cur(); if (it && !back) start(it) } else { sel = id; back = false; hero(); colours() } } })
 const inSlot = id => S.slots.some(s => s.card && s.card.id == id)
-const list = () => { const l = [...S.shelf].sort((a, b) => (b.last || 0) - (a.last || 0)); if (guest && !l.some(x => x.id == guest.id)) l.unshift(guest); return l }
+const list = () => { const l = (droid && guest ? S.shelf.filter(x => x.id != guest.id) : [...S.shelf]).sort((a, b) => (b.last || 0) - (a.last || 0)); if (guest && !l.some(x => x.id == guest.id)) l.unshift(guest); return l }
 const cur = () => list().find(x => x.id == sel)
 // what stands on the spine: the console or the shop, when all games share it
 const dress = it => { const s = new Set(it.games.map(g => g.store && g.store != 'name' ? from(g) : '')); return { title: it.title, games: it.games, cover: it.cover, tag: s.size == 1 ? [...s][0] : '' } }
@@ -65,7 +69,7 @@ const stamp = (c, a) => JSON.stringify([c.title, c.cover, dress(c).tag, c.games.
 async function show() {
   const draft = mode == 'make' && D, l = draft ? [draft] : list(); if (!l.some(x => x.id == sel)) sel = l[0]?.id || ''
   const out = []
-  for (const it of l) { const a = draft ? D.art : await artOf(it), k = stamp(it, a), v = !draft && live?.id == it.id && live; let f = faces.get(it.id); if (!f || f.k != k) { f = { k, canvas: bake(await paint(dress(it), 720, Math.round(720 / LABEL), a, lang()), 900) }; faces.set(it.id, f) } out.push({ id: it.id, canvas: v ? v.canvas : f.canvas, rev: v ? 'live' + v.i : k, in: !draft && inSlot(it.id) }) }
+  for (const it of l) { const a = draft ? D.art : await artOf(it), k = stamp(it, a), v = !draft && live?.id == it.id && live; let f = faces.get(it.id); if (!f || f.k != k) { f = { k, canvas: bake(it.face || await paint(dress(it), 720, Math.round(720 / LABEL), a, lang()), 900) }; faces.set(it.id, f) } out.push({ id: it.id, canvas: v ? v.canvas : f.canvas, rev: v ? 'live' + v.i : k, in: !draft && inSlot(it.id) }) }
   if ((mode == 'make' && D) != draft) return
   ST.set(out, sel); colours()
 }
@@ -80,7 +84,7 @@ function coverOf(g) { // the cover of one game: kept on this computer, otherwise
 }
 const seedOf = s => { let h = 7; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 1e6 }
 async function wear(it, i) {
-  const g = it.games[i], no = ++liveNo; if (!pc || !g || it.games.length < 2) return; if (live?.id == it.id && live.i == i) return
+  const g = it.games[i], no = ++liveNo; if (!app || !g || it.games.length < 2) return; if (live?.id == it.id && live.i == i) return
   const a = await coverOf(g), seed = seedOf(g.title), pal = a ? await suit(a) : seed % PALS.length; if (no != liveNo) return
   const c = bake(await paint({ ...dress({ title: g.title, games: [g], cover: { frame: 1, bare: true, style: a ? STYLES - 1 : seed % 7, pal, seed, sub: '', num: '' } }), tag: from(g) }, 720, Math.round(720 / LABEL), a, lang()), 900); if (no != liveNo) return
   live = { id: it.id, i, canvas: c, pal }; ST.face(it.id, c); colours(); if (mode == 'shelf' && !saying) hero()
@@ -88,7 +92,7 @@ async function wear(it, i) {
 function bareAgain(id) { liveNo++; if (live && (!id || live.id == id)) { const f = faces.get(live.id); if (f) ST.face(live.id, f.canvas); live = null; colours() } }
 const turn = v => { back = v; ST.flip(v) }
 const couch = () => !!S.settings.couch
-function frameView() { const wide = innerWidth > 860, open = !['shelf', 'wall'].includes(mode), b = document.body.classList; if (saying == 'pick') ST.view(0, couch() ? .37 : .33, couch() ? 1.75 : 1.5); else ST.view(open && wide ? -Math.min(.24, 260 / innerWidth) : 0, open && !wide ? .13 : 0, open && !wide ? 1.75 : 1); b.toggle('open', open); b.toggle('light', mode == 'wall'); b.toggle('couch', couch()); b.toggle('picking', saying == 'pick'); b.toggle('first', mode == 'shelf' && !list().length) }
+function frameView() { const wide = innerWidth > 860, open = !['shelf', 'wall'].includes(mode), b = document.body.classList; if (saying == 'pick') innerWidth > 860 ? ST.view(0, couch() ? .37 : .33, couch() ? 1.75 : 1.5) : ST.view(0, .2, 1.45); else ST.view(open && wide ? -Math.min(.24, 260 / innerWidth) : 0, open && !wide ? .13 : 0, open && !wide ? 1.75 : 1); b.toggle('open', open); b.toggle('light', mode == 'wall'); b.toggle('couch', couch()); b.toggle('picking', saying == 'pick'); b.toggle('first', mode == 'shelf' && !list().length) }
 
 // a cover seen at an angle: the four corners of a flat picture go to four points
 function pin(e, W, H, q) { const [a, b, c, d] = q, S = (p, r) => p[0] * r[1] - p[1] * r[0], v = (p, r) => [p[0] - r[0], p[1] - r[1]], s = [a[0] - b[0] + c[0] - d[0], a[1] - b[1] + c[1] - d[1]], k = v(b, c), l = v(d, c), m = S(k, l), g = S(s, l) / m, h = S(k, s) / m; e.style.transformOrigin = '0 0'; e.style.transform = `matrix3d(${[(b[0] - a[0] + g * b[0]) / W, (b[1] - a[1] + g * b[1]) / W, 0, g / W, (d[0] - a[0] + h * d[0]) / H, (d[1] - a[1] + h * d[1]) / H, 0, h / H, 0, 0, 1, 0, a[0], a[1], 0, 1].join()})` }
@@ -98,9 +102,10 @@ async function first() { // nobody has made a cartridge yet: a hand, a card, a s
 }
 
 // ---- all cartridges, on the walnut shelf ----
+let fromPc = '' // the shelf this page was opened with
 function wall() {
   const w = $('#wall'), l = list(), n = Math.max(2, Math.min(7, Math.floor((Math.min(innerWidth, 1500) - 40) / (innerWidth < 861 ? 150 : 205)))), rows = []; for (let i = 0; i < Math.max(l.length, 1); i += n) rows.push(l.slice(i, i + n)); while (rows.length < 2) rows.push([])
-  w.replaceChildren(...rows.map(r => el('div', { className: 'row', style: `--n:${n}` }, el('div', { className: 'stand' }, r.map(it => el('button', { 'aria-label': it.title, className: inSlot(it.id) ? 'here' : '', onclick: () => { sel = it.id; go('shelf') } }, shrink(faces.get(it.id)?.canvas)))), el('img', { src: plankSrc, alt: '', className: 'plank' }))), pc && l.length ? el('button', { className: 'go phone', textContent: t('toPhone'), onclick: toPhone }) : ''); w.hidden = false
+  w.replaceChildren(...rows.map(r => el('div', { className: 'row', style: `--n:${n}` }, el('div', { className: 'stand' }, r.map(it => el('button', { 'aria-label': it.title, className: inSlot(it.id) ? 'here' : '', onclick: () => { sel = it.id; go('shelf') } }, shrink(faces.get(it.id)?.canvas)))), el('img', { src: plankSrc, alt: '', className: 'plank' }))), pc && l.length ? el('button', { className: 'go phone', textContent: t('toPhone'), onclick: toPhone }) : '', droid ? el('button', { className: 'go phone', textContent: t('readCard'), onclick: readCard }) : '', fromPc && /Android/.test(navigator.userAgent) ? el('a', { className: 'inApp', href: `intent://shelf/${fromPc}#Intent;scheme=kort;package=dk.sefblood.kort;end`, textContent: t('inApp') }) : ''); w.hidden = false
 }
 const shrink = c => { const k = el('canvas', { width: 420, height: 567 }); if (c) { const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, 420, 567) } return k }
 // every console has a picture of its own kind; a game from a store is a cartridge with its name on it
@@ -115,16 +120,17 @@ function hero() {
   if (!booted) return
   const h = $('#hero'), it = cur(); h.replaceChildren(); document.body.classList.toggle('first', mode == 'shelf' && !it); if (mode == 'wall') return wall(); $('#wall').hidden = true; if (mode != 'shelf' && innerWidth <= 860) return
   if (mode == 'make') return
-  if (!it) { first(); h.append(el('div', {}, el('h1', { textContent: t('empty') }), el('p', { textContent: t(pc ? 'emptyPc' : 'emptyWeb') })), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('neu'), onclick: () => make() }))); return }
+  if (!it) { first(); h.append(el('div', {}, el('h1', { textContent: t('empty') }), el('p', { textContent: t(pc ? 'emptyPc' : droid ? 'emptyApp' : 'emptyWeb') })), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('neu'), onclick: () => make() }), droid && el('button', { className: 'alt', textContent: t('readCard'), onclick: readCard }))); return }
   const g = it.games, one = g.length == 1, on = live?.id == it.id && g[live.i], where = on ? t(S.playing == it.id ? 'nowOn' : 'lastOn', { g: on.title }) : !pc ? one || !it.pc ? '' : `${count(g.length, lang())}: ${g.slice(0, 3).map(x => x.title).join(', ')}${g.length > 3 ? '…' : ''}` : one ? `${from(g[0])}, ${t(g[0].kind == 'key' ? 'key' : 'oncard')}` : `${count(g.length, lang())}: ${g.slice(0, 3).map(x => x.title).join(', ')}${g.length > 3 ? '…' : ''}`
   h.append(el('div', {}, el('h1', { textContent: it.title }), el('p', { textContent: [inSlot(it.id) ? t('inslot') : '', where || (one ? it.cover.sub : count(g.length, lang()))].filter(Boolean).join('. ') })),
     el('div', { className: 'deck' }, el('div', { className: 'acts' }, el('button', { className: 'alt', textContent: t('edit'), onclick: () => make(it), hidden: it == guest }), el('button', { className: 'alt', textContent: t(back ? 'front' : 'back'), onclick: () => { turn(!back); hero() } }), pc && el('button', { className: 'alt', textContent: t('info'), onclick: () => go('info') })),
-      el('div', { className: 'keys' }, el('div', { className: 'pad' }, [['l', 'prev', () => step(-1)], ['r', 'next', () => step(1)], ['u', back ? 'front' : 'back', () => { turn(!back); hero() }], ['d', 'shelf', () => go('wall')]].map(([c, k, f]) => el('button', { className: c, 'aria-label': t(k), title: t(k), 'aria-hidden': c == 'u' ? 'true' : null, tabIndex: c == 'u' ? -1 : 0, onclick: f }))), pc ? el('button', { className: 'amber', onclick: () => start(it) }, el('span', { textContent: t('play') })) : el('button', { className: 'go', textContent: t('print'), onclick: () => go('print') }))), pc && el('div', { className: 'hints', 'aria-hidden': true }, ['A', 'X', 'Y'].map(k => (k != 'X' || g.length > 1) && el('span', {}, el('b', { textContent: k }), t('hint' + k)))))
+      el('div', { className: 'keys' }, el('div', { className: 'pad' }, [['l', 'prev', () => step(-1)], ['r', 'next', () => step(1)], ['u', back ? 'front' : 'back', () => { turn(!back); hero() }], ['d', 'shelf', () => go('wall')]].map(([c, k, f]) => el('button', { className: c, 'aria-label': t(k), title: t(k), 'aria-hidden': c == 'u' ? 'true' : null, tabIndex: c == 'u' ? -1 : 0, onclick: f }))), pc || (droid && inSlot(it.id)) ? el('button', { className: 'amber', onclick: () => start(it) }, el('span', { textContent: t('play') })) : el('button', { className: 'go', textContent: t('print'), onclick: () => go('print') }))), ...[pc && el('div', { className: 'hints', 'aria-hidden': true }, ['A', 'X', 'Y'].map(k => (k != 'X' || g.length > 1) && el('span', {}, el('b', { textContent: k }), t('hint' + k))))].filter(Boolean))
 }
 
 // ---- playing ----
 async function start(it, n) {
-  if (!pc) return make(it)
+  if (!app) return make(it)
+  if (droid) { if (!inSlot(it.id)) return make(it); if (n == null && it.games.length > 1) return ask(it); return playHere(it, n ?? 0) }
   if (n == null && it.games.length > 1) return pickOf(it)
   n ??= 0; const slot = S.slots.find(s => s.card && s.card.id == it.id)
   hush(); const r = slot ? await act('playcard', { root: slot.root, id: it.id, n }) : await act('play', { id: it.id, n })
@@ -177,6 +183,21 @@ async function scene(s) {
 }
 // a note that came with the card
 const letter = c => new Promise(ok => { const done = () => { hush(); ok() }; say('letter', el('div', { className: 'paper' }, el('img', { src: giftSrc, alt: '' }), el('div', {}, el('p', { textContent: c.note }), c.from && el('p', { className: 'sig', textContent: c.from }))), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('thanks'), onclick: done }))); $('#say .go').focus() })
+
+// ---- on the phone: a card in it, and the shelf of the computer ----
+async function readCard() { const r = await native('pick'); if (r == 'nocard') say('nocard', el('h2', { textContent: t('nocard') }), el('p', { textContent: t('nocardT') }), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('tryAgain'), onclick: () => { hush(); readCard() } }), el('button', { className: 'alt', textContent: t('close'), onclick: hush }))) }
+async function playHere(it, n) { hush(); await wear(it, n); const r = await native('play', { n }), g = it.games[n]; if (r == 'ok') return; say('no', el('h2', { textContent: t(r == 'pc' ? 'needsPc' : r == 'retroarch' ? 'needsRa' : 'failedRa', { g: g.title }) }), el('p', { textContent: t(r == 'pc' ? 'needsPcT' : r == 'retroarch' ? 'needsRaT' : 'failedRaT') }), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('ok'), onclick: () => { hush(); if (it.games.length > 1) ask(it) } }))) }
+async function cardHere(c) { // called by the app whenever a card goes in or out
+  const was = S.slots[0]?.card?.id; if (c?.id == was) return
+  if (!c) { S.slots = []; guest = null; if (['pick', 'no', 'letter'].includes(saying)) hush(); bareAgain(was); await show(); hero(); return }
+  const cut = (s, m) => String(s ?? '').slice(0, m), n = (x, m) => Math.max(0, Math.min(m, x | 0)), v = c.cover || {}, k = { id: c.id, title: cut(c.title, 80) || 'KORT', note: cut(c.note, 600), from: cut(c.from, 60), art: null, cover: { frame: n(v.frame, 1), bare: !!v.bare, style: n(v.style, STYLES - 1), pal: n(v.pal, PALS.length - 1), seed: n(v.seed, 1e6), sub: cut(v.sub, 60), num: cut(v.num, 8) }, games: c.games.map(g => ({ kind: cut(g.kind, 8), store: cut(g.store, 10), sys: cut(g.sys, 10), ref: cut(g.ref, 200), title: cut(g.title, 120) || '…', file: cut(g.file, 200) })) }
+  guest = k; S.slots = [{ root: 'card', mine: true, card: k }]; const mineToo = S.shelf.find(x => x.id == k.id); if (mineToo) { mineToo.games = k.games; keep.write() }
+  if (c.png) { const i = await load(c.png), f = i && el('canvas', { width: 720, height: Math.round(720 / LABEL) }); if (f) { f.getContext('2d').drawImage(i, 0, 0, f.width, f.height); k.face = f } }
+  if (mode == 'make') return; if (mode != 'shelf') go('shelf'); turn(false); sel = k.id; await show(); hero(); ST.lamp(false); ST.drop(k.id, () => { click(); ST.lamp(true) })
+  if (S.settings.intro && !calm() && document.visibilityState == 'visible') { await pause(1000); if (S.settings.sound) try { ac ||= new AudioContext; jingle(ac, k.games[0]?.sys) } catch { } const f = faces.get(k.id)?.canvas; if (f) await boot($('#boot'), k.cover.pal, f, k.title) }
+  if (S.slots[0]?.card != k) return; if (k.note && !(S.settings.notes || []).includes(k.id)) { S.settings.notes = [...(S.settings.notes || []).slice(-50), k.id]; keep.write(); await letter(k) } if (k.games.length > 1) ask(k)
+}
+function addShelf(l) { const ids = new Set(l.map(x => x.id)); S.shelf = [...S.shelf.filter(x => !x.pc && !ids.has(x.id)), ...l]; keep.write(); if (l[0]) sel = l[0].id; return l.length > 1 ? 'wall' : 'shelf' }
 
 // ---- what there is to know about a cartridge ----
 let about = null, infos = new Map, openGame = 0, said = ''
@@ -280,7 +301,7 @@ function tabGames(b, foot) {
 const known = new Map, small = async u => { const i = await load(u); if (!i) return null; const z = Math.min(1, 1100 / Math.max(i.width, i.height)), k = el('canvas', { width: i.width * z | 0, height: i.height * z | 0 }), c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, k.width, k.height); return k.toDataURL('image/jpeg', .88) }
 const ask1 = g => { const k = [g.store, g.sys, g.title].join('|'); if (!known.has(k)) known.set(k, call('/api/find', { store: g.store, ref: g.store == 'rom' ? '' : g.ref, title: g.title, sys: g.sys || '', file: g.store == 'rom' ? (g.ref || g.file || '').split(/[\\/]/).pop() : '' }).then(r => r.json()).then(l => Promise.all(l.map(small))).then(l => l.filter(Boolean)).catch(() => { known.delete(k); return [] })); return known.get(k) }
 async function seek() {
-  if (!pc || !S.settings.covers || !D || !D.games.length) return; const d = D, k = d.games.map(g => g.title).join('|'); if (d.sought == k) return; d.sought = k; d.finds = null
+  if (!app || !S.settings.covers || !D || !D.games.length) return; const d = D, k = d.games.map(g => g.title).join('|'); if (d.sought == k) return; d.sought = k; d.finds = null
   const l = await Promise.all(d.games.slice(0, 4).map(ask1)); if (D != d || d.sought != k) return; const f = l.map(x => x[0]).filter(Boolean); d.finds = d.games.length == 1 ? l[0] : f.length > 1 ? [await collage(f), ...f.slice(0, 3)] : f
   if (d.auto && d.finds.length) await use(d.finds[0]); else if (tab == 2 && !document.activeElement?.matches('input')) panel()
 }
@@ -295,8 +316,8 @@ function tabCover(b, foot) {
   b.append(inp('ti', 'title', 80, () => D.title, v => { D.title = v; D.typed = !!v.trim() }), el('div', { className: 'two', style: 'grid-template-columns:2fr 1fr' }, inp('su', 'sub', 60, () => c.sub, v => c.sub = v), inp('nu', 'num', 6, () => c.num, v => c.num = v)))
   seek()
   b.append(el('h3', { textContent: t('found') })); const f = D.finds
-  if (!pc) b.append(el('p', { className: 'small', textContent: t('foundWeb') }))
-  else if (!S.settings.covers) b.append(el('p', { className: 'small', textContent: t('coversT') }), el('button', { className: 'alt', style: 'margin-top:10px', textContent: t('foundOn'), onclick: async () => { await settings({ covers: true }); panel() } }))
+  if (!app) b.append(el('p', { className: 'small', textContent: t('foundWeb') }))
+  else if (!S.settings.covers) b.append(el('p', { className: 'small', textContent: t('coversT') }), el('button', { className: 'alt', style: 'margin-top:10px', textContent: t('foundOn'), onclick: async () => { await settings({ covers: true }); D.sought = ''; panel() } }))
   else if (!f) b.append(el('p', { className: 'small', role: 'status', textContent: t('seeking') }))
   else if (!f.length) b.append(el('p', { className: 'small', textContent: t('notFound') }))
   else b.append(el('div', { className: 'arts finds' }, f.map((u, i) => el('button', { 'aria-label': `${t('found')} ${i + 1}`, 'aria-pressed': String(c.style == STYLES - 1 && D.art == u), onclick: () => { D.auto = false; use(u) } }, el('img', { src: u, alt: '' })))))
@@ -318,10 +339,10 @@ function tabCover(b, foot) {
 const bytes = () => D.games.reduce((n, g) => n + (!g.keep && (g.store == 'rom' || g.on) ? g.size || 0 : 0), 0)
 function tabCard(b, foot, working) {
   if (!D.title.trim()) retitle(); if (!D.title.trim()) D.title = D.games[0]?.title || 'KORT'
-  const forget = D.was && el('div', { style: 'margin-top:34px' }, el('button', { className: 'alt', textContent: t('forget'), disabled: working, onclick: () => say('forget', el('h2', { textContent: t('forgetQ', { t: D.title }) }), el('p', { textContent: pc ? t('forgetT') : '' }), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('forget'), onclick: async () => { hush(); const id = D.was; if (pc) await act('forget', { id }); else { S.shelf = S.shelf.filter(x => x.id != id); keep.write() } leave() } }), el('button', { className: 'alt', textContent: t('cancel'), onclick: hush }))) }))
+  const forget = D.was && el('div', { style: 'margin-top:34px' }, el('button', { className: 'alt', textContent: t('forget'), disabled: working, onclick: () => say('forget', el('h2', { textContent: t('forgetQ', { t: D.title }) }), el('p', { textContent: pc ? t('forgetT') : '' }), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('forget'), onclick: async () => { hush(); const id = D.was; if (pc) await act('forget', { id }); else { S.shelf = S.shelf.filter(x => x.id != id); keep.write(); if (droid) native('drop', { id }) } leave() } }), el('button', { className: 'alt', textContent: t('cancel'), onclick: hush }))) }))
   if (!pc) {
-    b.append(el('h2', { textContent: D.title }), el('p', { style: 'margin-top:8px', textContent: count(D.games.length, lang()) }), el('p', { className: 'small', style: 'margin-top:18px', textContent: t('web') }), forget || '')
-    foot.append(el('button', { className: 'go', textContent: t('saveShelf'), disabled: !D.games.length, onclick: () => { const id = D.was || [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''), it = { id, title: D.title.trim(), games: D.games.map(({ title }) => ({ kind: 'name', store: 'name', title })), cover: D.cover, art: D.cover.style == STYLES - 1 ? D.art : null, last: Date.now() }; S.shelf = [...S.shelf.filter(x => x.id != id), it]; if (!keep.write()) { S.shelf.at(-1).art = null; keep.write() } leave(id) } })); return
+    b.append(el('h2', { textContent: D.title }), el('p', { style: 'margin-top:8px', textContent: count(D.games.length, lang()) }), el('p', { className: 'small', style: 'margin-top:18px', textContent: t(droid ? 'app' : 'web') }), forget || '')
+    foot.append(el('button', { className: 'go', textContent: t('saveShelf'), disabled: !D.games.length, onclick: async () => { const id = D.was || [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''), it = { id, title: D.title.trim(), games: D.games.map(({ title }) => ({ kind: 'name', store: 'name', title })), cover: D.cover, art: D.cover.style == STYLES - 1 ? D.art : null, last: Date.now() }; if (droid && it.art) { art.set(id, it.art); it.art = await native('art', { id, data: it.art }) == 'ok' ? 1 : null } S.shelf = [...S.shelf.filter(x => x.id != id), it]; if (!keep.write()) { S.shelf.at(-1).art = null; keep.write() } leave(id) } })); return
   }
   const fin = S.job.state == 'done' && S.job.kind != 'check' && D.sent
   if (fin) { b.append(el('h2', { textContent: t('done') }), S.job.total ? el('p', { style: 'margin-top:10px;font-weight:600', textContent: t('copied', { s: size(S.job.total) }) }) : '', el('p', { style: 'margin-top:10px', textContent: t(D.games.length > 1 ? 'doneMany' : 'doneT') }), D.games.some(g => g.store == 'steam' && (g.on || g.kind == 'lib')) ? el('p', { style: 'margin-top:14px', textContent: t('steamlibt') }) : '', D.games.some(g => g.on && g.store != 'rom') ? el('div', { className: 'here' }, el('img', { src: driveSrc, alt: '' }), el('div', {}, el('p', { textContent: t('rmOffer') }), el('button', { className: 'alt', textContent: t('rmSee'), onclick: () => { leave(S.job.id); go('info') } }))) : ''); foot.append(el('button', { className: 'go', textContent: t('ok'), onclick: () => leave(S.job.id) })); return }
@@ -363,7 +384,7 @@ function printing() {
   b.append(el('p', { textContent: t(l.length ? 'pT' : 'pEmpty') })); if (l.length) b.append(el('div', { style: 'margin-top:16px' }, g), pages, el('h3', { textContent: t('lsize') }), el('p', { className: 'small', textContent: t('lsizeT') }), el('div', { className: 'two' }, num('labelW', 10, 24), num('labelH', 10, 32)), el('label', { className: 'f' }, t('paper'), el('select', { id: 'paper', onchange: async e => { await settings({ paper: e.target.value }); draw() } }, Object.entries({ a4: 'A4', letter: 'Letter' }).map(([k, v]) => el('option', { value: k, textContent: v, selected: S.settings.paper == k })))))
   const jobs = async () => { const o = []; for (const it of l) for (const k of ['label', 'sleeve']) if (P.has(it.id + k)) o.push({ kind: k, card: { ...dress(it), info: pc && k == 'sleeve' && it.games.length == 1 ? await infoOf(it, 0) : null }, art: await artOf(it) }); return place(o, S.settings) }
   let turnNo = 0; const draw = async () => { const n = ++turnNo, p = await jobs(), k = []; for (const x of p) k.push(await sheet(x, S.settings, lang(), 5, t('note'))); if (n != turnNo) return; pages.replaceChildren(...k); save.disabled = !p.length; save.textContent = p.length ? `${t('pdf')}, ${p.length > 1 ? t('pages', { n: p.length }) : t('page1')}` : t('pNone') }
-  save.onclick = async () => { save.disabled = true; const f = await pdf(await jobs(), S.settings, lang(), t('note')); URL.revokeObjectURL(url); url = URL.createObjectURL(f); el('a', { href: url, download: 'KORT.pdf' }).click(); save.disabled = false }
+  save.onclick = async () => { save.disabled = true; const f = await pdf(await jobs(), S.settings, lang(), t('note')); if (droid) { const d = await new Promise(r => { const x = new FileReader; x.onload = () => r(x.result.split(',')[1]); x.readAsDataURL(f) }), k = await native('pdf', { data: d }); save.disabled = false; return toast(t(k == 'ok' ? 'pdfOk' : k == 'none' ? 'pdfNo' : 'e_other')) } URL.revokeObjectURL(url); url = URL.createObjectURL(f); el('a', { href: url, download: 'KORT.pdf' }).click(); save.disabled = false }
   if (l.length) { // how the folded sleeve will look
     const it = cur() && cur() != guest ? cur() : l[0], box = el('div', { className: 'mock', 'aria-hidden': true }, el('img', { src: sleeveSrc, alt: '' })); b.insertBefore(el('div', { className: 'two mocks' }, box, el('img', { src: microSrc, alt: '', className: 'micro' })), pages)
     artOf(it).then(a => paint(dress(it), 480, 617, a, lang())).then(c => { pin(c, 480, 617, [[25, 121], [541, 152], [546, 857], [29, 804]]); box.append(el('div', { className: 'over cut' }, c)) })
@@ -384,13 +405,14 @@ function setup() {
       el('h3', { textContent: t('emu') }), el('ul', {}, el('li', { className: 'g' }, el('div', {}, el('b', { textContent: t('ra') }), el('span', { style: 'overflow-wrap:anywhere', textContent: s.emu.retroarch || t('raNo') })), el('button', { className: 'alt', textContent: t('choose'), onclick: () => act('pick', { what: 'retroarch' }) })),
         Object.entries(S.systems).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, y]) => { const o = s.emu.own?.[id]; return el('li', { className: 'g' }, thing({ sys: id }), el('div', {}, el('b', { textContent: y.name }), el('span', { textContent: o ? o.split(/[\\/]/).pop() : t(y.ok ? 'ready' : 'notReady') })), el('button', { className: 'alt', textContent: t(o ? 'stopUse' : 'other'), onclick: () => o ? act('unown', { sys: id }) : act('pick', { what: 'own', sys: id }) })) })),
       el('p', { className: 'small', style: 'margin:26px 0 14px', textContent: t('about', { v: S.version }) }), el('button', { className: 'alt', textContent: t('quit'), onclick: async () => { await act('quit', {}); close(); toast(t('e_offline')) } }))
-  } else b.append(sw('sound'), el('p', { className: 'small', style: 'margin-top:20px', textContent: t('web') }))
+  } else if (droid) b.append(sw('covers', 'coversA'), sw('sound'), sw('intro', 'introT'), el('button', { className: 'alt', style: 'margin-top:12px', textContent: t('readCard'), onclick: readCard }), el('p', { className: 'small', style: 'margin-top:20px', textContent: t('app') }))
+  else b.append(sw('sound'), el('p', { className: 'small', style: 'margin-top:20px', textContent: t('web') }))
   side(t('set'), b); b.scrollTop = y
 }
 
 // ---- getting around ----
 function nav() { document.documentElement.lang = lang(); $('nav').replaceChildren(...[['wall', 'shelf'], ['make', 'neu'], ['print', 'print'], ['set', 'set']].map(([m, k]) => el('button', { textContent: t(k), 'aria-current': mode == m ? 'page' : null, onclick: () => go(m) }))) }
-function go(m) { hush(); if (m == 'make') return make(); D = null; mode = m; nav(); frameView(); turn(false); if (m == 'print') printing(); else if (m == 'set') setup(); else if (m == 'info') details(); else $('#side').replaceChildren(); show(); hero() }
+function go(m) { hush(); if (m == 'make') return make(); D = null; mode = m; nav(); frameView(); turn(false); if (m == 'print') printing(); else if (m == 'set') setup(); else if (m == 'info') details(); else $('#side').replaceChildren(); show().then(() => { if (mode == 'wall') wall() }); hero() }
 function toast(s) { const e = $('#toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 4200) }
 function step(d) { const l = list(), i = l.findIndex(x => x.id == sel) + d; if (mode != 'shelf' || !l[i]) return; sel = l[i].id; turn(false); show(); hero(); click1() }
 const click1 = () => couch() && tick()
@@ -449,7 +471,8 @@ async function listen() {
 $('.logo').onclick = e => { e.currentTarget.blur(); if (mode != 'make') go('shelf') }
 ready.then(() => document.fonts.load('800 40px Archivo')).then(() => document.fonts.ready).then(async () => {
   await Promise.all(['expanded', 'extra-condensed', 'normal'].map(w => document.fonts.load(`800 ${w} 20px Archivo`, 'Ağ'))); booted = true
-  if (pc) { history.replaceState(null, '', location.pathname + location.hash); listen() } else { keep.read(); if (location.hash.startsWith('#shelf=')) { try { const l = await shelfFrom(location.hash), ids = new Set(l.map(x => x.id)); S.shelf = [...S.shelf.filter(x => !x.pc && !ids.has(x.id)), ...l]; keep.write(); mode = l.length > 1 ? 'wall' : 'shelf'; if (l[0]) sel = l[0].id } catch { } history.replaceState(null, '', location.pathname) } nav(); frameView(); await show(); hero() }
+  if (pc) { history.replaceState(null, '', location.pathname + location.hash); listen() } else { keep.read(); if (location.hash.startsWith('#shelf=')) { try { const h = location.hash, l = await shelfFrom(h); mode = addShelf(l); fromPc = h.slice(7) } catch { } history.replaceState(null, '', location.pathname) } nav(); frameView(); await show(); hero() }
   document.body.dataset.ready = 1
 })
-window.KORT = { ST, sofa, get S() { return S }, get mode() { return mode } }
+window.KORT = { answer(id, v) { waits.get(id)?.(v); waits.delete(id) }, card: cardHere, async shelf(d) { try { const l = await shelfFrom('#shelf=' + d); hush(); D = null; go(addShelf(l)) } catch { } }, back() { if (rolling) return; if (!$('#boot').hidden) return $('#boot').end?.(); if (saying || mode != 'shelf') goBack(); else KortApp.leave() },
+  ST, sofa, get S() { return S }, get mode() { return mode } }

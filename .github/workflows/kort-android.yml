@@ -1,0 +1,32 @@
+# KORT for Android: build it and try it on an emulator. The APK from here has another signature than the owner's and is never published.
+name: KORT Android
+on:
+  push: {paths: ["studio/kort/android/**", "studio/kort/ui/**", "studio/kort/tests/android.mjs", ".github/workflows/kort-android.yml"]}
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 22}
+      - name: Build
+        working-directory: studio/kort/android
+        run: |
+          export JAVA_HOME=$JAVA_HOME_17_X64
+          curl -fsSL -o /tmp/g.zip https://services.gradle.org/distributions/gradle-8.14.3-bin.zip && echo "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531  /tmp/g.zip" | sha256sum -c && unzip -q /tmp/g.zip -d /tmp
+          /tmp/gradle-8.14.3/bin/gradle --no-daemon -q -PkortTest assembleRelease
+          find . -name '*.apk'
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; sleep 2
+          export PATH=$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
+          I="system-images;android-34;google_apis;x86_64"; yes | sdkmanager --install "$I" emulator platform-tools >/dev/null; echo no | avdmanager create avd -n p -k "$I" -d pixel_6 >/dev/null
+          nohup emulator -avd p -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot >/tmp/emu.log 2>&1 &
+          adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'; sleep 8; adb shell input keyevent 82
+          cd studio/kort && node tests/android.mjs android/app/build/outputs/apk/release/app-release.apk $(find android/fake -name '*.apk' | head -1)
+      - if: always()
+        run: cd studio/kort/out 2>/dev/null && for f in *.png; do convert $f -resize 360x -quality 70 ${f%.png}.jpg; b=$(base64 -w0 ${f%.png}.jpg); echo "$b" | fold -w 3000 | sed "s/^/SHOT ${f%.png} /"; done || true

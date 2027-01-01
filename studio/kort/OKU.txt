@@ -1,4 +1,4 @@
-KORT 0.6.0 (beta)
+KORT 0.6.1 (beta)
 
 Türkçe
 1. KORT.exe dosyasını bir klasöre koy ve çift tıkla.
