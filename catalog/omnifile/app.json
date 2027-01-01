@@ -149,6 +149,21 @@
       "date": "2027-01-01",
       "notes": {
         "tr": [
+          "Şeffaf cam düğmeler geri geldi: düğmeler, kumanda tuşları, paneller ve sekme çubuğu camdan"
+        ],
+        "en": [
+          "Glass controls are back: buttons, remote keys, sheets and the tab bar"
+        ],
+        "da": [
+          "Glaskontroller er tilbage: knapper, fjernbetjeningstaster, ark og fanebjælken"
+        ]
+      }
+    },
+    {
+      "version": "3.7.1",
+      "date": "2027-01-01",
+      "notes": {
+        "tr": [
           "Şeffaflık geri geldi: düğmeler, kumanda, sekme çubuğu ve paneller cam görünümlü"
         ],
         "en": [
