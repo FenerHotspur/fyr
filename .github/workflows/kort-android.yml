@@ -26,7 +26,8 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm; sleep 2
           export PATH=$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
-          I="system-images;android-34;google_apis;x86_64"; yes | sdkmanager --install "$I" emulator platform-tools >/dev/null; echo no | avdmanager create avd -n p -k "$I" -d pixel_6 >/dev/null
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          I="system-images;android-34;google_apis;x86_64"; yes | sdkmanager --install "$I" emulator platform-tools >/dev/null; echo no | avdmanager create avd -n p -k "$I" -d pixel_6 >/dev/null; emulator -list-avds
           nohup emulator -avd p -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot >/tmp/emu.log 2>&1 &
           for i in $(seq 100); do [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 3; done; echo "booted after $((i * 3)) s"; tail -3 /tmp/emu.log; sleep 8; timeout 20 adb shell input keyevent 82
           cd studio/kort && node tests/android.mjs android/app/build/outputs/apk/release/app-release.apk $(find android/fake -name '*.apk' | head -1)
