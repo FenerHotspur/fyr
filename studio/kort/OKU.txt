@@ -1,11 +1,12 @@
-KORT 0.3.0 (beta)
+KORT 0.4.0 (beta)
 
 Türkçe
 1. KORT.exe dosyasını bir klasöre koy ve çift tıkla.
 2. Windows "PC'niz korundu" derse: "Ek bilgi" > "Yine de çalıştır". Program henüz imzalı değil, bu yüzden sorar.
 3. "Yeni kartuş" ile oyunlarını seç, kapağını çiz, SD kartı tak ve hazırla.
 4. Kartı çıkarıp yeniden tak. Oyun başlar; kartta birden çok oyun varsa menü açılır.
-KORT kartı asla biçimlendirmez. Yalnızca KORT adlı bir klasör açar.
+KORT kartı asla biçimlendirmez. KORT adlı bir klasör, Steam oyunları için bir de SteamLibrary klasörü açar.
+Karttaki Steam oyunu için bir kez: Steam > Ayarlar > Depolama > Sürücü ekle > SD kart.
 Raf ve ayarlar %LOCALAPPDATA%\KORT klasöründedir. Kaldırmak için KORT'u kapat, KORT.exe'yi ve bu klasörü sil.
 
 English
@@ -13,7 +14,8 @@ English
 2. If Windows says "Windows protected your PC": "More info" > "Run anyway". The program isn't signed yet, so Windows asks.
 3. Choose "New cartridge", pick your games, draw a cover, put an SD card in and make it.
 4. Take the card out and put it in again. The game starts; with several games on the card, a menu opens.
-KORT never formats a card. It only makes one folder, called KORT.
+KORT never formats a card. It makes a folder called KORT, and SteamLibrary for Steam games.
+For a Steam game on the card, once: Steam > Settings > Storage > Add drive > the SD card.
 The shelf and settings are in %LOCALAPPDATA%\KORT. To remove KORT, quit it and delete KORT.exe and that folder.
 
 Dansk
@@ -21,5 +23,6 @@ Dansk
 2. Hvis Windows siger "Windows beskyttede din pc": "Flere oplysninger" > "Kør alligevel". Programmet er ikke signeret endnu, derfor spørger Windows.
 3. Vælg "Ny kassette", find dine spil, tegn et cover, sæt et SD-kort i, og lav den.
 4. Tag kortet ud, og sæt det i igen. Spillet starter; er der flere spil på kortet, åbner en menu.
-KORT formaterer aldrig et kort. Det laver kun én mappe, som hedder KORT.
+KORT formaterer aldrig et kort. Det laver en mappe, der hedder KORT, og SteamLibrary til Steam-spil.
+Til et Steam-spil på kortet, én gang: Steam > Indstillinger > Lagerplads > Tilføj drev > SD-kortet.
 Hylden og indstillingerne ligger i %LOCALAPPDATA%\KORT. Fjern KORT ved at afslutte det og slette KORT.exe og den mappe.

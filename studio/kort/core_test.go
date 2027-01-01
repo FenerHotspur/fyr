@@ -256,3 +256,48 @@ func TestStrangeCards(t *testing.T) {
 		t.Error("nonsense accepted")
 	}
 }
+
+// A Steam game goes into a Steam library on the card; an Epic game starts from its folder; what KORT didn't put there stays.
+func TestSteamAndEpicOnCard(t *testing.T) {
+	d, p := world(t)
+	put(t, d+"/Steam/steamapps/common/Portal/portal.exe", "MZ")
+	put(t, d+"/Steam/steamapps/common/Portal/data/a.vpk", strings.Repeat("v", 2<<20))
+	ep := put(t, d+"/EpicGames/Celeste/Celeste.exe", "MZ celeste")
+	put(t, p.Epic+"/a.item", `{"DisplayName":"Celeste","AppName":"Salt","CatalogNamespace":"ab","CatalogItemId":"cd","InstallLocation":"`+esc(filepath.Dir(ep))+`","LaunchExecutable":"Celeste.exe","AppCategories":["games"]}`)
+	games, sec, root := allGames(p, nil), []byte("s"), filepath.Join(d, "card")
+	put(t, root+"/SteamLibrary/steamapps/common/Mine/x.bin", "his own")
+	v := Vol{Root: root, Free: 1 << 40}
+	c, e := writeCard(context.Background(), v, nil, []Want{{Key: "steam:400", Full: true}, {Key: "epic:ab:cd:Salt", Full: true}, {Key: "steam:70", Full: true}}, finder(games), "x", Cover{}, nil, sec, none)
+	if e != nil || c.Games[0].Kind != "lib" || c.Games[1].Kind != "full" || c.Games[2].Kind != "key" {
+		t.Fatal(e, c.Games)
+	}
+	sa := steamApps(root)
+	if !isFile(sa+"/appmanifest_400.acf") || !isFile(sa+"/common/Portal/data/a.vpk") {
+		t.Fatal("the Steam game isn't on the card")
+	}
+	if s, e := c.Games[1].start(root, nil, Emulators{}); e != nil || !strings.HasPrefix(s.Exe, root) {
+		t.Fatal(s, e)
+	}
+	if _, e := c.Games[0].start(root, nil, Emulators{}); e != errLib {
+		t.Fatal(e)
+	}
+	// Steam knows the card now, and the copy on the computer is gone
+	if g := allGames(Places{Steam: filepath.Join(root, "SteamLibrary")}, nil); len(g) != 1 {
+		t.Fatal(g)
+	} else if s, e := c.Games[0].start(root, g, Emulators{}); e != nil || s.URL != "steam://rungameid/400" {
+		t.Fatal(s, e)
+	}
+	c, e = writeCard(context.Background(), v, &c, []Want{{Keep: 2}}, finder(games), "x", Cover{}, nil, sec, none)
+	if e != nil || isDir(sa+"/common/Portal") || isFile(sa+"/appmanifest_400.acf") || !isFile(sa+"/common/Mine/x.bin") {
+		t.Fatal("cleaning up", e)
+	}
+	ctx, stop := context.WithCancel(context.Background())
+	if _, e := writeCard(ctx, v, &c, []Want{{Keep: 1}, {Key: "steam:400", Full: true}}, finder(games), "x", Cover{}, nil, sec, func(a, b int64, n string) { stop() }); e != context.Canceled || isDir(sa+"/common/Portal") {
+		t.Fatal("half a game was left", e)
+	}
+	for _, bad := range []string{"..", ".", "a/b", `a\b`, "C:", "x. ", ""} {
+		if okFolder(bad) {
+			t.Error(bad)
+		}
+	}
+}

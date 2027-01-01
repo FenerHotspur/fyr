@@ -31,7 +31,7 @@ type Cover struct {
 
 // Entry is one game on a card. A card can hold many.
 type Entry struct {
-	Kind  string `json:"kind"`  // key: the game is on the PC; full: the game is on the card; rom: a cartridge dump on the card
+	Kind  string `json:"kind"`  // key: the game is on the PC; full: the game is on the card; lib: a Steam game on the card, in a Steam library of its own; rom: a cartridge dump on the card
 	Store string `json:"store"` // steam, gog, epic, rom
 	Ref   string `json:"ref,omitempty"`
 	Title string `json:"title"`
@@ -42,6 +42,7 @@ type Entry struct {
 	Work  string `json:"work,omitempty"`
 	Hash  string `json:"hash,omitempty"` // full: of the program
 	Size  int64  `json:"size,omitempty"`
+	Own   bool   `json:"own,omitempty"` // lib: KORT put it there, so KORT may take it away
 }
 type Card struct {
 	Kort  int     `json:"kort"`
@@ -65,6 +66,7 @@ var (
 	errWrite   = errors.New("write")
 	errRead    = errors.New("read")
 	errChange  = errors.New("changed")
+	errLib     = errors.New("steamlib")
 	errMissing = errors.New("missing")
 	errEmu     = errors.New("emulator")
 	reDir      = regexp.MustCompile(`^g[0-9a-f]{16}$`)
@@ -94,7 +96,9 @@ func (e Entry) valid() bool {
 	case "key":
 		return okRef(e.Store, e.Ref) && e.File+e.Args+e.Work+e.Dir == ""
 	case "full":
-		return e.Store == "gog" && okRef(e.Store, e.Ref) && reDir.MatchString(e.Dir) && inside(e.File) && strings.EqualFold(filepath.Ext(e.File), ".exe") && (e.Work == "" || inside(e.Work)) && len(e.Hash) == 64
+		return (e.Store == "gog" || e.Store == "epic") && okRef(e.Store, e.Ref) && reDir.MatchString(e.Dir) && inside(e.File) && strings.EqualFold(filepath.Ext(e.File), ".exe") && (e.Work == "" || inside(e.Work)) && len(e.Hash) == 64
+	case "lib":
+		return e.Store == "steam" && okRef(e.Store, e.Ref) && okFolder(e.Dir) && e.File+e.Args+e.Work == ""
 	case "rom":
 		_, ok := systems[e.Sys]
 		return ok && e.Store == "rom" && reDir.MatchString(e.Dir) && inside(e.File) && romFile(e.File) && e.Args+e.Work == ""
@@ -165,6 +169,24 @@ type Want struct {
 	Full bool
 	Keep int
 }
+
+// Steam games on a card live where Steam itself looks: in SteamLibrary on the drive.
+func steamApps(root string) string { return filepath.Join(root, "SteamLibrary", "steamapps") }
+
+// dropLib takes Steam games off the card, but only those KORT put there.
+func dropLib(root string, l []Entry, stay func(ref string) bool) (freed int64) {
+	for _, e := range l {
+		if e.Kind != "lib" || !e.Own || !e.valid() || stay(e.Ref) {
+			continue
+		}
+		os.Remove(filepath.Join(steamApps(root), "appmanifest_"+e.Ref+".acf"))
+		if os.RemoveAll(filepath.Join(steamApps(root), "common", e.Dir)) == nil {
+			freed += e.Size
+		}
+	}
+	return
+}
+
 type file struct {
 	from, rel string
 	size      int64
@@ -234,7 +256,28 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 			return c, errMissing
 		}
 		e := Entry{Kind: "key", Store: g.Store, Ref: g.Ref, Title: g.Title}
-		if g.Store == "rom" || (x.Full && g.Full) {
+		if g.Store == "steam" && x.Full && g.Full && !strings.EqualFold(filepath.Clean(g.Lib), filepath.Clean(steamApps(v.Root))) && !isFile(filepath.Join(steamApps(v.Root), "appmanifest_"+g.Ref+".acf")) && !isDir(filepath.Join(steamApps(v.Root), "common", filepath.Base(g.Dir))) {
+			l, er := filesOf(*g)
+			if er != nil {
+				return c, er
+			}
+			e.Kind, e.Dir, e.Own = "lib", filepath.Base(g.Dir), true
+			for _, f := range l {
+				if f.size >= 4<<30 && strings.HasPrefix(strings.ToUpper(v.FS), "FAT") {
+					return c, errFAT
+				}
+				e.Size += f.size
+			}
+			total += e.Size
+			parts = append(parts, part{len(c.Games), l, *g})
+		} else if g.Store == "steam" && x.Full && g.Full { // the card already has it
+			e.Kind, e.Dir = "lib", filepath.Base(g.Dir)
+			if old != nil {
+				for _, o := range old.Games {
+					e.Own = e.Own || (o.Kind == "lib" && o.Ref == g.Ref && o.Own)
+				}
+			}
+		} else if g.Store == "rom" || (x.Full && g.Full) {
 			l, er := filesOf(*g)
 			if er != nil {
 				return c, er
@@ -275,6 +318,19 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 			})
 		}
 	}
+	wanted := map[string]bool{}
+	for _, e := range c.Games {
+		if e.Kind == "lib" {
+			wanted[e.Ref] = true
+		}
+	}
+	if old != nil {
+		for _, e := range old.Games {
+			if e.Kind == "lib" && e.Own && !wanted[e.Ref] {
+				free += e.Size
+			}
+		}
+	}
 	if v.Free > 0 && total+16<<20 > free {
 		return c, errSpace
 	}
@@ -292,6 +348,9 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 	} else if e := os.Remove(filepath.Join(dir, "card.json")); e != nil && !os.IsNotExist(e) {
 		return c, errWrite
 	}
+	if old != nil {
+		dropLib(v.Root, old.Games, func(r string) bool { return wanted[r] })
+	}
 	for _, d := range has {
 		if !stay[d.Name()] {
 			if os.RemoveAll(filepath.Join(gd, d.Name())) != nil {
@@ -302,7 +361,11 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 	defer func() {
 		if err != nil {
 			for _, p := range parts {
-				os.RemoveAll(filepath.Join(gd, c.Games[p.at].Dir))
+				if e := c.Games[p.at]; e.Kind == "lib" {
+					dropLib(v.Root, []Entry{e}, func(string) bool { return false })
+				} else {
+					os.RemoveAll(filepath.Join(gd, e.Dir))
+				}
 			}
 		}
 	}()
@@ -311,6 +374,9 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 	for _, p := range parts {
 		e := &c.Games[p.at]
 		to := filepath.Join(gd, e.Dir)
+		if e.Kind == "lib" {
+			to = filepath.Join(steamApps(v.Root), "common", e.Dir)
+		}
 		step(done, total, e.Title)
 		for _, f := range p.files {
 			t := filepath.Join(to, f.rel)
@@ -324,6 +390,12 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 				return c, errWrite
 			}
 			if st, er := os.Stat(t); er != nil || st.Size() != f.size {
+				return c, errWrite
+			}
+		}
+		if e.Kind == "lib" { // the manifest comes last: Steam never sees half a game
+			n := "appmanifest_" + e.Ref + ".acf"
+			if copyFile(ctx, filepath.Join(p.g.Lib, n), filepath.Join(steamApps(v.Root), n), buf, func(int64) {}) != nil {
 				return c, errWrite
 			}
 		}
@@ -445,6 +517,9 @@ func (e Entry) start(root string, games []Game, emu Emulators) (Start, error) {
 			}
 			return Start{Exe: filepath.Join(g.Dir, g.Exe), Args: g.Args, Dir: dir}, nil
 		}
+	}
+	if e.Kind == "lib" {
+		return Start{}, errLib // on the card, but Steam hasn't been told about this drive
 	}
 	return Start{}, errMissing
 }

@@ -1,7 +1,7 @@
 # KORT
 SD cards as game cartridges for Windows. Put a card in and its game starts; with several games on a card, a menu opens.
 
-- **On a card**: games from Steam, GOG and Epic (the card is a key, the game stays on the PC), whole GOG games, and the owner's own cartridge dumps for 23 consoles, opened in his own RetroArch or another emulator. Up to 200 games per card.
+- **On a card**: games from Steam, GOG and Epic, copied to the card (or only a key, with the game staying on the PC), and the owner's own cartridge dumps for 23 consoles, opened in his own RetroArch or another emulator. Up to 200 games per card.
 - **Covers**: seven drawn styles, the real cover found by the program, or the owner's own picture, printed in real size as a label or a folded sleeve.
 - **In the browser**: `ui/index.html` also works alone, as the cover and printing part for phones.
 
@@ -18,8 +18,8 @@ node build-exe.mjs    # release/KORT-<version>.zip
 `.github/workflows/kort.yml` builds the zip, runs it on a real Windows with a virtual disk as the card and stand-ins for the games, and only then publishes it as the release `kort-<version>`. A version that is already published is never replaced.
 
 ## Rules it keeps
-- It only writes in `\KORT` on the card, never formats, and never touches other files.
-- A card can only ask for three things: a game by its store number, a GOG program inside its own folder (checked by hash), or a dump of a known kind. Emulators are chosen on the PC, never by a card.
+- It only writes in `\KORT` on the card, and in `\SteamLibrary` for Steam games it put there itself, never formats, and never touches other files.
+- A card can only ask for three things: a game by its store number, a GOG or Epic program inside its own folder (checked by hash), or a dump of a known kind. Emulators are chosen on the PC, never by a card.
 - Cards carry a signature from the PC that made them. Any other card asks before the first start. The hash covers the program that starts, not every file next to it, so that question matters.
 - To find covers it asks only the hosts listed in `find.go`, only with the name or number of a game, and only while that is switched on. No cover comes with the program.
 - The local server answers only to this computer, with a new key at every start.

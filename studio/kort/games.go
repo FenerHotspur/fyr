@@ -25,6 +25,7 @@ type Game struct {
 	Exe   string `json:"-"`    // GOG: from the game folder
 	Args  string `json:"-"`
 	Work  string `json:"-"`
+	Lib   string `json:"-"` // Steam: the steamapps folder it is in
 }
 
 type Places struct {
@@ -131,6 +132,12 @@ func num(s string) (n int64) {
 	}
 	return
 }
+func isDir(p string) bool { st, e := os.Stat(p); return e == nil && st.IsDir() }
+
+// okFolder: a plain folder name, nothing that could lead somewhere else.
+func okFolder(n string) bool {
+	return inside(n) && !strings.ContainsAny(n, `/\`) && n != "." && strings.TrimRight(n, ". ") == n
+}
 func isFile(p string) bool { st, e := os.Stat(p); return e == nil && !st.IsDir() }
 
 func steamGames(root string) (out []Game) {
@@ -160,7 +167,7 @@ func steamGames(root string) (out []Game) {
 				continue // tools, and games that aren't fully installed
 			}
 			seen[id] = true
-			out = append(out, Game{Store: "steam", Ref: id, Title: name, Dir: filepath.Join(l, "steamapps", "common", str(a, "installdir")), Size: num(str(a, "sizeondisk"))})
+			out = append(out, Game{Store: "steam", Ref: id, Title: name, Dir: filepath.Join(l, "steamapps", "common", str(a, "installdir")), Lib: filepath.Join(l, "steamapps"), Full: okFolder(str(a, "installdir")) && isDir(filepath.Join(l, "steamapps", "common", str(a, "installdir"))), Size: num(str(a, "sizeondisk"))})
 		}
 	}
 	return
@@ -178,10 +185,10 @@ func epicGames(dir string) (out []Game) {
 			continue
 		}
 		var m struct {
-			DisplayName, AppName, CatalogNamespace, CatalogItemId, InstallLocation, LaunchExecutable, MainGameAppName string
-			InstallSize                                                                                               int64
-			BIsIncompleteInstall                                                                                      bool `json:"bIsIncompleteInstall"`
-			AppCategories                                                                                             []string
+			DisplayName, AppName, CatalogNamespace, CatalogItemId, InstallLocation, LaunchExecutable, LaunchCommand, MainGameAppName string
+			InstallSize                                                                                                              int64
+			BIsIncompleteInstall                                                                                                     bool `json:"bIsIncompleteInstall"`
+			AppCategories                                                                                                            []string
 		}
 		if json.Unmarshal(b, &m) != nil {
 			continue
@@ -195,7 +202,7 @@ func epicGames(dir string) (out []Game) {
 			continue // engines, add-ons, half-finished downloads
 		}
 		seen[ref] = true
-		out = append(out, Game{Store: "epic", Ref: ref, Title: m.DisplayName, Dir: m.InstallLocation, Size: m.InstallSize})
+		out = append(out, Game{Store: "epic", Ref: ref, Title: m.DisplayName, Dir: m.InstallLocation, Size: m.InstallSize, Exe: slash(m.LaunchExecutable), Args: m.LaunchCommand, Full: inside(m.LaunchExecutable) && strings.EqualFold(filepath.Ext(slash(m.LaunchExecutable)), ".exe") && isFile(filepath.Join(m.InstallLocation, slash(m.LaunchExecutable)))})
 	}
 	return
 }

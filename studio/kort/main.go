@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.3.0"
+const version = "0.4.0"
 
 //go:embed ui/index.html
 var page []byte
@@ -267,13 +267,15 @@ func (a *App) play(c Card, root string, n int) string {
 	emu := a.store.Settings.Emu
 	a.mu.Unlock()
 	st, e := g.start(root, a.scan(false), emu)
-	if e == errMissing {
+	if e == errMissing || e == errLib {
 		st, e = g.start(root, a.scan(true), emu) // installed since the last look?
 	}
 	what := "started"
 	switch {
 	case e == errMissing:
 		what = "missing"
+	case e == errLib:
+		what = "steamlib"
 	case e == errEmu:
 		what = "emulator"
 	case e == errChange:
@@ -446,11 +448,15 @@ func (a *App) make(root, was, title string, want []Want, cov Cover, png, art []b
 	}
 	before := s.Card
 	ctx, stop := context.WithCancel(context.Background())
+	clean := old == nil && before != nil && a.trusts(*before) // starting over: what KORT put in the card's Steam library goes too
 	s.Busy, a.stop, a.job = true, stop, Job{State: "work"}
 	v := s.Vol
 	a.touch()
 	go func() {
 		var last time.Time
+		if clean {
+			v.Free += dropLib(root, before.Games, func(string) bool { return false })
+		}
 		c, e := writeCard(ctx, v, old, want, find, title, cov, png, a.secret, func(d, t int64, now string) {
 			if time.Since(last) > 120*time.Millisecond || d == t {
 				last = time.Now()
