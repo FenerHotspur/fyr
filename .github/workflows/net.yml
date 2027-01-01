@@ -1,0 +1,12 @@
+name: KORT covers
+on: {push: {branches: [kort-cover]}}
+permissions: {contents: read}
+jobs:
+  net:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: cd studio/kort && KORT_NET=1 go test -v -run 'RealCovers|Hosts' . || true
+      - run: |
+          curl -s https://api.gog.com/v2/games/1207658691 | head -c 1500; echo; curl -sI "https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy%20Advance/Named_Boxarts/" | head -5; curl -s "https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy%20Advance/Named_Boxarts/" | head -c 900
