@@ -17,7 +17,7 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "3.7.0",
+  "version": "3.7.1",
   "released": null,
   "updated": "2027-01-01",
   "added": "2026-12-24",
@@ -144,6 +144,21 @@
     ]
   },
   "changelog": [
+    {
+      "version": "3.7.1",
+      "date": "2027-01-01",
+      "notes": {
+        "tr": [
+          "Şeffaflık geri geldi: düğmeler, kumanda, sekme çubuğu ve paneller cam görünümlü"
+        ],
+        "en": [
+          "Transparency is back: buttons, the remote, the tab bar and sheets are glass again"
+        ],
+        "da": [
+          "Gennemsigtigheden er tilbage: knapper, fjernbetjening, fanebjælke og ark er glas igen"
+        ]
+      }
+    },
     {
       "version": "3.7.0",
       "date": "2027-01-01",
