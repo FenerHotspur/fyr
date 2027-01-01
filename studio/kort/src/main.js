@@ -188,7 +188,8 @@ async function scene(s) {
 const letter = c => new Promise(ok => { const done = () => { hush(); ok() }; say('letter', el('div', { className: 'paper' }, el('img', { src: giftSrc, alt: '' }), el('div', {}, el('p', { textContent: c.note }), c.from && el('p', { className: 'sig', textContent: c.from }))), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('thanks'), onclick: done }))); $('#say .go').focus() })
 
 // ---- on the phone: a card in it, and the shelf of the computer ----
-async function readCard() { const r = await native('pick'); if (r == 'nocard') say('nocard', el('h2', { textContent: t('nocard') }), el('p', { textContent: t('nocardT') }), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('tryAgain'), onclick: () => { hush(); readCard() } }), el('button', { className: 'alt', textContent: t('close'), onclick: hush }))) }
+function readCard() { guide('readCard', 'chooseCard') }
+function guide(head, go) { say('nocard', el('h2', { textContent: t(head) }), el('p', { textContent: t('nocardT') }), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t(go), onclick: async () => { hush(); if (await native('pick') == 'nocard') guide('nocard', 'tryAgain') } }), el('button', { className: 'alt', textContent: t('close'), onclick: hush }))) }
 let cardBusy = null
 async function manage() { // what is on the card in this phone
   const c = S.slots[0]?.card; if (!c) return go('shelf'); const b = el('div', { className: 'body', 'data-tab': 'c' }), list = el('ul', {}), y = $('.body')?.dataset.tab == 'c' ? $('.body').scrollTop : 0
