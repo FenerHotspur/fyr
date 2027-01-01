@@ -16,7 +16,7 @@ execSync('go build -o /tmp/kort-dev .', { stdio: 'inherit' })
 const p = spawn('/tmp/kort-dev', [], { env: { ...process.env, KORT_DEV: D } }); p.stderr.pipe(process.stderr)
 const url = await new Promise(r => p.stdout.once('data', d => r(String(d).trim())))
 let bad = 0; const ok = (n, v) => { console.log(v ? 'ok  ' : 'FAIL', n); if (!v) bad++ }
-const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), pg = await b.newPage({ viewport: { width: 1280, height: 800 }, locale: 'tr-TR', reducedMotion: 'reduce' })
+const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1280, height: 800 }, locale: 'tr-TR', reducedMotion: 'reduce' })
 pg.on('pageerror', e => { ok('page error: ' + e.stack, 0) }); pg.on('console', m => m.type() == 'error' && ok('console: ' + m.text(), 0))
 const shot = async (n, w = 900) => { await pg.waitForTimeout(w); await pg.screenshot({ path: `${OUT}/${n}.png` }) }, btn = (n, e = true) => pg.getByRole('button', { name: n, exact: e }), txt = () => pg.evaluate(() => document.body.innerText)
 try {
@@ -45,6 +45,7 @@ try {
   await pg.getByText('başka bir bilgisayarda hazırlanmış').waitFor({ timeout: 6000 }); ok('a strange card asks first', !existsSync(D + '/launched.txt')); await shot('11-ask'); await btn('Aç').click(); await pg.getByText('Nowhere başlıyor').waitFor({ timeout: 5000 }); ok('and starts after a yes', existsSync(D + '/launched.txt'))
   renameSync(D + '/slots/K9', D + '/out/K9'); await pg.waitForTimeout(6500); await shot('12-row', 300)
   await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(700); await pg.keyboard.press('ArrowRight'); await shot('13-row2', 1300); await btn('Kartın arkası').click(); await shot('14-back', 1300)
+  await btn('Kartın önü').click(); await pg.locator('nav').getByText('Raf').click(); await shot('18-wall'); ok('all four on the shelf', await pg.locator('.stand button').count() == 4); await pg.locator('.stand button').nth(1).click(); await pg.waitForTimeout(300); ok('a cartridge from the shelf goes to the table', await pg.locator('.keys').count() == 1)
   await pg.locator('nav').getByText('Yazdır').click(); for (const c of await pg.locator('.pr input').all()) await c.check(); await pg.waitForTimeout(1500); await shot('15-print'); await pg.locator('.pages canvas').first().scrollIntoViewIfNeeded(); await shot('16-sheet')
   const dl = pg.waitForEvent('download'); await pg.locator('.foot .go').click(); await (await dl).saveAs(OUT + '/KORT.pdf'); ok('PDF saved', readFileSync(OUT + '/KORT.pdf').length > 5e4)
   await pg.locator('nav').getByText('Ayarlar').isVisible(); await btn('Kapat').click(); await pg.locator('nav').getByText('Ayarlar').click(); await shot('17-settings'); await pg.selectOption('#lang', 'da'); await pg.waitForTimeout(400); ok('Danish', (await txt()).includes('Indstillinger')); await pg.selectOption('#lang', 'tr'); await btn('Kapat').click()

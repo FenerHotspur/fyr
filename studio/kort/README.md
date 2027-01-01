@@ -6,10 +6,10 @@ SD cards as game cartridges for Windows. Put a card in and its game starts; with
 - **In the browser**: `ui/index.html` also works alone, as the cover and printing part for phones.
 
 ## How it is built
-One Go program without outside packages (`main.go` the watcher and its local server, `card.go` the card, `games.go` the stores, `roms.go` the dumps, `win_windows.go` Windows) and one page (`src/`, three.js for the table), shown in an Edge window.
+One Go program without outside packages (`main.go` the watcher and its local server, `card.go` the card, `games.go` the stores, `roms.go` the dumps, `win_windows.go` Windows) and one page (`src/`, photographs for the table: `photos.py` cuts them out of the originals), shown in an Edge window.
 
 ```
-KIT=<folder with esbuild three @fontsource-variable/archivo resedit>
+KIT=<folder with esbuild @fontsource-variable/archivo resedit>
 node build.mjs        # ui/index.html
 go test ./...         # the core
 NODE_TOOLS=<package.json next to playwright> node tests/window.mjs   # the whole program with folders as cards

@@ -3,7 +3,6 @@ package main
 // Everything that talks to Windows. No outside packages: only what Go itself ships.
 
 import (
-	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -171,9 +170,12 @@ const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
 func loginLine() string { e, _ := os.Executable(); return `"` + e + `" --background` }
 func loginGet() bool    { return strings.EqualFold(regGet(hkcu, runKey, "KORT"), loginLine()) }
 func loginSet(on bool) error {
-	h, ok := regOpen(hkcu, runKey, syscall.KEY_SET_VALUE|syscall.KEY_READ)
-	if !ok {
-		return errors.New("registry")
+	if !on && !loginGet() {
+		return nil
+	}
+	var h syscall.Handle // a fresh Windows account may not have this key yet
+	if r, _, _ := adv.NewProc("RegCreateKeyExW").Call(uintptr(hkcu), p(w(runKey)), 0, 0, 0, syscall.KEY_SET_VALUE|syscall.KEY_READ, 0, uintptr(unsafe.Pointer(&h)), 0); r != 0 {
+		return syscall.Errno(r)
 	}
 	defer syscall.RegCloseKey(h)
 	var r uintptr

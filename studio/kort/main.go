@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 
 //go:embed ui/index.html
 var page []byte
@@ -135,7 +135,7 @@ func openApp(dir string) (*App, error) {
 			return nil, e
 		}
 	}
-	a.store.Settings = Settings{Auto: true, Sound: true, Paper: "a4", LabelW: 20, LabelH: 24}
+	a.store.Settings = Settings{Auto: true, Sound: true, Paper: "a4", LabelW: 19.5, LabelH: 25}
 	sp := filepath.Join(dir, "shelf.json")
 	if b, e := os.ReadFile(sp); e == nil {
 		if json.Unmarshal(b, &a.store) != nil { // never throw a damaged shelf away

@@ -1,5 +1,15 @@
-import { PALS, STYLES, mix, paint, load, count } from './cover.js'
-import { stage } from './stage.js'
+import { PALS, STYLES, paint, load, count, lettering } from './cover.js'
+import { stage, bake, ready, LABEL } from './stage.js'
+import boxy from './photos/boxy.webp'
+import rounded from './photos/rounded.webp'
+import disc from './photos/disc.webp'
+import pocket from './photos/pocket.webp'
+import wide from './photos/wide.webp'
+import cartridge from './photos/cartridge.webp'
+import sleeveSrc from './photos/sleeve.webp'
+import microSrc from './photos/micro.webp'
+import handSrc from './photos/hand.webp'
+import plankSrc from './photos/plank.webp'
 import { place, sheet, pdf, PAPER } from './print.js'
 import { WORDS } from './words.js'
 
@@ -9,7 +19,7 @@ const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/sv
 const I = { x: 'M6 6l12 12M18 6L6 18', plus: 'M12 5v14M5 12h14', up: 'M6 14l6-6 6 6', card: 'M5 3h10l4 4v14H5zM9 3v4M12 3v4' }
 
 // ---- where things are kept: the KORT program on Windows, or this browser ----
-let S = { shelf: [], slots: [], settings: { lang: '', auto: true, sound: true, paper: 'a4', labelW: 20, labelH: 24, roms: [], emu: { retroarch: '', own: {} } }, job: {}, scene: { n: 0 }, playing: '', systems: {}, version: '' }
+let S = { shelf: [], slots: [], settings: { lang: '', auto: true, sound: true, paper: 'a4', labelW: 19.5, labelH: 25, roms: [], emu: { retroarch: '', own: {} } }, job: {}, scene: { n: 0 }, playing: '', systems: {}, version: '' }
 const pc = !!token, art = new Map
 const call = async (path, body) => { const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Kort': token }, body: body && JSON.stringify(body) }); if (!r.ok) throw r.status; return r }
 const keep = { // the browser version
@@ -31,33 +41,55 @@ let ac; const click = () => { if (!S.settings.sound) return; try { ac ||= new Au
 
 // ---- shelf on the table ----
 let sel = '', mode = 'shelf', D = null, back = false, guest = null, faces = new Map, tab = 1, saying = null
-const ST = (() => { try { return stage($('#table'), { onPick(id, tap) { if (mode != 'shelf') return; if (id == sel && tap) { const it = cur(); if (it && !back) start(it) } else { sel = id; turn(false); hero(); colours() } } }) } catch (e) { console.error(e); document.body.classList.add('flat'); const no = () => { }; return { set: no, wake: no, view: no, colours: no, lamp: no, flip: no, drop: (a, b, hit) => hit && hit(), info: () => ({}) } } })()
+const ST = stage($('#room'), { onPick(id, tap) { if (mode != 'shelf') return; if (id == sel && tap) { const it = cur(); if (it && !back) start(it) } else { sel = id; back = false; hero(); colours() } } })
 const inSlot = id => S.slots.some(s => s.card && s.card.id == id)
 const list = () => { const l = [...S.shelf].sort((a, b) => (b.last || 0) - (a.last || 0)); if (guest && !l.some(x => x.id == guest.id)) l.unshift(guest); return l }
 const cur = () => list().find(x => x.id == sel)
-const stamp = (c, a) => JSON.stringify([c.title, c.cover, c.games.length, S.settings.labelW, S.settings.labelH, lang(), a ? a.length : 0])
+const stamp = (c, a) => JSON.stringify([c.title, c.cover, c.games.length, lang(), a ? a.length : 0])
 
 async function show() {
   const draft = mode == 'make' && D, l = draft ? [draft] : list(); if (!l.some(x => x.id == sel)) sel = l[0]?.id || ''
   const out = []
-  for (const it of l) { const a = draft ? D.art : await artOf(it), k = stamp(it, a); let f = faces.get(it.id); if (!f || f.k != k) { const { labelW: w, labelH: h } = S.settings; f = { k, canvas: await paint(it, 640, Math.round(640 * h / w), a, lang()) }; faces.set(it.id, f) } const p = PALS[it.cover.pal] || PALS[0]; out.push({ id: it.id, canvas: f.canvas, rev: k, size: [S.settings.labelW, S.settings.labelH], body: mix(p[0], p[1], .28), in: !draft && inSlot(it.id) }) }
+  for (const it of l) { const a = draft ? D.art : await artOf(it), k = stamp(it, a); let f = faces.get(it.id); if (!f || f.k != k) { f = { k, canvas: bake(await paint(it, 720, Math.round(720 / LABEL), a, lang()), 900) }; faces.set(it.id, f) } out.push({ id: it.id, canvas: f.canvas, rev: k, in: !draft && inSlot(it.id) }) }
   if ((mode == 'make' && D) != draft) return
   ST.set(out, sel); colours()
 }
 function colours() {
-  const it = mode == 'make' && D ? D : cur(), p = PALS[it ? it.cover.pal : 0] || PALS[0], r = document.documentElement.style
-  r.setProperty('--deep', p[0]); r.setProperty('--main', p[1]); r.setProperty('--spark', p[2]); r.setProperty('--paper', p[3]); r.setProperty('--stage', mix(p[1], p[0], .42)); ST.colours({ dock: mix(p[0], '#000000', .25), glow: p[2] }); ST.lamp(mode == 'shelf' && it && (inSlot(it.id) || S.playing == it.id))
+  const it = mode == 'make' && D ? D : cur(), p = PALS[it ? it.cover.pal : 0] || PALS[0]; ST.colours(p[1]); ST.lamp(mode == 'shelf' && it && (inSlot(it.id) || S.playing == it.id))
 }
 const turn = v => { back = v; ST.flip(v) }
-function frameView() { const wide = innerWidth > 860, open = mode != 'shelf'; ST.view(open && wide ? -Math.min(.24, 260 / innerWidth) : 0, open && !wide ? .27 : wide ? .05 : .09, open && !wide ? 1.45 : 1); document.body.classList.toggle('open', open) }
+function frameView() { const wide = innerWidth > 860, open = !['shelf', 'wall'].includes(mode), b = document.body.classList; ST.view(open && wide ? -Math.min(.24, 260 / innerWidth) : 0, open && !wide ? .13 : 0, open && !wide ? 1.75 : 1); b.toggle('open', open); b.toggle('light', mode == 'wall'); b.toggle('first', mode == 'shelf' && !list().length) }
 
+// a cover seen at an angle: the four corners of a flat picture go to four points
+function pin(e, W, H, q) { const [a, b, c, d] = q, S = (p, r) => p[0] * r[1] - p[1] * r[0], v = (p, r) => [p[0] - r[0], p[1] - r[1]], s = [a[0] - b[0] + c[0] - d[0], a[1] - b[1] + c[1] - d[1]], k = v(b, c), l = v(d, c), m = S(k, l), g = S(s, l) / m, h = S(k, s) / m; e.style.transformOrigin = '0 0'; e.style.transform = `matrix3d(${[(b[0] - a[0] + g * b[0]) / W, (b[1] - a[1] + g * b[1]) / W, 0, g / W, (d[0] - a[0] + h * d[0]) / H, (d[1] - a[1] + h * d[1]) / H, 0, h / H, 0, 0, 1, 0, a[0], a[1], 0, 1].join()})` }
+const SAMPLE = { title: 'KORT', games: [{}], cover: { style: 3, pal: 0, seed: 7, sub: '', num: '' } }
+async function first() { // nobody has made a cartridge yet: a hand, a card, a slot
+  const f = $('#first'); if (f.firstChild) return; const box = el('div', { className: 'hand' }, el('img', { src: handSrc, alt: '' })); f.append(box); const c = await paint(SAMPLE, 463, 600, null, lang()); c.style.borderRadius = '24px'; pin(c, 463, 600, [[1172, 433], [1418, 441], [1408, 750], [1163, 742]]); box.append(el('div', { className: 'over' }, c)); const fit = () => { const s = Math.max(innerWidth / 2576, innerHeight / 1449); box.style.transform = `translate(-50%,-50%) scale(${s})`; box.style.left = innerWidth < 861 ? `calc(50% - ${20 * s}px)` : '50%' }; fit(); addEventListener('resize', fit)
+}
+
+// ---- all cartridges, on the walnut shelf ----
+function wall() {
+  const w = $('#wall'), l = list(), n = Math.max(2, Math.min(7, Math.floor((Math.min(innerWidth, 1500) - 40) / (innerWidth < 861 ? 150 : 205)))), rows = []; for (let i = 0; i < Math.max(l.length, 1); i += n) rows.push(l.slice(i, i + n)); while (rows.length < 2) rows.push([])
+  w.replaceChildren(...rows.map(r => el('div', { className: 'row', style: `--n:${n}` }, el('div', { className: 'stand' }, r.map(it => el('button', { 'aria-label': it.title, className: inSlot(it.id) ? 'here' : '', onclick: () => { sel = it.id; go('shelf') } }, shrink(faces.get(it.id)?.canvas)))), el('img', { src: plankSrc, alt: '', className: 'plank' })))); w.hidden = false
+}
+const shrink = c => { const k = el('canvas', { width: 420, height: 567 }); if (c) { const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, 420, 567) } return k }
+// every console has a picture of its own kind; a game from a store is a cartridge with its name on it
+const KIND = { nes: boxy, sms: boxy, a26: boxy, a78: boxy, pce: boxy, snes: rounded, n64: rounded, md: rounded, s32x: rounded, segacd: disc, saturn: disc, dc: disc, ps1: disc, gb: pocket, gbc: pocket, gba: pocket, gg: pocket, ngp: pocket, ws: pocket, lynx: pocket, vb: wide, nds: pocket, psp: wide }
+const thing = g => el('img', { className: 'thing', src: KIND[g.sys] || cartridge, alt: '', loading: 'lazy' })
+function cassette(title) { // his big cartridge with the name of the game on its label
+  const k = el('canvas', { width: 554, height: 226 }), c = k.getContext('2d'), l = lettering(c, title, 500, 176, lang()); c.fillStyle = '#1b2430'; c.textBaseline = 'alphabetic'; c.textAlign = 'center'; let y = (226 - l.use.length * l.size * .8) / 2 + l.size * .745; for (const [s, w] of l.use) { c.font = `800 ${w} ${l.size}px Archivo`; c.fillText(s, 277, y); y += l.size * .8 } return el('span', { className: 'cas' }, el('img', { src: cartridge, alt: '' }), k)
+}
+
+let booted = false
 function hero() {
-  const h = $('#hero'), it = cur(); h.replaceChildren(); if (mode != 'shelf' && innerWidth <= 860) return
+  if (!booted) return
+  const h = $('#hero'), it = cur(); h.replaceChildren(); document.body.classList.toggle('first', mode == 'shelf' && !it); if (mode == 'wall') return wall(); $('#wall').hidden = true; if (mode != 'shelf' && innerWidth <= 860) return
   if (mode == 'make') return
-  if (!it) { h.append(el('div', {}, el('h1', { textContent: t('empty') }), el('p', { textContent: t(pc ? 'emptyPc' : 'emptyWeb') })), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('neu'), onclick: () => make() }))); return }
+  if (!it) { first(); h.append(el('div', {}, el('h1', { textContent: t('empty') }), el('p', { textContent: t(pc ? 'emptyPc' : 'emptyWeb') })), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('neu'), onclick: () => make() }))); return }
   const g = it.games, one = g.length == 1, where = !pc ? '' : one ? `${from(g[0])}, ${t(g[0].kind == 'key' ? 'key' : 'oncard')}` : `${count(g.length, lang())}: ${g.slice(0, 3).map(x => x.title).join(', ')}${g.length > 3 ? '…' : ''}`
   h.append(el('div', {}, el('h1', { textContent: it.title }), el('p', { textContent: [inSlot(it.id) ? t('inslot') : '', where || (one ? it.cover.sub : count(g.length, lang()))].filter(Boolean).join('. ') })),
-    el('div', { className: 'acts' }, pc && el('button', { className: 'go', textContent: t('play'), onclick: () => start(it) }), el('button', { className: pc ? 'alt' : 'go', textContent: t('edit'), onclick: () => it == guest ? 0 : make(it), hidden: it == guest }), el('button', { className: 'alt', textContent: t(back ? 'front' : 'back'), onclick: () => { turn(!back); hero() } })))
+    el('div', { className: 'deck' }, el('div', { className: 'acts' }, el('button', { className: 'alt', textContent: t('edit'), onclick: () => make(it), hidden: it == guest }), el('button', { className: 'alt', textContent: t(back ? 'front' : 'back'), onclick: () => { turn(!back); hero() } })),
+      el('div', { className: 'keys' }, el('div', { className: 'pad' }, [['l', 'prev', () => step(-1)], ['r', 'next', () => step(1)], ['u', back ? 'front' : 'back', () => { turn(!back); hero() }], ['d', 'shelf', () => go('wall')]].map(([c, k, f]) => el('button', { className: c, 'aria-label': t(k), title: t(k), 'aria-hidden': c == 'u' ? 'true' : null, tabIndex: c == 'u' ? -1 : 0, onclick: f }))), pc ? el('button', { className: 'amber', onclick: () => start(it) }, el('span', { textContent: t('play') })) : el('button', { className: 'go', textContent: t('print'), onclick: () => go('print') }))))
 }
 
 // ---- playing ----
@@ -69,7 +101,7 @@ async function start(it, n) {
   if (r == 'insert' || r == 'playing') tell(r, it, n); else if (r == 'gone' || r == 'offline') toast(t('e_' + r))
   // everything else arrives as a scene
 }
-function ask(it) { say('pick', el('h2', { textContent: t('pick') }), el('div', { className: 'menu' }, it.games.map((g, i) => el('button', { onclick: () => start(it, i) }, el('i', { textContent: i + 1 }), el('span', {}, el('b', { textContent: g.title }), el('span', { textContent: from(g) }))))), el('div', { className: 'acts' }, el('button', { className: 'alt', textContent: t('close'), onclick: hush }))); $('.menu button').focus() }
+function ask(it) { say('pick', el('h2', { textContent: t('pick') }), el('div', { className: 'menu' }, it.games.map((g, i) => el('button', { onclick: () => start(it, i) }, cassette(g.title), el('span', { className: 'cap' }, el('b', { textContent: `${i < 9 ? i + 1 + '. ' : ''}${g.title}` }), el('span', { textContent: from(g) }))))), el('div', { className: 'acts' }, el('button', { className: 'alt', textContent: t('close'), onclick: hush }))); $('.menu button').focus() }
 function say(k, ...kids) { saying = k; const s = $('#say'); s.replaceChildren(...kids.filter(x => x instanceof Node)); s.hidden = false; document.body.classList.add('saying'); s.setAttribute('role', k == 'started' ? 'status' : 'dialog'); clearTimeout(say.t) }
 function hush() { saying = null; $('#say').hidden = true; document.body.classList.remove('saying') }
 function tell(what, c, n = 0, root) {
@@ -89,9 +121,9 @@ async function scene(s) {
   if (s.what == 'outplaying') return tell(s.what, c, s.game)
   if (mode == 'make' && S.job.state == 'work') return
   if (!s.shelf) guest = { ...c }
-  if (mode != 'shelf') { if (s.what == 'ready') return; D = null; mode = 'shelf'; nav(); $('#side').replaceChildren(); frameView() }
+  if (mode != 'shelf') { if (s.what == 'ready' && mode != 'wall') return; D = null; mode = 'shelf'; nav(); $('#side').replaceChildren(); frameView() }
   turn(false); sel = c.id; const was = inSlot(c.id)
-  await show(); hero(); if (was || s.what == 'started') { ST.drop(c.id, false); ST.lift?.(c.id); ST.drop(c.id, true, () => { click(); ST.lamp(true); if (!was) setTimeout(() => show(), 2600) }) }
+  await show(); hero(); if (was || s.what == 'started') { ST.lamp(false); ST.drop(c.id, () => { click(); ST.lamp(true); if (!was) setTimeout(() => show(), 2600) }) }
   if (s.what != 'ready') tell(s.what, c, s.game, s.root)
 }
 
@@ -137,7 +169,7 @@ function tabGames(b, foot) {
   const fold = s => s.toLocaleLowerCase(lang()).normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i'), want = fold(q.trim()).split(/\s+/)
   const has = new Set(D.games.map(g => g.store + ':' + (g.store == 'rom' ? g.title : g.ref))), hit = all.filter(g => (!filt || filt == g.store || filt == 'rom:' + g.sys) && want.every(x => fold(g.title).includes(x)))
   if (lib && !all.length) b.append(el('p', { className: 'small', style: 'margin:14px 0', textContent: t('noGames') })); else if (lib && !hit.length) b.append(el('p', { className: 'small', style: 'margin:14px 0', textContent: t('noHit') }))
-  b.append(el('ul', {}, hit.slice(0, 120).map(g => { const on = has.has(g.store + ':' + (g.store == 'rom' ? g.title : g.ref)); return el('li', { className: 'g' }, el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: [from(g), g.size ? size(g.size) : ''].filter(Boolean).join(', ') })), el('button', { className: 'ic', disabled: on, 'aria-label': `${t('add')}: ${g.title}`, onclick: () => { if (D.games.length >= 200) return toast(t('limit')); D.games.push({ ...g }); change() } }, svg(on ? 'M5 12l5 5 9-10' : I.plus))) })))
+  b.append(el('ul', {}, hit.slice(0, 120).map(g => { const on = has.has(g.store + ':' + (g.store == 'rom' ? g.title : g.ref)); return el('li', { className: 'g' }, thing(g), el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: [from(g), g.size ? size(g.size) : ''].filter(Boolean).join(', ') })), el('button', { className: 'ic', disabled: on, 'aria-label': `${t('add')}: ${g.title}`, onclick: () => { if (D.games.length >= 200) return toast(t('limit')); D.games.push({ ...g }); change() } }, svg(on ? 'M5 12l5 5 9-10' : I.plus))) })))
   if (hit.length > 120) b.append(el('p', { className: 'small', style: 'margin:14px 0', textContent: t('manyHit', { n: 120, m: hit.length }) }))
   b.append(el('div', { className: 'acts', style: 'margin-top:20px' }, el('button', { className: 'alt', textContent: t('addRoms'), onclick: async () => { if (await act('pick', { what: 'roms' }) == 'ok') books() } }), el('button', { className: 'alt', textContent: t('fresh'), onclick: () => books(1) })))
 }
@@ -179,7 +211,7 @@ function tabCard(b, foot, working) {
   if (D.locked) { b.append(el('p', { textContent: t('notIn') }), forget || ''); foot.append(el('button', { className: 'go', textContent: t('saveCover'), onclick: saveCover })); return }
   const slots = D.was ? S.slots.filter(s => s.root == D.root) : S.slots; if (!slots.some(s => s.root == D.root)) D.root = slots[0]?.root || ''
   const s = slots.find(x => x.root == D.root)
-  if (!s) b.append(el('h2', { textContent: t('slot') }), el('p', { style: 'margin-top:10px', textContent: t('slotT') }))
+  if (!s) b.append(el('img', { src: handSrc, alt: '', className: 'handcrop' }), el('h2', { textContent: t('slot') }), el('p', { style: 'margin-top:10px', textContent: t('slotT') }))
   else {
     b.append(...slots.map(x => el('button', { className: 'slot', 'aria-pressed': String(x.root == D.root), onclick: () => { D.root = x.root; err = ''; panel() } }, svg(I.card), el('span', {}, el('b', { textContent: `${x.label || 'SD'} (${x.root.replace(/[\\/]$/, '').split('/').pop()})` }), el('span', { className: 'small', textContent: t('free', { f: size(x.free), t: size(x.total) }) + (x.card && !D.was ? '. ' + t('has', { t: x.card.title, n: count(x.card.games.length, lang()) }) : '') })))))
     if (s.card && !D.was) { if (!s.mine) D.add = false; b.append(el('div', { className: 'chips' }, s.mine && el('button', { 'aria-pressed': String(D.add), textContent: t('addTo'), onclick: () => { D.add = true; panel() } }), el('button', { 'aria-pressed': String(!D.add), textContent: t('over', { t: s.card.title }), onclick: () => { D.add = false; panel() } })), !D.add && el('p', { className: 'small', textContent: t(s.mine ? 'overT' : 'foreign') })) } else if (!s.card) b.append(el('p', { className: 'small', textContent: t('slotT') }))
@@ -210,6 +242,10 @@ function printing() {
   const jobs = async () => { const o = []; for (const it of l) for (const k of ['label', 'sleeve']) if (P.has(it.id + k)) o.push({ kind: k, card: it, art: await artOf(it) }); return place(o, S.settings) }
   let turnNo = 0; const draw = async () => { const n = ++turnNo, p = await jobs(), k = []; for (const x of p) k.push(await sheet(x, S.settings, lang(), 5, t('note'))); if (n != turnNo) return; pages.replaceChildren(...k); save.disabled = !p.length; save.textContent = p.length ? `${t('pdf')}, ${p.length > 1 ? t('pages', { n: p.length }) : t('page1')}` : t('pNone') }
   save.onclick = async () => { save.disabled = true; const f = await pdf(await jobs(), S.settings, lang(), t('note')); URL.revokeObjectURL(url); url = URL.createObjectURL(f); el('a', { href: url, download: 'KORT.pdf' }).click(); save.disabled = false }
+  if (l.length) { // how the folded sleeve will look
+    const it = cur() && cur() != guest ? cur() : l[0], box = el('div', { className: 'mock', 'aria-hidden': true }, el('img', { src: sleeveSrc, alt: '' })); b.insertBefore(el('div', { className: 'two mocks' }, box, el('img', { src: microSrc, alt: '', className: 'micro' })), pages)
+    artOf(it).then(a => paint(it, 480, 617, a, lang())).then(c => { pin(c, 480, 617, [[25, 121], [541, 152], [546, 857], [29, 804]]); box.append(el('div', { className: 'over cut' }, c)) })
+  }
   if (l.length) foot.append(save)
   side(t('pTitle'), b, l.length && foot); if (l.length) draw()
 }
@@ -223,14 +259,14 @@ function setup() {
   if (pc) {
     b.append(sw('auto'), sw('login', 'loginT'), sw('sound'), el('h3', { textContent: t('romsT') }), el('ul', {}, (s.roms || []).map((r, n) => el('li', { className: 'g' }, el('div', {}, el('b', { textContent: r, style: 'overflow-wrap:anywhere' })), el('button', { className: 'ic', 'aria-label': t('rem', { g: r }), onclick: () => act('unroms', { n }) }, svg(I.x))))), el('button', { className: 'alt', style: 'margin-top:12px', textContent: t('addRoms'), onclick: () => act('pick', { what: 'roms' }) }),
       el('h3', { textContent: t('emu') }), el('ul', {}, el('li', { className: 'g' }, el('div', {}, el('b', { textContent: t('ra') }), el('span', { style: 'overflow-wrap:anywhere', textContent: s.emu.retroarch || t('raNo') })), el('button', { className: 'alt', textContent: t('choose'), onclick: () => act('pick', { what: 'retroarch' }) })),
-        Object.entries(S.systems).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, y]) => { const o = s.emu.own?.[id]; return el('li', { className: 'g' }, el('div', {}, el('b', { textContent: y.name }), el('span', { textContent: o ? o.split(/[\\/]/).pop() : t(y.ok ? 'ready' : 'notReady') })), el('button', { className: 'alt', textContent: t(o ? 'stopUse' : 'other'), onclick: () => o ? act('unown', { sys: id }) : act('pick', { what: 'own', sys: id }) })) })),
+        Object.entries(S.systems).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, y]) => { const o = s.emu.own?.[id]; return el('li', { className: 'g' }, thing({ sys: id }), el('div', {}, el('b', { textContent: y.name }), el('span', { textContent: o ? o.split(/[\\/]/).pop() : t(y.ok ? 'ready' : 'notReady') })), el('button', { className: 'alt', textContent: t(o ? 'stopUse' : 'other'), onclick: () => o ? act('unown', { sys: id }) : act('pick', { what: 'own', sys: id }) })) })),
       el('p', { className: 'small', style: 'margin:26px 0 14px', textContent: t('about', { v: S.version }) }), el('button', { className: 'alt', textContent: t('quit'), onclick: async () => { await act('quit', {}); close(); toast(t('e_offline')) } }))
   } else b.append(sw('sound'), el('p', { className: 'small', style: 'margin-top:20px', textContent: t('web') }))
   side(t('set'), b); b.scrollTop = y
 }
 
 // ---- getting around ----
-function nav() { document.documentElement.lang = lang(); $('nav').replaceChildren(...[['shelf', 'shelf'], ['make', 'neu'], ['print', 'print'], ['set', 'set']].map(([m, k]) => el('button', { textContent: t(k), 'aria-current': mode == m ? 'page' : null, onclick: () => go(m) }))) }
+function nav() { document.documentElement.lang = lang(); $('nav').replaceChildren(...[['wall', 'shelf'], ['make', 'neu'], ['print', 'print'], ['set', 'set']].map(([m, k]) => el('button', { textContent: t(k), 'aria-current': mode == m ? 'page' : null, onclick: () => go(m) }))) }
 function go(m) { hush(); if (m == 'make') return make(); D = null; mode = m; nav(); frameView(); turn(false); if (m == 'print') printing(); else if (m == 'set') setup(); else $('#side').replaceChildren(); show(); hero() }
 function toast(s) { const e = $('#toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 4200) }
 function step(d) { const l = list(), i = l.findIndex(x => x.id == sel) + d; if (mode != 'shelf' || !l[i]) return; sel = l[i].id; turn(false); show(); hero() }
@@ -238,12 +274,13 @@ function move(d) { const m = [...document.querySelectorAll('#say:not([hidden]) b
 const cols = () => { const g = $('.menu'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 1 }
 addEventListener('keydown', e => {
   if (e.target.matches('input,select')) { if (e.key == 'Escape') e.target.blur(); return } if (e.ctrlKey || e.altKey || e.metaKey) return
-  if (e.key == 'Escape') { if (saying) hush(); else if (mode == 'make') { if (S.job.state != 'work') leave(D.was) } else if (mode != 'shelf') go('shelf') }
+  if (e.key == 'Escape') { if (saying) hush(); else if (mode == 'wall') go('shelf'); else if (mode == 'make') { if (S.job.state != 'work') leave(D.was) } else if (mode != 'shelf') go('shelf') }
   else if (saying && /^[1-9]$/.test(e.key) && $('.menu')) $('.menu').children[e.key - 1]?.click()
+  else if (e.key == 'ArrowDown' && mode == 'shelf' && !saying && cur()) go('wall')
   else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && (saying || (mode == 'shelf' && e.key.length > 8))) { e.preventDefault(); move({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols(), ArrowDown: cols() }[e.key]) }
   else if (e.key == 'Enter' && mode == 'shelf' && !saying && document.activeElement == document.body && cur()) start(cur())
 })
-let pad = {}; setInterval(() => { const g = document.hasFocus() && [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g) return; const n = { l: g.buttons[14]?.pressed || g.axes[0] < -.6, r: g.buttons[15]?.pressed || g.axes[0] > .6, u: g.buttons[12]?.pressed || g.axes[1] < -.6, d: g.buttons[13]?.pressed || g.axes[1] > .6, a: g.buttons[0]?.pressed, b: g.buttons[1]?.pressed }; const hit = k => n[k] && !pad[k]; if (hit('l')) move(-1); if (hit('r')) move(1); if (saying && hit('u')) move(-cols()); if (saying && hit('d')) move(cols()); if (hit('a')) { if (saying) document.activeElement.click?.(); else if (mode == 'shelf' && cur()) start(cur()) } if (hit('b') && saying) hush(); pad = n }, 60)
+let pad = {}; setInterval(() => { const g = document.hasFocus() && [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g) return; const n = { l: g.buttons[14]?.pressed || g.axes[0] < -.6, r: g.buttons[15]?.pressed || g.axes[0] > .6, u: g.buttons[12]?.pressed || g.axes[1] < -.6, d: g.buttons[13]?.pressed || g.axes[1] > .6, a: g.buttons[0]?.pressed, b: g.buttons[1]?.pressed }; const hit = k => n[k] && !pad[k]; if (hit('l')) move(-1); if (hit('r')) move(1); if (saying && hit('u')) move(-cols()); if (saying && hit('d')) move(cols()); if (hit('a')) { if (saying) document.activeElement.click?.(); else if (mode == 'shelf' && cur()) start(cur()) } if (hit('b')) { if (saying) hush(); else if (mode == 'wall') go('shelf') } if (!saying && mode == 'shelf' && hit('d') && cur()) go('wall'); pad = n }, 60)
 addEventListener('resize', () => { frameView(); hero() })
 
 async function listen() {
@@ -261,8 +298,9 @@ async function listen() {
     } catch (e) { if (typeof e == 'object' && !(e instanceof TypeError)) console.error(e); if (++lost == 3) toast(t('e_offline')); await new Promise(r => setTimeout(r, Math.min(5000, 400 * lost))) }
   }
 }
-document.fonts.load('800 40px Archivo').then(() => document.fonts.ready).then(async () => {
-  await Promise.all(['expanded', 'extra-condensed', 'normal'].map(w => document.fonts.load(`800 ${w} 20px Archivo`, 'Ağ')))
+$('.logo').onclick = () => { if (mode != 'make') go('shelf') }
+ready.then(() => document.fonts.load('800 40px Archivo')).then(() => document.fonts.ready).then(async () => {
+  await Promise.all(['expanded', 'extra-condensed', 'normal'].map(w => document.fonts.load(`800 ${w} 20px Archivo`, 'Ağ'))); booted = true
   if (pc) { history.replaceState(null, '', location.pathname + location.hash); listen() } else { keep.read(); nav(); frameView(); await show(); hero() }
   document.body.dataset.ready = 1
 })
