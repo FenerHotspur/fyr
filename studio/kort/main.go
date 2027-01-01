@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.2.1"
+const version = "0.3.0"
 
 //go:embed ui/index.html
 var page []byte
@@ -34,7 +34,8 @@ type Settings struct {
 	Paper  string    `json:"paper"`
 	LabelW float64   `json:"labelW"`
 	LabelH float64   `json:"labelH"`
-	Roms   []string  `json:"roms"` // folders with his own dumps
+	Covers bool      `json:"covers"` // look for covers on the internet
+	Roms   []string  `json:"roms"`   // folders with his own dumps
 	Emu    Emulators `json:"emu"`
 }
 type Item struct { // one cartridge on the shelf
@@ -135,7 +136,7 @@ func openApp(dir string) (*App, error) {
 			return nil, e
 		}
 	}
-	a.store.Settings = Settings{Auto: true, Sound: true, Paper: "a4", LabelW: 19.5, LabelH: 25}
+	a.store.Settings = Settings{Auto: true, Sound: true, Paper: "a4", LabelW: 19.5, LabelH: 25, Covers: true}
 	sp := filepath.Join(dir, "shelf.json")
 	if b, e := os.ReadFile(sp); e == nil {
 		if json.Unmarshal(b, &a.store) != nil { // never throw a damaged shelf away
@@ -598,11 +599,11 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var q struct {
-		Root, ID, Title, Png, Art, What, Sys string
-		N                                    int
-		Want                                 []Want
-		Cover                                Cover
-		Settings                             Settings
+		Root, ID, Title, Png, Art, What, Sys, Store, Ref, File string
+		N                                                      int
+		Want                                                   []Want
+		Cover                                                  Cover
+		Settings                                               Settings
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 12<<20)).Decode(&q) != nil {
 		http.Error(w, "bad", 400)
@@ -782,6 +783,16 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		a.save()
 		a.touch()
 		a.mu.Unlock()
+	case "/api/find":
+		a.mu.Lock()
+		on := a.store.Settings.Covers
+		a.mu.Unlock()
+		if !on {
+			out([]string{})
+			return
+		}
+		out(pictures(Ask{Store: q.Store, Ref: q.Ref, Title: q.Title, Sys: q.Sys, File: q.File}, places()))
+		return
 	case "/api/show":
 		a.show()
 	case "/api/quit":

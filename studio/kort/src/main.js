@@ -1,4 +1,4 @@
-import { PALS, STYLES, paint, load, count, lettering } from './cover.js'
+import { PALS, STYLES, paint, load, count, lettering, collage, suit } from './cover.js'
 import { stage, bake, ready, LABEL } from './stage.js'
 import boxy from './photos/boxy.webp'
 import rounded from './photos/rounded.webp'
@@ -19,7 +19,7 @@ const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/sv
 const I = { x: 'M6 6l12 12M18 6L6 18', plus: 'M12 5v14M5 12h14', up: 'M6 14l6-6 6 6', card: 'M5 3h10l4 4v14H5zM9 3v4M12 3v4' }
 
 // ---- where things are kept: the KORT program on Windows, or this browser ----
-let S = { shelf: [], slots: [], settings: { lang: '', auto: true, sound: true, paper: 'a4', labelW: 19.5, labelH: 25, roms: [], emu: { retroarch: '', own: {} } }, job: {}, scene: { n: 0 }, playing: '', systems: {}, version: '' }
+let S = { shelf: [], slots: [], settings: { lang: '', covers: true, auto: true, sound: true, paper: 'a4', labelW: 19.5, labelH: 25, roms: [], emu: { retroarch: '', own: {} } }, job: {}, scene: { n: 0 }, playing: '', systems: {}, version: '' }
 const pc = !!token, art = new Map
 const call = async (path, body) => { const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Kort': token }, body: body && JSON.stringify(body) }); if (!r.ok) throw r.status; return r }
 const keep = { // the browser version
@@ -45,12 +45,14 @@ const ST = stage($('#room'), { onPick(id, tap) { if (mode != 'shelf') return; if
 const inSlot = id => S.slots.some(s => s.card && s.card.id == id)
 const list = () => { const l = [...S.shelf].sort((a, b) => (b.last || 0) - (a.last || 0)); if (guest && !l.some(x => x.id == guest.id)) l.unshift(guest); return l }
 const cur = () => list().find(x => x.id == sel)
-const stamp = (c, a) => JSON.stringify([c.title, c.cover, c.games.length, lang(), a ? a.length : 0])
+// what stands on the spine: the console or the shop, when all games share it
+const dress = it => { const s = new Set(it.games.map(g => g.store && g.store != 'name' ? from(g) : '')); return { title: it.title, games: it.games, cover: it.cover, tag: s.size == 1 ? [...s][0] : '' } }
+const stamp = (c, a) => JSON.stringify([c.title, c.cover, dress(c).tag, c.games.length, lang(), a ? a.length : 0])
 
 async function show() {
   const draft = mode == 'make' && D, l = draft ? [draft] : list(); if (!l.some(x => x.id == sel)) sel = l[0]?.id || ''
   const out = []
-  for (const it of l) { const a = draft ? D.art : await artOf(it), k = stamp(it, a); let f = faces.get(it.id); if (!f || f.k != k) { f = { k, canvas: bake(await paint(it, 720, Math.round(720 / LABEL), a, lang()), 900) }; faces.set(it.id, f) } out.push({ id: it.id, canvas: f.canvas, rev: k, in: !draft && inSlot(it.id) }) }
+  for (const it of l) { const a = draft ? D.art : await artOf(it), k = stamp(it, a); let f = faces.get(it.id); if (!f || f.k != k) { f = { k, canvas: bake(await paint(dress(it), 720, Math.round(720 / LABEL), a, lang()), 900) }; faces.set(it.id, f) } out.push({ id: it.id, canvas: f.canvas, rev: k, in: !draft && inSlot(it.id) }) }
   if ((mode == 'make' && D) != draft) return
   ST.set(out, sel); colours()
 }
@@ -62,7 +64,7 @@ function frameView() { const wide = innerWidth > 860, open = !['shelf', 'wall'].
 
 // a cover seen at an angle: the four corners of a flat picture go to four points
 function pin(e, W, H, q) { const [a, b, c, d] = q, S = (p, r) => p[0] * r[1] - p[1] * r[0], v = (p, r) => [p[0] - r[0], p[1] - r[1]], s = [a[0] - b[0] + c[0] - d[0], a[1] - b[1] + c[1] - d[1]], k = v(b, c), l = v(d, c), m = S(k, l), g = S(s, l) / m, h = S(k, s) / m; e.style.transformOrigin = '0 0'; e.style.transform = `matrix3d(${[(b[0] - a[0] + g * b[0]) / W, (b[1] - a[1] + g * b[1]) / W, 0, g / W, (d[0] - a[0] + h * d[0]) / H, (d[1] - a[1] + h * d[1]) / H, 0, h / H, 0, 0, 1, 0, a[0], a[1], 0, 1].join()})` }
-const SAMPLE = { title: 'KORT', games: [{}], cover: { style: 3, pal: 0, seed: 7, sub: '', num: '' } }
+const SAMPLE = { title: 'KORT', games: [{}], cover: { frame: 1, style: 3, pal: 10, seed: 7, sub: '', num: '' } }
 async function first() { // nobody has made a cartridge yet: a hand, a card, a slot
   const f = $('#first'); if (f.firstChild) return; const box = el('div', { className: 'hand' }, el('img', { src: handSrc, alt: '' })); f.append(box); const c = await paint(SAMPLE, 463, 600, null, lang()); c.style.borderRadius = '24px'; pin(c, 463, 600, [[1172, 433], [1418, 441], [1408, 750], [1163, 742]]); box.append(el('div', { className: 'over' }, c)); const fit = () => { const s = Math.max(innerWidth / 2576, innerHeight / 1449); box.style.transform = `translate(-50%,-50%) scale(${s})`; box.style.left = innerWidth < 861 ? `calc(50% - ${20 * s}px)` : '50%' }; fit(); addEventListener('resize', fit)
 }
@@ -129,11 +131,11 @@ async function scene(s) {
 
 // ---- making a cartridge ----
 let lib = null, q = '', filt = ''
-const fresh = () => ({ style: Math.random() * 7 | 0, pal: Math.random() * PALS.length | 0, seed: Math.random() * 1e6 | 0, sub: '', num: '' })
+const fresh = () => ({ frame: 1, bare: false, style: Math.random() * 7 | 0, pal: Math.random() * PALS.length | 0, seed: Math.random() * 1e6 | 0, sub: '', num: '' })
 function make(it) {
   hush(); turn(false); mode = 'make'; S.job = pc ? { ...S.job, seen: S.job.id + S.job.state } : {}
   const slot = it && S.slots.find(s => s.card && s.card.id == it.id)
-  D = it ? { id: 'draft', was: it.id, title: it.title, typed: true, cover: { ...it.cover }, art: null, artNew: false, root: slot?.root || '', locked: pc && !(slot && slot.mine), add: false, games: it.games.map((g, i) => ({ ...g, keep: i + 1 })) } : { id: 'draft', was: '', title: '', typed: false, cover: fresh(), art: null, games: [], root: '', add: false, locked: false }
+  D = it ? { id: 'draft', was: it.id, title: it.title, typed: true, cover: { ...it.cover }, art: null, artNew: false, root: slot?.root || '', locked: pc && !(slot && slot.mine), add: false, games: it.games.map((g, i) => ({ ...g, keep: i + 1 })) } : { id: 'draft', was: '', title: '', typed: false, cover: fresh(), auto: true, art: null, games: [], root: '', add: false, locked: false }
   if (it?.art) artOf(it).then(a => { if (D && D.was == it.id && !D.artNew) { D.art = a; show() } })
   tab = D.locked || it ? 2 : 1; err = ''; nav(); frameView(); panel(); show(); hero(); if (pc) books()
 }
@@ -155,7 +157,7 @@ const nextTab = (foot, i) => foot.append(el('button', { className: 'go', textCon
 function tabGames(b, foot) {
   nextTab(foot, 2)
   if (D.locked) b.append(el('p', { className: 'err', textContent: t('notIn') }))
-  const change = () => { retitle(); panel(); redraw() }
+  const change = () => { retitle(); panel(); redraw(); seek() }
   b.append(el('h3', { textContent: t('on'), style: 'margin-top:4px' }), D.games.length ? el('ul', {}, D.games.map((g, i) => el('li', { className: 'g' }, el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: pc ? [from(g), g.kind == 'key' || (!g.keep && !g.on && g.store != 'rom') ? t('key') : t('oncard')].join(', ') : '' })), i > 0 && el('button', { className: 'ic', 'aria-label': t('up', { g: g.title }), disabled: D.locked, onclick: () => { D.games.splice(i - 1, 0, D.games.splice(i, 1)[0]); change() } }, svg(I.up)), el('button', { className: 'ic', 'aria-label': t('rem', { g: g.title }), disabled: D.locked, onclick: () => { D.games.splice(i, 1); change() } }, svg(I.x))))) : el('p', { className: 'small', textContent: t('none') }))
   for (const g of D.games) if (!g.keep && g.store == 'gog' && g.full) b.append(el('label', { className: 'sw' }, el('span', {}, el('b', { textContent: D.games.filter(x => x.store == 'gog' && x.full && !x.keep).length > 1 ? `${t('putOn')}: ${g.title}` : t('putOn') }), el('span', { className: 'small', textContent: t('putOnT', { s: g.size ? size(g.size) : 'GOG' }) })), el('input', { type: 'checkbox', checked: !!g.on, onchange: e => { g.on = e.target.checked; panel() } })))
   if (D.locked) return
@@ -174,24 +176,43 @@ function tabGames(b, foot) {
   b.append(el('div', { className: 'acts', style: 'margin-top:20px' }, el('button', { className: 'alt', textContent: t('addRoms'), onclick: async () => { if (await act('pick', { what: 'roms' }) == 'ok') books() } }), el('button', { className: 'alt', textContent: t('fresh'), onclick: () => books(1) })))
 }
 
+// ---- the real cover of the game, looked up by the program on this computer ----
+const known = new Map, small = async u => { const i = await load(u); if (!i) return null; const z = Math.min(1, 1100 / Math.max(i.width, i.height)), k = el('canvas', { width: i.width * z | 0, height: i.height * z | 0 }), c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, k.width, k.height); return k.toDataURL('image/jpeg', .88) }
+const ask1 = g => { const k = [g.store, g.sys, g.title].join('|'); if (!known.has(k)) known.set(k, call('/api/find', { store: g.store, ref: g.store == 'rom' ? '' : g.ref, title: g.title, sys: g.sys || '', file: g.store == 'rom' ? (g.ref || g.file || '').split(/[\\/]/).pop() : '' }).then(r => r.json()).then(l => Promise.all(l.map(small))).then(l => l.filter(Boolean)).catch(() => { known.delete(k); return [] })); return known.get(k) }
+async function seek() {
+  if (!pc || !S.settings.covers || !D || !D.games.length) return; const d = D, k = d.games.map(g => g.title).join('|'); if (d.sought == k) return; d.sought = k; d.finds = null
+  const l = await Promise.all(d.games.slice(0, 4).map(ask1)); if (D != d || d.sought != k) return; const f = l.map(x => x[0]).filter(Boolean); d.finds = d.games.length == 1 ? l[0] : f.length > 1 ? [await collage(f), ...f.slice(0, 3)] : f
+  if (d.auto && d.finds.length) await use(d.finds[0]); else if (tab == 2 && !document.activeElement?.matches('input')) panel()
+}
+async function use(u) { D.art = u; D.artNew = true; D.cover.style = STYLES - 1; D.cover.bare = true; if (!D.palSet) D.cover.pal = await suit(u); if (tab == 2 && !document.activeElement?.matches('input')) panel(); show() }
+
 async function own(file) { // his own picture: made small enough to keep
-  const u = URL.createObjectURL(file), i = await load(u); URL.revokeObjectURL(u); if (!i) return; const z = Math.min(1, 1000 / Math.max(i.width, i.height)), k = el('canvas', { width: i.width * z | 0, height: i.height * z | 0 }); k.getContext('2d').drawImage(i, 0, 0, k.width, k.height); D.art = k.toDataURL('image/jpeg', .86); D.artNew = true; D.cover.style = STYLES - 1; panel(); show()
+  const u = URL.createObjectURL(file), i = await load(u); URL.revokeObjectURL(u); if (!i) return; const z = Math.min(1, 1000 / Math.max(i.width, i.height)), k = el('canvas', { width: i.width * z | 0, height: i.height * z | 0 }); k.getContext('2d').drawImage(i, 0, 0, k.width, k.height); D.art = k.toDataURL('image/jpeg', .86); D.artNew = true; D.auto = false; D.cover.bare = false; D.cover.style = STYLES - 1; panel(); show()
 }
 function tabCover(b, foot) {
   nextTab(foot, 3)
   const c = D.cover, inp = (id, k, max, get, set) => el('label', { className: 'f' }, t(k), el('input', { type: 'text', id, maxLength: max, value: get(), autocomplete: 'off', oninput: e => { set(e.target.value); redraw() } }))
   b.append(inp('ti', 'title', 80, () => D.title, v => { D.title = v; D.typed = !!v.trim() }), el('div', { className: 'two', style: 'grid-template-columns:2fr 1fr' }, inp('su', 'sub', 60, () => c.sub, v => c.sub = v), inp('nu', 'num', 6, () => c.num, v => c.num = v)))
+  seek()
+  b.append(el('h3', { textContent: t('found') })); const f = D.finds
+  if (!pc) b.append(el('p', { className: 'small', textContent: t('foundWeb') }))
+  else if (!S.settings.covers) b.append(el('p', { className: 'small', textContent: t('coversT') }), el('button', { className: 'alt', style: 'margin-top:10px', textContent: t('foundOn'), onclick: async () => { await settings({ covers: true }); panel() } }))
+  else if (!f) b.append(el('p', { className: 'small', role: 'status', textContent: t('seeking') }))
+  else if (!f.length) b.append(el('p', { className: 'small', textContent: t('notFound') }))
+  else b.append(el('div', { className: 'arts finds' }, f.map((u, i) => el('button', { 'aria-label': `${t('found')} ${i + 1}`, 'aria-pressed': String(c.style == STYLES - 1 && D.art == u), onclick: () => { D.auto = false; use(u) } }, el('img', { src: u, alt: '' })))))
+  b.append(el('h3', { textContent: t('frame') }), el('div', { className: 'chips' }, [1, 0].map(i => el('button', { 'aria-pressed': String((c.frame || 0) == i), textContent: t('frames')[i], onclick: () => { c.frame = i; panel(); show() } }))))
+  if (c.style == STYLES - 1 && c.frame) b.append(el('label', { className: 'sw' }, el('span', {}, el('b', { textContent: t('over1') })), el('input', { type: 'checkbox', checked: !c.bare, onchange: e => { c.bare = !e.target.checked; show() } })))
   const arts = el('div', { className: 'arts' })
   for (let i = 0; i < STYLES; i++) {
-    const last = i == STYLES - 1, bt = el('button', { 'aria-pressed': String(c.style == i), onclick: () => { if (last && !D.art) return file.click(); c.style = i; panel(); show() } })
-    if (last && !D.art) bt.append(el('div', { className: 'pic' }, svg(I.plus))); else { const k = el('canvas', { width: 180, height: 216 }); bt.append(k); paint({ title: D.title || 'KORT', games: D.games, cover: { ...c, style: i } }, 180, 216, last ? D.art : null, lang()).then(x => k.getContext('2d').drawImage(x, 0, 0)) }
+    const last = i == STYLES - 1, bt = el('button', { 'aria-pressed': String(c.style == i), onclick: () => { if (last && !D.art) return file.click(); D.auto = false; c.style = i; panel(); show() } })
+    if (last && !D.art) bt.append(el('div', { className: 'pic' }, svg(I.plus))); else { const k = el('canvas', { width: 180, height: 216 }); bt.append(k); paint({ ...dress(D), title: D.title || 'KORT', cover: { ...c, style: i } }, 180, 216, last ? D.art : null, lang()).then(x => k.getContext('2d').drawImage(x, 0, 0)) }
     bt.append(el('span', { textContent: t('styles')[i] })); arts.append(bt)
   }
   const file = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: e => e.target.files[0] && own(e.target.files[0]) })
-  b.append(el('h3', { textContent: t('art') }), arts, file, el('div', { className: 'acts', style: 'margin-top:16px' }, el('button', { className: 'alt', textContent: t('dice'), onclick: () => { c.seed = Math.random() * 1e6 | 0; if (c.style == STYLES - 1) c.style = Math.random() * 7 | 0; panel(); show() } }), D.art && el('button', { className: 'alt', textContent: t('ownHave'), onclick: () => file.click() })))
-  b.append(el('h3', { textContent: t('colours') }), el('div', { className: 'pal' }, PALS.map((p, i) => el('button', { 'aria-pressed': String(c.pal == i), 'aria-label': `${t('colours')} ${i + 1}`, onclick: () => { c.pal = i; panel(); show() } }, [0, 1, 2, 3, 4].map(k => el('i', { style: `background:${p[k]}` }))))))
-  const code = el('input', { type: 'text', id: 'code', placeholder: 'KORT1:…', 'aria-label': t('codeIn'), oninput: e => { const v = e.target.value.trim(); if (!v) return; try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v.replace(/^KORT1:/, '').replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))), n = (x, m) => Math.max(0, Math.min(m, x | 0)); D.cover = { style: n(o.s, STYLES - 2), pal: n(o.p, PALS.length - 1), seed: n(o.d, 1e6), sub: String(o.b || '').slice(0, 60), num: String(o.n || '').slice(0, 6) }; if (o.t) { D.title = String(o.t).slice(0, 80); D.typed = true } e.target.blur(); panel(); show() } catch { if (v.length > 30) toast(t('codeBad')) } } })
-  b.append(el('h3', { textContent: t('codeIn') }), el('p', { className: 'small', style: 'margin-bottom:10px', textContent: t('codeT') }), code, el('button', { className: 'alt', style: 'margin-top:10px', textContent: t('code'), onclick: async () => { const s = 'KORT1:' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ t: D.title, s: Math.min(c.style, STYLES - 2), p: c.pal, d: c.seed, b: c.sub, n: c.num })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); try { await navigator.clipboard.writeText(s); toast(t('codeOk')) } catch { code.value = s; code.select() } } }))
+  b.append(el('h3', { textContent: t('art') }), arts, file, el('div', { className: 'acts', style: 'margin-top:16px' }, el('button', { className: 'alt', textContent: t('dice'), onclick: () => { D.auto = false; c.seed = Math.random() * 1e6 | 0; if (c.style == STYLES - 1) c.style = Math.random() * 7 | 0; panel(); show() } }), D.art && el('button', { className: 'alt', textContent: t('ownHave'), onclick: () => file.click() })))
+  b.append(el('h3', { textContent: t('colours') }), el('div', { className: 'pal' }, PALS.map((p, i) => el('button', { 'aria-pressed': String(c.pal == i), 'aria-label': `${t('colours')} ${i + 1}`, onclick: () => { D.palSet = true; c.pal = i; panel(); show() } }, [0, 1, 2, 3, 4].map(k => el('i', { style: `background:${p[k]}` }))))))
+  const code = el('input', { type: 'text', id: 'code', placeholder: 'KORT1:…', 'aria-label': t('codeIn'), oninput: e => { const v = e.target.value.trim(); if (!v) return; try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v.replace(/^KORT1:/, '').replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))), n = (x, m) => Math.max(0, Math.min(m, x | 0)); D.auto = false; D.palSet = true; D.cover = { frame: n(o.f, 1), bare: false, style: n(o.s, STYLES - 2), pal: n(o.p, PALS.length - 1), seed: n(o.d, 1e6), sub: String(o.b || '').slice(0, 60), num: String(o.n || '').slice(0, 6) }; if (o.t) { D.title = String(o.t).slice(0, 80); D.typed = true } e.target.blur(); panel(); show() } catch { if (v.length > 30) toast(t('codeBad')) } } })
+  b.append(el('h3', { textContent: t('codeIn') }), el('p', { className: 'small', style: 'margin-bottom:10px', textContent: t('codeT') }), code, el('button', { className: 'alt', style: 'margin-top:10px', textContent: t('code'), onclick: async () => { const s = 'KORT1:' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ t: D.title, s: Math.min(c.style, STYLES - 2), p: c.pal, d: c.seed, b: c.sub, n: c.num, f: c.frame || 0 })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); try { await navigator.clipboard.writeText(s); toast(t('codeOk')) } catch { code.value = s; code.select() } } }))
 }
 
 const bytes = () => D.games.reduce((n, g) => n + (!g.keep && (g.store == 'rom' || g.on) ? g.size || 0 : 0), 0)
@@ -220,7 +241,7 @@ function tabCard(b, foot, working) {
   b.append(forget || '')
   foot.append(el('button', { className: 'go', textContent: t(D.was || (s?.card && D.add) ? 'makeUp' : 'make'), disabled: !s || s.busy || !D.games.length, onclick: () => write(s) }))
 }
-const png = async (c, a) => (await paint(c, 600, Math.round(600 * S.settings.labelH / S.settings.labelW), a, lang())).toDataURL('image/png')
+const png = async (c, a) => (await paint(dress(c), 600, Math.round(600 * S.settings.labelH / S.settings.labelW), a, lang())).toDataURL('image/png')
 const newArt = () => D.artNew && D.cover.style == STYLES - 1 ? D.art : ''
 async function write(s) {
   let games = D.games, was = D.was; if (!was && s.card && D.add) { was = s.card.id; games = [...s.card.games.map((g, i) => ({ ...g, keep: i + 1 })), ...D.games.map(g => ({ ...g, keep: 0 }))]; if (!D.typed) D.title = t('mix', { n: games.length }); D.games = games }
@@ -239,12 +260,12 @@ function printing() {
   const num = (k, lo, hi) => el('label', { className: 'f' }, t(k == 'labelW' ? 'w' : 'h'), el('input', { type: 'number', id: k, min: lo, max: hi, step: .5, value: S.settings[k], onchange: async e => { const v = +e.target.value; if (v >= lo && v <= hi) { await settings({ [k]: v }); draw(); show() } else e.target.value = S.settings[k] } }))
   const save = el('button', { className: 'go', textContent: t('pdf') })
   b.append(el('p', { textContent: t(l.length ? 'pT' : 'pEmpty') })); if (l.length) b.append(el('div', { style: 'margin-top:16px' }, g), pages, el('h3', { textContent: t('lsize') }), el('p', { className: 'small', textContent: t('lsizeT') }), el('div', { className: 'two' }, num('labelW', 10, 24), num('labelH', 10, 32)), el('label', { className: 'f' }, t('paper'), el('select', { id: 'paper', onchange: async e => { await settings({ paper: e.target.value }); draw() } }, Object.entries({ a4: 'A4', letter: 'Letter' }).map(([k, v]) => el('option', { value: k, textContent: v, selected: S.settings.paper == k })))))
-  const jobs = async () => { const o = []; for (const it of l) for (const k of ['label', 'sleeve']) if (P.has(it.id + k)) o.push({ kind: k, card: it, art: await artOf(it) }); return place(o, S.settings) }
+  const jobs = async () => { const o = []; for (const it of l) for (const k of ['label', 'sleeve']) if (P.has(it.id + k)) o.push({ kind: k, card: dress(it), art: await artOf(it) }); return place(o, S.settings) }
   let turnNo = 0; const draw = async () => { const n = ++turnNo, p = await jobs(), k = []; for (const x of p) k.push(await sheet(x, S.settings, lang(), 5, t('note'))); if (n != turnNo) return; pages.replaceChildren(...k); save.disabled = !p.length; save.textContent = p.length ? `${t('pdf')}, ${p.length > 1 ? t('pages', { n: p.length }) : t('page1')}` : t('pNone') }
   save.onclick = async () => { save.disabled = true; const f = await pdf(await jobs(), S.settings, lang(), t('note')); URL.revokeObjectURL(url); url = URL.createObjectURL(f); el('a', { href: url, download: 'KORT.pdf' }).click(); save.disabled = false }
   if (l.length) { // how the folded sleeve will look
     const it = cur() && cur() != guest ? cur() : l[0], box = el('div', { className: 'mock', 'aria-hidden': true }, el('img', { src: sleeveSrc, alt: '' })); b.insertBefore(el('div', { className: 'two mocks' }, box, el('img', { src: microSrc, alt: '', className: 'micro' })), pages)
-    artOf(it).then(a => paint(it, 480, 617, a, lang())).then(c => { pin(c, 480, 617, [[25, 121], [541, 152], [546, 857], [29, 804]]); box.append(el('div', { className: 'over cut' }, c)) })
+    artOf(it).then(a => paint(dress(it), 480, 617, a, lang())).then(c => { pin(c, 480, 617, [[25, 121], [541, 152], [546, 857], [29, 804]]); box.append(el('div', { className: 'over cut' }, c)) })
   }
   if (l.length) foot.append(save)
   side(t('pTitle'), b, l.length && foot); if (l.length) draw()
@@ -257,7 +278,7 @@ function setup() {
   const s = S.settings, y = $('.body')?.scrollTop || 0, b = el('div', { className: 'body', 'data-tab': 's' }), sw = (k, sub) => el('label', { className: 'sw' }, el('span', {}, el('b', { textContent: t(k) }), sub && el('span', { className: 'small', textContent: t(sub) })), el('input', { type: 'checkbox', id: 's' + k, checked: !!s[k], onchange: async e => { await settings({ [k]: e.target.checked }); if (k == 'sound') click() } }))
   b.append(el('label', { className: 'f', style: 'margin:0 0 10px' }, t('lang'), el('select', { id: 'lang', onchange: async e => { await settings({ lang: e.target.value }); nav(); setup(); show(); hero() } }, Object.entries(WORDS).map(([k, v]) => el('option', { value: k, textContent: v.name, selected: lang() == k })))))
   if (pc) {
-    b.append(sw('auto'), sw('login', 'loginT'), sw('sound'), el('h3', { textContent: t('romsT') }), el('ul', {}, (s.roms || []).map((r, n) => el('li', { className: 'g' }, el('div', {}, el('b', { textContent: r, style: 'overflow-wrap:anywhere' })), el('button', { className: 'ic', 'aria-label': t('rem', { g: r }), onclick: () => act('unroms', { n }) }, svg(I.x))))), el('button', { className: 'alt', style: 'margin-top:12px', textContent: t('addRoms'), onclick: () => act('pick', { what: 'roms' }) }),
+    b.append(sw('auto'), sw('login', 'loginT'), sw('covers', 'coversT'), sw('sound'), el('h3', { textContent: t('romsT') }), el('ul', {}, (s.roms || []).map((r, n) => el('li', { className: 'g' }, el('div', {}, el('b', { textContent: r, style: 'overflow-wrap:anywhere' })), el('button', { className: 'ic', 'aria-label': t('rem', { g: r }), onclick: () => act('unroms', { n }) }, svg(I.x))))), el('button', { className: 'alt', style: 'margin-top:12px', textContent: t('addRoms'), onclick: () => act('pick', { what: 'roms' }) }),
       el('h3', { textContent: t('emu') }), el('ul', {}, el('li', { className: 'g' }, el('div', {}, el('b', { textContent: t('ra') }), el('span', { style: 'overflow-wrap:anywhere', textContent: s.emu.retroarch || t('raNo') })), el('button', { className: 'alt', textContent: t('choose'), onclick: () => act('pick', { what: 'retroarch' }) })),
         Object.entries(S.systems).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, y]) => { const o = s.emu.own?.[id]; return el('li', { className: 'g' }, thing({ sys: id }), el('div', {}, el('b', { textContent: y.name }), el('span', { textContent: o ? o.split(/[\\/]/).pop() : t(y.ok ? 'ready' : 'notReady') })), el('button', { className: 'alt', textContent: t(o ? 'stopUse' : 'other'), onclick: () => o ? act('unown', { sys: id }) : act('pick', { what: 'own', sys: id }) })) })),
       el('p', { className: 'small', style: 'margin:26px 0 14px', textContent: t('about', { v: S.version }) }), el('button', { className: 'alt', textContent: t('quit'), onclick: async () => { await act('quit', {}); close(); toast(t('e_offline')) } }))

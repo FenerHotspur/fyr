@@ -49,6 +49,8 @@ func bus(letter string) uint32 {
 	return *(*uint32)(unsafe.Pointer(&out[28]))
 }
 
+var pictures = findCovers
+
 var kinds = map[string]bool{} // letter → is a card or an outside disk; asked once per disk
 
 func volumes() (out []Vol) {

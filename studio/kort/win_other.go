@@ -5,6 +5,7 @@ package main
 // For development on Linux: folders under KORT_DEV/slots stand in for cards, and starting a game only writes it down.
 
 import (
+	"encoding/base64"
 	"fmt"
 	"os"
 	"os/signal"
@@ -33,6 +34,14 @@ func launch(s Start) (uintptr, error) {
 	return 0, os.WriteFile(dev("launched.txt"), []byte(s.URL+s.Exe+" "+s.Args), 0o644)
 }
 
+// pictures: no internet in development; covers come from a folder.
+func pictures(a Ask, _ Places) []string {
+	b, e := os.ReadFile(dev("covers", a.Title+".jpg"))
+	if e != nil {
+		return []string{}
+	}
+	return []string{"data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(b)}
+}
 func findRetroArch() string { return dev("RetroArch", "retroarch.exe") }
 func pick(what string) string {
 	if what == "roms" {

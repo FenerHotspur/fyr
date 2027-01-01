@@ -10,6 +10,8 @@ export const PALS = [
   ['#1b1b1e', '#55555c', '#a9a9b0', '#f2f2f0', '#ff3d2e'],
   ['#3b1c32', '#a0325a', '#f26a8d', '#fff0ea', '#46b5a7'],
   ['#102e3c', '#147d83', '#7ad3c5', '#fdf6e3', '#ff8552'],
+  ['#1c1012', '#e4252c', '#ff8a5c', '#fff3ec', '#ffc53d'],
+  ['#0c1b22', '#0aa3c2', '#ff5148', '#f2fbfd', '#ffd23f'],
 ]
 export const STYLES = 8 // the last one is the owner's own picture
 
@@ -114,7 +116,47 @@ function grain(c, W, H, a) {
   c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = a; c.fillStyle = c.createPattern(noise, 'repeat'); c.fillRect(0, 0, W, H); c.restore()
 }
 
+// The modern frame: the picture runs from edge to edge, a bright spine on the left carries name, console and number, like a game on a shelf.
+function modern(c, W, H, card, img, lang) {
+  const v = card.cover, p = PALS[v.pal] || PALS[0], r = rng(v.seed + 1), sw = W * .146, aw = W - sw, own = v.style == STYLES - 1 && img, many = card.games.length > 1
+  c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); c.save(); c.translate(sw, 0); c.beginPath(); c.rect(0, 0, aw, H); c.clip()
+  if (own) {
+    const q = Math.max(aw / img.width, H / img.height), b = Math.min(aw / img.width, H / img.height)
+    if (img.width / img.height > .95) { // a wide box: whole, on its own soft colours
+      c.filter = `blur(${W * .05}px) saturate(1.2)`; c.drawImage(img, (aw - img.width * q * 1.25) / 2, (H - img.height * q * 1.25) / 2, img.width * q * 1.25, img.height * q * 1.25); c.filter = 'none'; c.fillStyle = '#0004'; c.fillRect(0, 0, aw, H)
+      const h = img.height * b, y = (H - h) * (v.bare ? .5 : .3); c.shadowColor = '#000a'; c.shadowBlur = W * .05; c.shadowOffsetY = W * .02; c.drawImage(img, 0, y, aw, h); c.shadowColor = 'transparent'
+    } else c.drawImage(img, (aw - img.width * q) / 2, (H - img.height * q) / 2, img.width * q, img.height * q)
+  } else { (art[v.style] || art[0])(c, aw, H, p, r); grain(c, aw, H, .12) }
+  if (!own || !v.bare) {
+    const m = aw * .07, foot = v.sub || (many ? count(card.games.length, lang) : ''), fh = foot ? H * .05 : 0, g = c.createLinearGradient(0, H * .45, 0, H); g.addColorStop(0, p[0] + '00'); g.addColorStop(.5, p[0] + 'd9'); g.addColorStop(1, p[0]); c.fillStyle = g; c.fillRect(0, H * .45, aw, H * .55)
+    const l = lettering(c, card.title || 'KORT', aw - 2 * m, H * .25, lang), lh = l.size * .8; let y = H - m - fh * 1.3 - lh * (l.use.length - 1) - l.size * .03
+    c.fillStyle = p[3]; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; for (const [s, w] of l.use) { c.font = `800 ${w} ${l.size}px Archivo`; c.fillText(s, m, y); y += lh }
+    if (foot) { let z = fh * .8; c.font = `600 normal ${z}px Archivo`; z *= Math.min(1, (aw - 2 * m) / c.measureText(foot).width); c.font = `600 normal ${z}px Archivo`; c.fillText(foot, m, H - m * .85) }
+  }
+  c.restore()
+  const g = c.createLinearGradient(0, 0, sw, 0), q = p[1]; g.addColorStop(0, mix(q, '#000000', .18)); g.addColorStop(.16, mix(q, '#ffffff', .12)); g.addColorStop(.3, q); g.addColorStop(1, q); c.fillStyle = g; c.fillRect(0, 0, sw, H); c.fillStyle = '#0005'; c.fillRect(sw, 0, W * .007, H)
+  const top = v.num || (many ? '×' + card.games.length : ''), ph = sw * 1.05; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'
+  if (top) { let z = sw * .56; c.font = `800 condensed ${z}px Archivo`; z *= Math.min(1, sw * .8 / c.measureText(top).width); c.fillRect(0, 0, sw, ph); c.fillStyle = q; c.font = `800 condensed ${z}px Archivo`; c.fillText(top, sw / 2, ph * .54); c.fillStyle = '#fff' }
+  const from = card.tag || 'KORT', long = H - (top ? ph : 0) - sw * .9; c.translate(sw / 2, H - sw * .45); c.rotate(-Math.PI / 2); c.textAlign = 'left'
+  let z = sw * .6; c.font = `800 semi-condensed ${z}px Archivo`; const tw = c.measureText(card.title || 'KORT').width; c.font = `600 normal ${sw * .36}px Archivo`; const fw = c.measureText(from).width; z *= Math.min(1, (long - fw - sw * .6) / tw)
+  c.font = `800 semi-condensed ${z}px Archivo`; c.fillText(card.title || 'KORT', 0, sw * .03); c.globalAlpha = .9; c.textAlign = 'right'; c.font = `600 normal ${sw * .36}px Archivo`; c.fillText(from, long, sw * .02); c.restore()
+}
+
+// several covers on one label
+export async function collage(list) {
+  const I = (await Promise.all(list.slice(0, 4).map(load))).filter(Boolean), k = document.createElement('canvas'), c = k.getContext('2d'); k.width = 680; k.height = 1020
+  const R = [[[0, 0, 680, 1020]], [[0, 0, 680, 508], [0, 512, 680, 508]], [[0, 0, 680, 508], [0, 512, 338, 508], [342, 512, 338, 508]], [[0, 0, 338, 508], [342, 0, 338, 508], [0, 512, 338, 508], [342, 512, 338, 508]]][I.length - 1] || []
+  c.fillStyle = '#111'; c.fillRect(0, 0, 680, 1020); R.forEach(([x, y, w, h], i) => { const g = I[i], s = Math.max(w / g.width, h / g.height), sw = w / s, sh = h / s; c.drawImage(g, (g.width - sw) / 2, (g.height - sh) * .3, sw, sh, x, y, w, h) }); return k.toDataURL('image/jpeg', .88)
+}
+// the colours that go best with a picture
+export async function suit(src) {
+  const i = await load(src); if (!i) return 0; const k = document.createElement('canvas'); k.width = 20; k.height = 30; const c = k.getContext('2d'); c.drawImage(i, 0, 0, 20, 30); const d = c.getImageData(0, 0, 20, 30).data, hue = (r, g, b) => { const M = Math.max(r, g, b), m = Math.min(r, g, b), q = M - m; if (!q) return [0, 0]; const h = M == r ? (g - b) / q % 6 : M == g ? (b - r) / q + 2 : (r - g) / q + 4; return [h * 60, q / 255 * (M / 255)] }; let x = 0, y = 0, n = 0
+  for (let j = 0; j < d.length; j += 4) { const [h, s] = hue(d[j], d[j + 1], d[j + 2]), w = s * s; x += Math.cos(h / 57.3) * w; y += Math.sin(h / 57.3) * w; n += w } if (n < 8) return 7
+  const H = Math.atan2(y, x) * 57.3; let best = 0, far = 999; PALS.forEach((p, j) => { const [h, s] = hue(...hex(p[1])), q = Math.abs(((h - H) % 360 + 540) % 360 - 180) + (s < .2 ? 90 : 0) - s * 12; if (q < far) { far = q; best = j } }); return best
+}
+
 export function face(c, W, H, card, img, lang) {
+  if (card.cover.frame) return modern(c, W, H, card, img, lang)
   const v = card.cover, p = PALS[v.pal] || PALS[0], r = rng(v.seed + 1), m = W * .065
   c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip()
   const own = v.style == STYLES - 1 && img

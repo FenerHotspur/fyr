@@ -25,6 +25,8 @@ type Cover struct {
 	Seed  int    `json:"seed"`
 	Sub   string `json:"sub"`
 	Num   string `json:"num"`
+	Frame int    `json:"frame,omitempty"` // 1: picture from edge to edge with a coloured spine
+	Bare  bool   `json:"bare,omitempty"`  // the picture already has the name of the game on it
 }
 
 // Entry is one game on a card. A card can hold many.

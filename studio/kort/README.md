@@ -2,7 +2,7 @@
 SD cards as game cartridges for Windows. Put a card in and its game starts; with several games on a card, a menu opens.
 
 - **On a card**: games from Steam, GOG and Epic (the card is a key, the game stays on the PC), whole GOG games, and the owner's own cartridge dumps for 23 consoles, opened in his own RetroArch or another emulator. Up to 200 games per card.
-- **Covers**: seven drawn styles or the owner's own picture, printed in real size as a label or a folded sleeve.
+- **Covers**: seven drawn styles, the real cover found by the program, or the owner's own picture, printed in real size as a label or a folded sleeve.
 - **In the browser**: `ui/index.html` also works alone, as the cover and printing part for phones.
 
 ## How it is built
@@ -21,6 +21,7 @@ node build-exe.mjs    # release/KORT-<version>.zip
 - It only writes in `\KORT` on the card, never formats, and never touches other files.
 - A card can only ask for three things: a game by its store number, a GOG program inside its own folder (checked by hash), or a dump of a known kind. Emulators are chosen on the PC, never by a card.
 - Cards carry a signature from the PC that made them. Any other card asks before the first start. The hash covers the program that starts, not every file next to it, so that question matters.
+- To find covers it asks only the hosts listed in `find.go`, only with the name or number of a game, and only while that is switched on. No cover comes with the program.
 - The local server answers only to this computer, with a new key at every start.
 - No games, firmware, covers of real games or download links come with it, and no protection is removed.
 
