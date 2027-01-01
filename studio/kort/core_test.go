@@ -301,3 +301,44 @@ func TestSteamAndEpicOnCard(t *testing.T) {
 		}
 	}
 }
+
+func TestAmazon(t *testing.T) {
+	r, e := readTable("testdata/amazon.sqlite", "DbSet")
+	if e != nil || len(r) != 60 || r[59]["producttitle"] != "Spil æøå 59" || r[59]["size"] != int64(59e9) || len(r[7]["producttitle"].(string)) != 3000 {
+		t.Fatal(e, len(r))
+	}
+	r, e = readTable("testdata/amazon-wal.sqlite", "DbSet")
+	if e != nil || len(r) != 61 || r[60]["producttitle"] != "Kun i WAL" || r[1]["installed"] != int64(0) {
+		t.Fatal("the newest changes are missing", e, len(r))
+	}
+	b, _ := os.ReadFile("testdata/amazon.sqlite")
+	for i := 0; i < 400; i++ { // damaged files must never stop KORT
+		x := append([]byte{}, b...)
+		for k := 0; k < 12; k++ {
+			x[(i*7919+k*104729)%len(x)] ^= byte(i + k*31 + 1)
+		}
+		readTable(put(t, t.TempDir()+"/x", string(x)), "DbSet")
+	}
+	d := t.TempDir()
+	put(t, d+"/Lib/Metal Dog 2/bin/dog.exe", "MZ dog")
+	put(t, d+"/Lib/Metal Dog 2/fuel.json", "\uFEFF{\n // how it starts\n \"SchemaVersion\":\"2\",\"Main\":{\"Command\":\"bin\\\\dog.exe\",\"Args\":[\"-rom\",\"metal dog\"],\"WorkingSubdirOverride\":\"bin\"}}")
+	put(t, d+"/Lib/Online/o.exe", "MZ")
+	put(t, d+"/Lib/Online/fuel.json", `{"Main":{"Command":"o.exe","ClientId":"x","AuthScopes":["games::prime"]}}`)
+	put(t, d+"/Lib/Bad/fuel.json", `{"Main":{"Command":"..\\..\\calc.exe"}}`)
+	games := allGames(Places{AmazonDirs: []string{d + "/Lib"}}, nil)
+	if len(games) != 2 || games[0].Args != `-rom "metal dog"` || !games[0].Full || games[1].Full {
+		t.Fatalf("%+v", games)
+	}
+	root := d + "/card"
+	c, e := writeCard(context.Background(), Vol{Root: root, Free: 1 << 40}, nil, []Want{{Key: games[0].Key, Full: true}, {Key: games[1].Key, Full: true}}, finder(games), "x", Cover{}, nil, []byte("s"), none)
+	if e != nil || c.Games[0].Kind != "full" || c.Games[1].Kind != "key" {
+		t.Fatal(e, c.Games)
+	}
+	s, e := c.Games[0].start(root, nil, Emulators{})
+	if e != nil || !strings.HasPrefix(s.Exe, filepath.Clean(root)) || filepath.Base(s.Dir) != "bin" {
+		t.Fatal(s, e)
+	}
+	if s, _ := c.Games[1].start(root, games, Emulators{}); !strings.HasPrefix(s.URL, "amazon-games://play/folder-Online") {
+		t.Fatal(s)
+	}
+}

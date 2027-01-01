@@ -14,24 +14,27 @@ import (
 )
 
 type Game struct {
-	Key   string `json:"key"` // store:ref
-	Store string `json:"store"`
-	Ref   string `json:"ref"`
-	Title string `json:"title"`
-	Dir   string `json:"-"`
-	Size  int64  `json:"size"`
-	Sys   string `json:"sys,omitempty"`
-	Full  bool   `json:"full"` // can live on the card itself (GOG only: no store program needed)
-	Exe   string `json:"-"`    // GOG: from the game folder
-	Args  string `json:"-"`
-	Work  string `json:"-"`
-	Lib   string `json:"-"` // Steam: the steamapps folder it is in
+	Key    string `json:"key"` // store:ref
+	Store  string `json:"store"`
+	Ref    string `json:"ref"`
+	Title  string `json:"title"`
+	Dir    string `json:"-"`
+	Size   int64  `json:"size"`
+	Sys    string `json:"sys,omitempty"`
+	Full   bool   `json:"full"` // can live on the card itself (GOG only: no store program needed)
+	Exe    string `json:"-"`    // GOG: from the game folder
+	Args   string `json:"-"`
+	Work   string `json:"-"`
+	Client bool   `json:"-"` // Amazon: only starts through its own program
+	Lib    string `json:"-"` // Steam: the steamapps folder it is in
 }
 
 type Places struct {
-	Steam string   // folder with steam.exe
-	Epic  string   // ...\Data\Manifests
-	GOG   []GOGKey // from the registry
+	Steam      string   // folder with steam.exe
+	Epic       string   // ...\Data\Manifests
+	GOG        []GOGKey // from the registry
+	Amazon     string   // GameInstallInfo.sqlite
+	AmazonDirs []string
 }
 type GOGKey struct{ ID, Name, Path, DependsOn string }
 
@@ -49,6 +52,8 @@ func okRef(store, ref string) bool {
 		return reGOG.MatchString(ref)
 	case "epic":
 		return reEpic.MatchString(ref)
+	case "amazon":
+		return reAmazon.MatchString(ref)
 	}
 	return false
 }
@@ -281,7 +286,7 @@ func gogGames(ks []GOGKey) (out []Game) {
 }
 
 func allGames(p Places, roms []string) []Game {
-	l := append(append(append(steamGames(p.Steam), epicGames(p.Epic)...), gogGames(p.GOG)...), romGames(roms)...)
+	l := append(append(append(steamGames(p.Steam), epicGames(p.Epic)...), gogGames(p.GOG)...), append(amazonGames(p.Amazon, p.AmazonDirs), romGames(roms)...)...)
 	for i := range l {
 		l[i].Key = l[i].Store + ":" + l[i].Ref
 	}

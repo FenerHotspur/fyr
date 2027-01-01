@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.4.0"
+const version = "0.5.0"
 
 //go:embed ui/index.html
 var page []byte
@@ -437,7 +437,7 @@ func (a *App) make(root, was, title string, want []Want, cov Cover, png, art []b
 	if s == nil {
 		return "gone"
 	}
-	if a.job.State == "work" || (a.playing != nil && a.playing.Root == root) {
+	if a.job.State == "work" || (a.busy() && a.playing.Root == root) {
 		return "busy"
 	}
 	old := s.Card

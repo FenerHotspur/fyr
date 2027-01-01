@@ -96,7 +96,7 @@ func (e Entry) valid() bool {
 	case "key":
 		return okRef(e.Store, e.Ref) && e.File+e.Args+e.Work+e.Dir == ""
 	case "full":
-		return (e.Store == "gog" || e.Store == "epic") && okRef(e.Store, e.Ref) && reDir.MatchString(e.Dir) && inside(e.File) && strings.EqualFold(filepath.Ext(e.File), ".exe") && (e.Work == "" || inside(e.Work)) && len(e.Hash) == 64
+		return (e.Store == "gog" || e.Store == "epic" || e.Store == "amazon") && okRef(e.Store, e.Ref) && reDir.MatchString(e.Dir) && inside(e.File) && strings.EqualFold(filepath.Ext(e.File), ".exe") && (e.Work == "" || inside(e.Work)) && len(e.Hash) == 64
 	case "lib":
 		return e.Store == "steam" && okRef(e.Store, e.Ref) && okFolder(e.Dir) && e.File+e.Args+e.Work == ""
 	case "rom":
@@ -510,7 +510,10 @@ func (e Entry) start(root string, games []Game, emu Emulators) (Start, error) {
 			return Start{URL: "steam://rungameid/" + e.Ref}, nil
 		case "epic":
 			return Start{URL: "com.epicgames.launcher://apps/" + strings.ReplaceAll(e.Ref, ":", "%3A") + "?action=launch&silent=true"}, nil
-		case "gog":
+		case "gog", "amazon":
+			if g.Client {
+				return Start{URL: "amazon-games://play/" + e.Ref}, nil
+			}
 			dir := filepath.Dir(filepath.Join(g.Dir, g.Exe))
 			if g.Work != "" {
 				dir = filepath.Join(g.Dir, g.Work)

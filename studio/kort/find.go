@@ -188,7 +188,7 @@ func epicPictures(manifests, ref string) (l []string) {
 	return
 }
 
-var libretro = map[string]string{"nes": "Nintendo - Nintendo Entertainment System", "snes": "Nintendo - Super Nintendo Entertainment System", "n64": "Nintendo - Nintendo 64", "gb": "Nintendo - Game Boy", "gbc": "Nintendo - Game Boy Color", "gba": "Nintendo - Game Boy Advance", "nds": "Nintendo - Nintendo DS", "vb": "Nintendo - Virtual Boy", "sms": "Sega - Master System - Mark III", "md": "Sega - Mega Drive - Genesis", "gg": "Sega - Game Gear", "s32x": "Sega - 32X", "segacd": "Sega - Mega-CD - Sega CD", "saturn": "Sega - Saturn", "dc": "Sega - Dreamcast", "pce": "NEC - PC Engine - TurboGrafx 16", "ps1": "Sony - PlayStation", "psp": "Sony - PlayStation Portable", "ngp": "SNK - Neo Geo Pocket Color", "ws": "Bandai - WonderSwan Color", "lynx": "Atari - Lynx", "a26": "Atari - 2600", "a78": "Atari - 7800"}
+var libretro = map[string]string{"nes": "Nintendo - Nintendo Entertainment System", "snes": "Nintendo - Super Nintendo Entertainment System", "n64": "Nintendo - Nintendo 64", "gb": "Nintendo - Game Boy", "gbc": "Nintendo - Game Boy Color", "gba": "Nintendo - Game Boy Advance", "nds": "Nintendo - Nintendo DS", "vb": "Nintendo - Virtual Boy", "sms": "Sega - Master System - Mark III", "md": "Sega - Mega Drive - Genesis", "gg": "Sega - Game Gear", "s32x": "Sega - 32X", "segacd": "Sega - Mega-CD - Sega CD", "saturn": "Sega - Saturn", "dc": "Sega - Dreamcast", "pce": "NEC - PC Engine - TurboGrafx 16", "ps1": "Sony - PlayStation", "psp": "Sony - PlayStation Portable", "ngp": "SNK - Neo Geo Pocket Color", "ws": "Bandai - WonderSwan Color", "lynx": "Atari - Lynx", "a26": "Atari - 2600", "a78": "Atari - 7800", "arcade": "FBNeo - Arcade Games"}
 
 var reHref = regexp.MustCompile(`href="([^"?/][^"]*\.png)"`)
 var badName = regexp.MustCompile("[&*/:`<>?\\\\|\"]")
@@ -290,6 +290,9 @@ func findCovers(a Ask, p Places) []string {
 		for _, id := range steamSearch(a.Title) {
 			get(steamPictures(id), 1)
 		}
+	}
+	if len(out) == 0 && a.Store == "amazon" { // many of them are arcade classics
+		get(romPictures(Ask{Sys: "arcade", Title: a.Title}), 2)
 	}
 	return out
 }

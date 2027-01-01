@@ -138,6 +138,14 @@ func places() (q Places) {
 	} else {
 		q.Epic = filepath.Join(os.Getenv("ProgramData"), `Epic\EpicGamesLauncher\Data\Manifests`)
 	}
+	q.Amazon = filepath.Join(os.Getenv("LOCALAPPDATA"), `Amazon Games\Data\Games\Sql\GameInstallInfo.sqlite`)
+	disks, _, _ := drvs.Call()
+	for i := 2; i < 26; i++ {
+		r := string(rune('A'+i)) + `:\`
+		if t, _, _ := dtype.Call(p(w(r))); disks&(1<<uint(i)) != 0 && t == 3 {
+			q.AmazonDirs = append(q.AmazonDirs, r+`Amazon Games\Library`)
+		}
+	}
 	for _, base := range []string{`SOFTWARE\WOW6432Node\GOG.com\Games`, `SOFTWARE\GOG.com\Games`} {
 		h, ok := regOpen(hklm, base, syscall.KEY_READ)
 		if !ok {

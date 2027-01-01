@@ -21,7 +21,7 @@ func volumes() (out []Vol) {
 	return
 }
 func places() Places {
-	return Places{Steam: dev("Steam"), Epic: dev("Manifests"), GOG: []GOGKey{{"1207658924", "Retro Racer", dev("GOG", "Retro"), ""}}}
+	return Places{Steam: dev("Steam"), Epic: dev("Manifests"), AmazonDirs: []string{dev("Amazon")}, GOG: []GOGKey{{"1207658924", "Retro Racer", dev("GOG", "Retro"), ""}}}
 }
 func steamRunning() string     { return "0" }
 func loginGet() bool           { return false }
