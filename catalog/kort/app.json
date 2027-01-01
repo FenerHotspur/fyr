@@ -22,7 +22,7 @@
   ],
   "status": "beta",
   "price": "free",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "released": "2027-01-01",
   "updated": "2027-01-01",
   "added": "2027-01-01",
@@ -93,26 +93,26 @@
   "play": {
     "source": {
       "repo": "FenerHotspur/fyr",
-      "commit": "f0911bb568ef95d5105e3ce38338927ad294995b",
+      "commit": "ad5ed3f1d01e3bde5449dc9a7b4d0f50a8d1cbf2",
       "path": "studio/kort/ui/index.html"
     },
-    "sha256": "dfd96eeec05859ccf414b8412512260497823f3bd14dda8151bb1c5fd3bb22ed",
-    "size": 1484417,
+    "sha256": "fa908f37bff3fc05572ca84c51d818d578a17a48d5414335a6631fe2174c2fe9",
+    "size": 1484423,
     "ratio": "3/5"
   },
   "downloads": [
     {
       "platform": "windows",
       "kind": "zip",
-      "file": "KORT-0.2.0.zip",
+      "file": "KORT-0.2.1.zip",
       "source": {
         "repo": "FenerHotspur/fyr",
-        "release": "kort-0.2.0",
-        "asset": "KORT-0.2.0.zip"
+        "release": "kort-0.2.1",
+        "asset": "KORT-0.2.1.zip"
       },
-      "version": "0.2.0",
-      "sha256": "45dc1f51bf4ffb312bdb94d23a46d5fab6bc6e7d1392d528d223eceddcbfafa9",
-      "size": 4069995,
+      "version": "0.2.1",
+      "sha256": "87d54788c41df3e76f57807a3fdc7a4a95b41a4efc4dc04d9f352df0471c8a73",
+      "size": 4070016,
       "minOs": "Windows 10"
     }
   ],
@@ -213,7 +213,7 @@
   },
   "changelog": [
     {
-      "version": "0.2.0",
+      "version": "0.2.1",
       "date": "2027-01-01",
       "notes": {
         "en": [
