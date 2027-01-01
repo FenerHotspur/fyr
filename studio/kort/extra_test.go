@@ -210,6 +210,7 @@ func TestLogAndNotes(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
+	defer a.log.Close() // Windows can't tidy up an open file
 	g := Entry{Kind: "key", Store: "steam", Ref: "7", Title: "A"}
 	c := Card{Kort: 1, ID: "0123456789abcdef", Title: "x", Games: []Entry{g}, Note: "Hi", From: "S"}
 	a.store.Shelf = []Item{{Card: c}}
@@ -223,6 +224,7 @@ func TestLogAndNotes(t *testing.T) {
 	}
 	a.read(&c)
 	b, _ := openApp(a.dir)
+	defer b.log.Close()
 	if !b.knows(&c) || b.store.Shelf[0].Log[g.tag()].Secs != 61 || b.store.Shelf[0].Note != "Hi" {
 		t.Fatal("forgot")
 	}
