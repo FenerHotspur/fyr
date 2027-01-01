@@ -239,6 +239,19 @@ func alive(h uintptr) bool {
 	return e == nil && r == 258
 }
 
+// roomy: as large as is pleasant, and never larger than the screen.
+func roomy() string {
+	m := u32.NewProc("GetSystemMetrics")
+	x, _, _ := m.Call(0)
+	y, _, _ := m.Call(1)
+	dpi, _, _ := u32.NewProc("GetDpiForSystem").Call()
+	if dpi < 96 {
+		dpi = 96
+	}
+	a, b := int(x)*96/int(dpi)-60, int(y)*96/int(dpi)-110
+	return strconv.Itoa(max(600, min(1360, a))) + "," + strconv.Itoa(max(500, min(860, b)))
+}
+
 // window opens KORT in Edge without browser parts around it (Edge is part of Windows 10 and 11); otherwise in Chrome, otherwise in the normal browser.
 func window(url, data string) error {
 	for _, n := range []string{"msedge.exe", "chrome.exe"} {
@@ -247,7 +260,7 @@ func window(url, data string) error {
 			if exe == "" || !isFile(exe) {
 				continue
 			}
-			c := exec.Command(exe, "--app="+url, "--user-data-dir="+data, "--no-first-run", "--no-default-browser-check", "--disable-sync", "--autoplay-policy=no-user-gesture-required", "--window-size=1280,800", "--disable-features=msEdgeSidebarV2,Translate", "--hide-crash-restore-bubble")
+			c := exec.Command(exe, "--app="+url, "--user-data-dir="+data, "--no-first-run", "--no-default-browser-check", "--disable-sync", "--autoplay-policy=no-user-gesture-required", "--window-size="+roomy(), "--disable-features=msEdgeSidebarV2,Translate", "--hide-crash-restore-bubble")
 			if e := c.Start(); e == nil {
 				go c.Wait()
 				return nil
