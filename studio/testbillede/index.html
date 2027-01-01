@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Testbillede</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font:500 16px/1.45 system-ui,"Helvetica Neue",Arial,sans-serif;color:#f4efe6;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer;outline:0}
+#i{position:fixed;left:0;right:0;bottom:0;background:#14120fee;padding:max(14px,2.2vh) max(16px,3vw) calc(max(14px,2.2vh) + env(safe-area-inset-bottom));display:grid;gap:8px 28px;grid-template-columns:1fr auto;align-items:end}
+#i[hidden]{display:none}h1{font-size:clamp(18px,2.6vw,34px);line-height:1.15;margin:0;font-weight:650}p{margin:4px 0 0;max-width:62ch;font-size:clamp(14px,1.5vw,20px);color:#d9d2c4}
+.k{grid-column:1/-1;color:#a79f90;font-size:clamp(12px,1.15vw,16px)}nav{display:flex;gap:6px}
+button{font:inherit;font-size:14px;min-width:44px;min-height:44px;border:0;border-radius:4px;background:#2b2822;color:#f4efe6;cursor:pointer}button[aria-pressed=true]{background:#f4efe6;color:#14120f}button:focus-visible{outline:3px solid #e8b04a;outline-offset:2px}
+@media(max-width:640px){#i{grid-template-columns:1fr}}
+</style></head><body>
+<canvas id="c" tabindex="0" role="img"></canvas>
+<section id="i"><div><h1 id="t"></h1><p id="d" aria-live="polite"></p></div><nav id="l"></nav><div class="k" id="k"></div></section>
+<script>
+"use strict";
+const T={
+en:{k:"◀ ▶ next picture   ▲ ▼ variant   OK or tap the middle: hide this text   F: full screen",hz:"{n} pictures a second",v:"variant",
+ s:[["Test card","The circle should be round and every arrow in the corners should be visible. If not, switch off zoom or overscan on the TV."],
+ ["Colour bars","White, yellow, cyan, green, magenta, red, blue. No bar should bleed into the next one."],
+ ["Black and white","Left: every step from 1 to 10 should just be visible against black. Right: the same against white. Adjust brightness first, then contrast."],
+ ["Edges","The outermost frame touches the edge of the picture. If you can't see it, the TV is cutting the picture off."],
+ ["Sharpness","Single-pixel lines. Grey mush or coloured edges mean that the TV is scaling the picture or sharpening it."],
+ ["One colour","Look for dead pixels, dirty patches and shadows from old logos. ▲ ▼ changes the colour."],
+ ["Movement","The blocks should glide without jumps. Trails behind them come from the screen itself. ▲ ▼ changes the speed."],
+ ["Sound","▲ ▼ chooses left, right, both or silence. Start with low volume."]],snd:["Silence","Left","Right","Both"]},
+tr:{k:"◀ ▶ sonraki görüntü   ▲ ▼ çeşit   OK ya da ortaya dokun: yazıyı gizle   F: tam ekran",hz:"saniyede {n} görüntü",v:"çeşit",
+ s:[["Test kartı","Daire yuvarlak, köşelerdeki okların hepsi görünür olmalı. Değilse televizyonda yakınlaştırmayı ya da overscan'i kapat."],
+ ["Renk çubukları","Beyaz, sarı, camgöbeği, yeşil, macenta, kırmızı, mavi. Hiçbir çubuk yanındakine taşmamalı."],
+ ["Siyah ve beyaz","Sol: 1'den 10'a her basamak siyahta zar zor seçilmeli. Sağ: aynısı beyazda. Önce parlaklığı, sonra kontrastı ayarla."],
+ ["Kenarlar","En dıştaki çerçeve görüntünün kenarına değer. Onu göremiyorsan televizyon görüntüyü kırpıyor."],
+ ["Keskinlik","Tek piksellik çizgiler. Gri bulanıklık ya da renkli kenarlar, televizyonun görüntüyü ölçeklediğini veya keskinleştirdiğini gösterir."],
+ ["Tek renk","Ölü piksel, kirli bölge ve eski logoların gölgesini ara. ▲ ▼ rengi değiştirir."],
+ ["Hareket","Bloklar sıçramadan kaymalı. Arkalarındaki iz ekranın kendisinden gelir. ▲ ▼ hızı değiştirir."],
+ ["Ses","▲ ▼ sol, sağ, ikisi ya da sessiz seçer. Kısık sesle başla."]],snd:["Sessiz","Sol","Sağ","İkisi"]},
+da:{k:"◀ ▶ næste billede   ▲ ▼ variant   OK eller tryk i midten: skjul teksten   F: fuld skærm",hz:"{n} billeder i sekundet",v:"variant",
+ s:[["Testbillede","Cirklen skal være rund, og alle pile i hjørnerne skal kunne ses. Ellers skal zoom eller overscan slås fra på fjernsynet."],
+ ["Farvebjælker","Hvid, gul, cyan, grøn, magenta, rød, blå. Ingen bjælke må flyde ud i den næste."],
+ ["Sort og hvid","Til venstre skal hvert trin fra 1 til 10 lige kunne anes på sort. Til højre det samme på hvid. Indstil først lysstyrke, så kontrast."],
+ ["Kanter","Den yderste ramme rører billedets kant. Kan du ikke se den, skærer fjernsynet billedet af."],
+ ["Skarphed","Streger på én pixel. Grå grød eller farvede kanter betyder, at fjernsynet skalerer eller skærper billedet."],
+ ["Én farve","Led efter døde pixels, snavsede felter og skygger fra gamle logoer. ▲ ▼ skifter farve."],
+ ["Bevægelse","Klodserne skal glide uden hop. Spor bag dem kommer fra selve skærmen. ▲ ▼ skifter fart."],
+ ["Lyd","▲ ▼ vælger venstre, højre, begge eller stilhed. Begynd med lav lydstyrke."]],snd:["Stilhed","Venstre","Højre","Begge"]}};
+const $=i=>document.getElementById(i),c=$("c"),g=c.getContext("2d",{alpha:false}),get=k=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let lang=get("testbillede.lang");if(!T[lang]){try{if(parent!==self)lang=parent.document.documentElement.lang}catch{}if(!T[lang])lang=(navigator.language||"en").slice(0,2);if(!T[lang])lang="en"}
+let n=0,W=0,H=0,hz=0,frames=[],au=null;const va=[0,0,0,0,0,0,1,0],max=[1,2,1,1,2,8,3,4],SOLID=["#fff","#f00","#0f0","#00f","#000","#808080","#ff0","#0ff"],SPEED=[240,480,960];
+const F=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(Math.round(x),Math.round(y),Math.round(x+w)-Math.round(x),Math.round(y+h)-Math.round(y))},TX=(s,x,y,z,f,a="center",w=600)=>{g.font=`${w} ${z}px "Helvetica Neue",Arial,sans-serif`;g.textAlign=a;g.textBaseline="middle";g.fillStyle=f;g.fillText(s,x,y)};
+const BAR=["#fff","#ff0","#0ff","#0f0","#f0f","#f00","#00f"],scale=(s,k)=>s.replace(/f/g,Math.round(15*k).toString(16));
+function card(){const u=H/18,cols=Math.floor(W/u/2)*2,ox=(W-cols*u)/2;F(0,0,W,H,"#56534d");g.strokeStyle="#cfc9bd";g.lineWidth=Math.max(1,Math.round(H/540));
+ for(let i=0;i<=cols;i++){const x=Math.round(ox+i*u)+.5;g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let j=0;j<=18;j++){const y=Math.min(H-.5,Math.round(j*u)+.5);g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ const R=Math.min(H*.44,W*.46),X=W/2,Y=H/2;g.save();g.beginPath();g.arc(X,Y,R,0,7);g.clip();F(X-R,Y-R,2*R,2*R,"#f1ead9");
+ F(X-R,Y-R,2*R,R*.3,"#141210");TX("TESTBILLEDE",X,Y-R*.845,R*.1,"#f1ead9");
+ BAR.forEach((b,i)=>F(X-R+i*2*R/7,Y-R*.7,2*R/7+1,R*.42,b));
+ for(let i=0;i<11;i++)F(X-R+i*2*R/11,Y-R*.28,2*R/11+1,R*.2,`rgb(${Array(3).fill(Math.round(i*25.5))})`);
+ F(X-R,Y-R*.08,2*R,R*.34,"#141210");TX(new Date().toLocaleTimeString("da-DK",{hour:"2-digit",minute:"2-digit",second:"2-digit"}).replace(/\./g,":"),X,Y+R*.095,R*.25,"#f1ead9","center",700);
+ const y0=Y+R*.26,h=R*.3;let x=X-R*.94;for(const p of[1,2,3,4,6,8]){const w=R*1.88/6;for(let q=0;q<w;q+=2*p)F(x+q,y0,Math.min(p,w-q),h,"#141210");TX(String(p),x+w/2,y0+h+R*.06,R*.055,"#141210");x+=w}
+ F(X-R,Y+R*.68,2*R,R*.4,"#a8452c");TX(`${c.width} × ${c.height}`,X,Y+R*.8,R*.1,"#f1ead9");g.restore();
+ g.lineWidth=Math.max(2,H/270);g.strokeStyle="#f1ead9";g.beginPath();g.arc(X,Y,R,0,7);g.stroke();
+ const a=u*.9;g.fillStyle="#f1ead9";for(const[sx,sy]of[[0,0],[W,0],[0,H],[W,H]]){const dx=sx?-1:1,dy=sy?-1:1;g.beginPath();g.moveTo(sx,sy);g.lineTo(sx+dx*a*1.5,sy);g.lineTo(sx,sy+dy*a*1.5);g.fill()}
+ for(const[x,y,q]of[[X,0,0],[X,H,2],[0,Y,3],[W,Y,1]]){g.save();g.translate(x,y);g.rotate(q*Math.PI/2);g.beginPath();g.moveTo(0,0);g.lineTo(a*.6,a);g.lineTo(-a*.6,a);g.fill();g.restore()}}
+const draw=[card,
+ ()=>{const k=va[1]?.75:1;BAR.concat("#000").forEach((b,i)=>F(i*W/8,0,W/8+1,H*.72,scale(b,k)));BAR.slice().reverse().forEach((b,i)=>F(i*W/7,H*.72,W/7+1,H*.28,i%2?"#111":scale(b,k)))},
+ ()=>{const z=Math.min(W/2/5,H/2.4);for(const s of[0,1]){F(s*W/2,0,W/2,H,s?"#fff":"#000");for(let i=0;i<10;i++){const v=s?255-(i+1)*2:(i+1)*2,x=s*W/2+W/4+(i%5-2.5)*z*.92,y=H*.4+(Math.floor(i/5)-1)*z*.92;F(x+z*.04,y+z*.04,z*.84,z*.84,`rgb(${v},${v},${v})`);TX(String(i+1),x+z*.46,y+z*.46,z*.2,s?"#c8c8c8":"#383838")}}},
+ ()=>{F(0,0,W,H,"#26231e");[["#e8b04a",0],["#f1ead9",.025],["#c9573d",.05]].forEach(([f,p])=>{const w=Math.max(2,Math.round(H/360)),x=Math.round(W*p),y=Math.round(H*p);g.strokeStyle=f;g.lineWidth=w;g.strokeRect(x+w/2,y+w/2,W-2*x-w,H-2*y-w);TX((p*100).toLocaleString(lang)+" %",W*(.3+p*8),y+H*.03,H*.026,f)});TX(`${c.width} × ${c.height}`,W/2,H*.4,H*.07,"#f1ead9")},
+ ()=>{const m=va[4];F(0,0,W,H,m?"#000":"#fff");const a=m?"#fff":"#000",q=W/4;for(let y=0;y<H*.5;y+=2)F(0,y,q,1,a);for(let x=q;x<2*q;x+=2)F(x,0,1,H*.5,a);const s=Math.ceil(q),o=g.createImageData(s,Math.ceil(H*.5)),d=o.data;for(let y=0,i=0;y<o.height;y++)for(let x=0;x<s;x++,i+=4){d[i]=d[i+1]=d[i+2]=(x+y)%2?255:0;d[i+3]=255}g.putImageData(o,Math.round(2*q),0);for(let x=3*q,w=1;x<W;x+=2*w,w+=.25)F(x,0,w,H*.5,a);
+  [10,12,14,18,24,34].forEach((z,i)=>TX("Rødgrød med fløde 0123456789",W*.04,H*.55+i*H*.045,z*H/1080*1.3,a,"left",500))},
+ ()=>F(0,0,W,H,SOLID[va[5]]),
+ t=>{F(0,0,W,H,"#26231e");const v=SPEED[va[6]]*W/1920,b=H*.13;[["#f1ead9",1],["#e8b04a",.5],["#c9573d",.25]].forEach(([f,k],i)=>{const x=(t/1000*v*k)%(W+b)-b,y=H*(.1+i*.2);F(0,y+b/2-1,W,2,"#4a453c");F(x,y,b,b,f)});TX(hz?T[lang].hz.replace("{n}",hz):"…",W/2,H*.7,H*.045,"#f1ead9")},
+ ()=>{F(0,0,W,H,"#26231e");const m=va[7],r=Math.min(W*.13,H*.2);[[.27,m&1],[.73,m&2]].forEach(([x,on],i)=>{g.fillStyle=on?"#e8b04a":"#3a362e";g.beginPath();g.arc(W*x,H*.36,r,0,7);g.fill();g.fillStyle="#26231e";g.beginPath();g.arc(W*x,H*.36,r*.36,0,7);g.fill();TX(T[lang].snd[i+1],W*x,H*.36+r*1.35,H*.04,on?"#e8b04a":"#8b8373")})}];
+function sound(){const m=n===7?va[7]:0;if(!m){if(au){au.a.gain.setTargetAtTime(0,au.x.currentTime,.02);au.b.gain.setTargetAtTime(0,au.x.currentTime,.02)}return}
+ if(!au)try{const x=new(window.AudioContext||webkitAudioContext)(),o=x.createOscillator(),s=x.createChannelMerger(2),a=x.createGain(),b=x.createGain();o.frequency.value=440;a.gain.value=b.gain.value=0;o.connect(a).connect(s,0,0);o.connect(b).connect(s,0,1);s.connect(x.destination);o.start();au={x,a,b}}catch{return}
+ au.x.resume();au.a.gain.setTargetAtTime(m&1?.12:0,au.x.currentTime,.02);au.b.gain.setTargetAtTime(m&2?.12:0,au.x.currentTime,.02)}
+function text(){const t=T[lang],s=t.s[n];document.documentElement.lang=lang;$("t").textContent=`${n+1}/${t.s.length}  ${s[0]}`;$("d").textContent=s[1];$("k").textContent=t.k;c.setAttribute("aria-label",s[0]+". "+s[1]);$("l").replaceChildren(...Object.keys(T).map(l=>{const b=document.createElement("button");b.textContent=l.toUpperCase();b.setAttribute("aria-pressed",l===lang);b.onclick=()=>{lang=l;set("testbillede.lang",l);text();paint()};return b}))}
+let last=0,sec=-1;const paint=t=>draw[n](t??performance.now());
+function loop(t){requestAnimationFrame(loop);frames.push(t);if(frames.length>90)frames.shift();if(t-last>1000&&frames.length>30){last=t;const d=frames.slice(1).map((x,i)=>x-frames[i]).sort((a,b)=>a-b);hz=Math.round(1000/d[d.length>>1])}if(n===6)paint(t);else if(n===0){const s=new Date().getSeconds();if(s!==sec){sec=s;paint(t)}}}
+function size(){const r=window.devicePixelRatio||1;c.width=W=Math.max(2,Math.round(innerWidth*r));c.height=H=Math.max(2,Math.round(innerHeight*r));paint()}
+function go(d){n=(n+d+draw.length)%draw.length;sound();text();paint()}function vary(d){va[n]=(va[n]+d+max[n])%max[n];sound();paint()}const info=()=>{$("i").hidden=!$("i").hidden};
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
+addEventListener("keydown",e=>{const k=e.key;if(k==="Tab"||e.ctrlKey||e.metaKey||e.altKey)return;if(e.target.tagName==="BUTTON"&&(k==="Enter"||k===" "))return;const f={ArrowRight:()=>go(1),ArrowLeft:()=>go(-1),ArrowUp:()=>vary(1),ArrowDown:()=>vary(-1),Enter:info," ":info,f:full,F:full}[k];if(f){e.preventDefault();f()}});
+c.onclick=e=>{const x=e.clientX/innerWidth,y=e.clientY/innerHeight;c.focus();x<.25?go(-1):x>.75?go(1):y<.25?vary(1):info()};
+addEventListener("resize",size);document.addEventListener("visibilitychange",()=>{if(document.hidden&&au)au.x.suspend();else if(au)au.x.resume()});
+text();size();requestAnimationFrame(loop);
+</script></body></html>

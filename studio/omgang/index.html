@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Omgang</title>
+<style>
+:root{--b:#23302f;--f:#f4efe6}*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:500 17px/1.4 system-ui,"Helvetica Neue",Arial,sans-serif;color:var(--f);background:var(--b);-webkit-user-select:none;user-select:none}
+body{transition:background-color .25s}body.prep{--b:#a86a12}body.work{--b:#b3261e}body.rest{--b:#1f6b4a}body.done{--b:#2b3f78}
+main{height:100%;display:grid;grid-template:"d s" 1fr/minmax(0,1.5fr) minmax(290px,1fr);gap:0}
+#dial{grid-area:d;position:relative;display:grid;place-items:center;min-height:0;min-width:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
+canvas{width:min(100%,100vh);height:100%;max-height:100%;display:block}#dial:focus-visible{outline:4px solid var(--f);outline-offset:-10px}
+aside{grid-area:s;padding:22px 26px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;overflow:auto;background:#0000002e}
+.p{display:grid;grid-template-columns:1fr 1fr;gap:8px}button{font:inherit;color:inherit;border:0;border-radius:5px;background:#ffffff26;min-height:46px;padding:6px 12px;cursor:pointer}button:hover{background:#ffffff3a}button[aria-pressed=true],.go{background:var(--f);color:#1d1a16}.go{font-size:21px;font-weight:650;min-height:60px}button:focus-visible{outline:3px solid var(--f);outline-offset:2px}
+.r{display:grid;grid-template-columns:1fr 46px 84px 46px;align-items:center;gap:6px}.r b{text-align:center;font-variant-numeric:tabular-nums;font-size:20px}.r button{padding:0;font-size:22px}
+.w{display:flex;gap:8px;flex-wrap:wrap}.w button{min-width:46px;font-size:15px}.s{font-size:15px;margin:0;opacity:.88}
+@media(max-width:720px),(orientation:portrait){main{grid-template:"d" minmax(210px,1fr) "s" auto/1fr}aside{max-height:58vh;padding:14px 16px calc(14px + env(safe-area-inset-bottom));gap:9px}.p{grid-template-columns:repeat(4,1fr)}.p button{font-size:14px;padding:4px}.s{display:none}}
+@media(max-width:720px) and (max-height:560px){aside{gap:7px;padding:8px 12px}.r{display:none}.go{min-height:48px}}
+</style></head><body><main>
+<button id="dial"><canvas id="c"></canvas></button>
+<aside><button class="go" id="go"></button><div class="p" id="p"></div><div class="r"><span id="l0"></span><button data-a="0,-1">−</button><b id="v0"></b><button data-a="0,1">+</button></div><div class="r"><span id="l1"></span><button data-a="1,-1">−</button><b id="v1"></b><button data-a="1,1">+</button></div><div class="r"><span id="l2"></span><button data-a="2,-1">−</button><b id="v2"></b><button data-a="2,1">+</button></div>
+<div class="w"><button id="re"></button><button id="sk"></button><button id="mu"></button><span id="l"></span></div><p class="s" id="t"></p><p class="s" id="k"></p></aside></main>
+<script>
+"use strict";
+const T={en:{start:"Start",pause:"Pause",on:"Go on",again:"Once more",reset:"Reset",skip:"Skip",snd:"Sound",l:["Rounds","Round","Rest"],ph:{idle:"Ready",prep:"Get ready",work:"Round",rest:"Rest",done:"Done"},n:["Wing Tsun","Boxing","Muay Thai","HIIT"],tot:"Whole session {t}",day:"Today: {n} finished, {m} min of rounds",k:"Enter: start and pause   → skip   R: reset   1–4: presets   M: sound",less:"less",more:"more"},
+tr:{start:"Başla",pause:"Duraklat",on:"Devam",again:"Bir daha",reset:"Sıfırla",skip:"Atla",snd:"Ses",l:["Raunt","Raunt süresi","Dinlenme"],ph:{idle:"Hazır",prep:"Hazırlan",work:"Raunt",rest:"Dinlen",done:"Bitti"},n:["Wing Tsun","Boks","Muay Thai","HIIT"],tot:"Toplam süre {t}",day:"Bugün: {n} antrenman bitti, {m} dk raunt",k:"Enter: başla ve duraklat   → atla   R: sıfırla   1–4: hazır ayar   M: ses",less:"azalt",more:"artır"},
+da:{start:"Start",pause:"Pause",on:"Fortsæt",again:"En gang til",reset:"Nulstil",skip:"Spring over",snd:"Lyd",l:["Omgange","Omgang","Pause"],ph:{idle:"Klar",prep:"Gør klar",work:"Omgang",rest:"Pause",done:"Færdig"},n:["Wing Tsun","Boksning","Muay Thai","HIIT"],tot:"Hele træningen {t}",day:"I dag: {n} gennemført, {m} min. omgange",k:"Enter: start og pause   → spring over   R: nulstil   1–4: faste valg   M: lyd",less:"mindre",more:"mere"}};
+const $=i=>document.getElementById(i),get=(k,d)=>{try{return JSON.parse(localStorage.getItem("omgang."+k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem("omgang."+k,JSON.stringify(v))}catch{}};
+const PRE=[[6,120,30],[12,180,60],[5,180,120],[8,20,10]],LIM=[[1,30,1],[10,600,10],[0,300,5]];
+let lang=get("lang");if(!T[lang]){try{if(parent!==self)lang=parent.document.documentElement.lang}catch{}if(!T[lang])lang=(navigator.language||"en").slice(0,2);if(!T[lang])lang="en"}
+let P=get("plan",PRE[0]);if(!Array.isArray(P)||P.length!==3||P.some((v,i)=>!(v>=LIM[i][0]&&v<=LIM[i][1])))P=PRE[0];P=P.slice();
+let ph="idle",r=1,left=0,end=0,run=false,mute=get("mute",false),said=99,ax=null,lock=null;const PREP=10;
+const f=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},now=()=>Date.now()/1000,len=p=>p==="prep"?PREP:p==="work"?P[1]:p==="rest"?P[2]:0,today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+function beep(hz,t,d,v,bell){if(mute||!ax)return;const o=ax.createOscillator(),g=ax.createGain(),a=ax.currentTime+t;o.type=bell?"sine":"square";o.frequency.value=hz;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.005);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g).connect(ax.destination);o.start(a);o.stop(a+d+.05)}
+const bell=(n,t=0)=>{for(let i=0;i<n;i++)[1,2.76,5.4,8.93].forEach((m,j)=>beep(520*m,t+i*.34,1.9/(j+1),.34/(j+1.4),1))},clack=()=>[0,.16,.32].forEach(t=>beep(190,t,.07,.3)),buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+function wake(on){if(on&&!lock&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>{lock=l;l.addEventListener("release",()=>lock=null);if(!run)l.release()}).catch(()=>{});if(!on&&lock)lock.release()}
+function enter(p){ph=p;left=len(p);end=now()+left;said=99;if(p==="work"){bell(1);buzz(400)}if(p==="rest"){bell(2);buzz([200,120,200])}if(p==="done"){run=false;bell(3);buzz([200,120,200,120,500]);wake(false);const d=get("day",{});const o=d.d===today()?d:{d:today(),n:0,s:0};o.n++;o.s+=P[0]*P[1];set("day",o)}ui()}
+function next(){if(ph==="prep"){r=1;enter("work")}else if(ph==="work"){if(r>=P[0])enter("done");else if(P[2])enter("rest");else{r++;enter("work")}}else if(ph==="rest"){r++;enter("work")}}
+function toggle(){if(!ax)try{ax=new(window.AudioContext||webkitAudioContext)()}catch{}ax?.resume();if(ph==="idle"||ph==="done"){run=true;wake(true);enter("prep");return}if(run){left=end-now();run=false;wake(false)}else{end=now()+left;run=true;wake(true)}ui()}
+const reset=()=>{run=false;ph="idle";r=1;wake(false);ui()},skip=()=>{if(ph==="idle"||ph==="done")return;const was=run;next();if(!was&&ph!=="done"){run=false;ui()}},plan=p=>{if(run)return;P=p.slice();set("plan",P);reset()};
+function beat(){if(run){let n=0;left=end-now();while(run&&left<=0&&n++<80){const over=left;next();if(run){end+=over;left=end-now()}}if(run){const s=Math.ceil(left);if(s!==said){if(s===10&&ph==="work"&&P[1]>20)clack();if(s<=3&&s>0&&ph!=="work")beep(880,0,.09,.2);said=s}}}draw()}
+const c=$("c"),g=c.getContext("2d");
+function draw(){const q=devicePixelRatio||1,w=c.clientWidth*q,h=c.clientHeight*q;if(c.width!==Math.round(w)||c.height!==Math.round(h)){c.width=Math.round(w);c.height=Math.round(h)}g.clearRect(0,0,w,h);const X=w/2,Y=h/2,R=Math.min(w,h)*.43,t=T[lang],act=ph!=="idle"&&ph!=="done",L=len(ph),k=act&&L?Math.max(0,Math.min(1,left/L)):ph==="done"?1:0;
+ g.lineWidth=R*.1;g.strokeStyle="#ffffff2b";g.beginPath();g.arc(X,Y,R,0,7);g.stroke();if(k){g.strokeStyle="#f4efe6";g.beginPath();g.arc(X,Y,R,-Math.PI/2,-Math.PI/2+k*2*Math.PI);g.stroke()}
+ const F=(s,y,z,w)=>{g.font=`${w} ${z}px system-ui,"Helvetica Neue",Arial,sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#f4efe6";const m=g.measureText(s).width,x=R*1.62;if(m>x){g.font=`${w} ${z*x/m}px system-ui,"Helvetica Neue",Arial,sans-serif`}g.fillText(s,X,y)};
+ F(ph==="work"?`${t.ph.work} ${r}/${P[0]}`:ph==="rest"?`${t.ph.rest} → ${r+1}/${P[0]}`:t.ph[ph],Y-R*.47,R*.19,600);F(f(act?left:P[1]),Y+R*.03,R*.66,700);F(act?(run?"":"❚❚"):`${P[0]} × ${f(P[1])}`,Y+R*.5,R*.16,600);
+ const n=P[0],a=Math.min(R*.05,R*1.1/n/2.6);for(let i=0;i<n;i++){g.beginPath();g.arc(X+(i-(n-1)/2)*a*2.6,Y+R*.7,a,0,7);g.fillStyle=(ph==="done"||i<r-1||i===r-1&&ph==="rest")?"#f4efe6":i===r-1&&ph==="work"?"#f4efe699":"#ffffff33";g.fill()}}
+function ui(){const t=T[lang],act=ph!=="idle"&&ph!=="done",d=get("day",{});document.documentElement.lang=lang;document.body.className=act||ph==="done"?ph:"";$("go").textContent=ph==="idle"?t.start:ph==="done"?t.again:run?t.pause:t.on;$("dial").setAttribute("aria-label",$("go").textContent);$("p").replaceChildren(...PRE.map((p,i)=>B(t.n[i],()=>plan(p),String(p)===String(P),run)));
+ [0,1,2].forEach(i=>{$("l"+i).textContent=t.l[i];$("v"+i).textContent=i?f(P[i]):P[i]});document.querySelectorAll("[data-a]").forEach(b=>{const[i,s]=b.dataset.a.split(",");b.disabled=run;b.setAttribute("aria-label",`${t.l[i]}: ${s>0?t.more:t.less}`)});
+ $("re").textContent=t.reset;$("sk").textContent=t.skip;$("mu").textContent=t.snd;$("mu").setAttribute("aria-pressed",!mute);$("l").replaceChildren(...Object.keys(T).map(l=>B(l.toUpperCase(),()=>{lang=l;set("lang",l);ui()},l===lang)));$("l").className="w";
+ $("t").textContent=t.tot.replace("{t}",f(P[0]*P[1]+(P[0]-1)*P[2]))+(d.d===today()?". "+t.day.replace("{n}",d.n).replace("{m}",Math.round(d.s/60)):"");$("k").textContent=t.k;draw()}
+function B(s,fn,on,dis){const b=document.createElement("button");b.textContent=s;b.onclick=fn;if(on!==undefined)b.setAttribute("aria-pressed",!!on);b.disabled=!!dis;return b}
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const[i,s]=b.dataset.a.split(",").map(Number),p=P.slice();p[i]=Math.max(LIM[i][0],Math.min(LIM[i][1],p[i]+s*LIM[i][2]));plan(p)});
+$("go").onclick=$("dial").onclick=toggle;$("re").onclick=reset;$("sk").onclick=skip;const hush=()=>{mute=!mute;set("mute",mute);ui()};$("mu").onclick=hush;
+addEventListener("keydown",e=>{const k=e.key;if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if((k==="Enter"||k===" ")&&e.target.tagName==="BUTTON"&&!["go","dial"].includes(e.target.id))return;const fn={Enter:toggle," ":toggle,ArrowRight:skip,r:reset,R:reset,m:hush,M:hush}[k]||(/^[1-4]$/.test(k)&&(()=>plan(PRE[k-1])));if(fn){e.preventDefault();fn()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&run){wake(true);ax?.resume()}beat()});addEventListener("resize",draw);setInterval(beat,100);ui();
+</script></body></html>
