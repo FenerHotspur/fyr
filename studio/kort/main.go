@@ -212,7 +212,7 @@ func (a *App) look(vols []Vol, quiet bool) {
 		if o.Card == nil {
 			continue
 		}
-		if p := a.playing; p != nil && p.ID == o.Card.ID && p.Full {
+		if p := a.playing; a.busy() && p.ID == o.Card.ID && p.Full {
 			a.happen("outplaying", o.Root, o.Card)
 		} else {
 			a.happen("out", o.Root, o.Card)

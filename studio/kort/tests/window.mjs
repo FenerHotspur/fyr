@@ -5,9 +5,9 @@ import { mkdirSync, writeFileSync, renameSync, rmSync, existsSync, readFileSync 
 const { chromium } = createRequire(process.env.NODE_TOOLS)('playwright')
 const D = '/tmp/kdev', OUT = process.env.OUT || '/tmp/kshots'; rmSync(D, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true })
 const put = (p, s) => { mkdirSync(D + '/' + p.replace(/\/[^/]*$/, ''), { recursive: true }); writeFileSync(D + '/' + p, s) }
-const steam = (id, n, s) => put(`Steam/steamapps/appmanifest_${id}.acf`, `"AppState" { "appid" "${id}" "name" "${n}" "StateFlags" "4" "installdir" "x${id}" "SizeOnDisk" "${s}" }`)
+const steam = (id, n, s) => put(`Steam/steamapps/common/x${id}/game.exe`, 'MZ game') | put(`Steam/steamapps/appmanifest_${id}.acf`, `"AppState" { "appid" "${id}" "name" "${n}" "StateFlags" "4" "installdir" "x${id}" "SizeOnDisk" "${s}" }`)
 steam(1001, 'Nordlys', 8e9); steam(1002, 'Son Otobüs', 3e9); steam(1003, 'The Long Ferry to Nowhere', 42e9); steam(1004, 'Iğdır 1999', 1e9)
-put('Steam/steamapps/common/x1002/otobus.exe', 'MZ'); put('Steam/steamapps/common/x1002/big.pak', 'x'.repeat(6e6)); put('Manifests/a.item', '{"DisplayName":"Brickfall","AppName":"Brick","CatalogNamespace":"ab12","CatalogItemId":"cd34","LaunchExecutable":"b.exe","InstallSize":900000000,"AppCategories":["games"]}')
+put('Brick/b.exe', 'MZ'); put('Steam/steamapps/common/x1002/otobus.exe', 'MZ'); put('Brick/b.exe', 'MZ'); put('Steam/steamapps/common/x1002/big.pak', 'x'.repeat(6e6)); put('Manifests/a.item', '{"DisplayName":"Brickfall","AppName":"Brick","CatalogNamespace":"ab12","CatalogItemId":"cd34","LaunchExecutable":"b.exe","InstallLocation":"' + D + '/Brick","InstallSize":900000000,"AppCategories":["games"]}')
 put('Amazon/Metal Dog 2/dog.exe', 'MZ'); put('Amazon/Metal Dog 2/fuel.json', '{"Main":{"Command":"dog.exe"}}'); put('GOG/Retro/retro.exe', 'MZ'); put('GOG/Retro/data.bin', 'x'.repeat(4e7)); put('GOG/Retro/goggame-1207658924.info', '{"playTasks":[{"isPrimary":true,"type":"FileTask","path":"retro.exe"}]}')
 put('Roms/gba/My Quest (E).gba', 'x'.repeat(8e6)); put('Roms/snes/Space Taxi (DK).sfc', 'x'.repeat(2e6)); put('Roms/megadrive/Turbo Bus.zip', 'x')
 for (const c of ['mgba', 'snes9x']) put(`RetroArch/cores/${c}_libretro.dll`, 'x'); put('RetroArch/retroarch.exe', 'x')

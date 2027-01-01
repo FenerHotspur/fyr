@@ -216,7 +216,7 @@ func filesOf(g Game) (l []file, err error) {
 		l = append(l, file{p, rel, st.Size()})
 		return e
 	})
-	if err != nil {
+	if err != nil || len(l) == 0 { // an empty folder is not a game
 		err = errRead
 	}
 	return
@@ -502,7 +502,7 @@ func (e Entry) start(root string, games []Game, emu Emulators) (Start, error) {
 		return Start{Exe: f, Args: e.Args, Dir: dir}, nil
 	}
 	for _, g := range games {
-		if g.Store != e.Store || g.Ref != e.Ref {
+		if g.Store != e.Store || g.Ref != e.Ref || !isDir(g.Dir) { // it may have been taken off since the last look
 			continue
 		}
 		switch e.Store {

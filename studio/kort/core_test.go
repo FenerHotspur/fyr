@@ -30,10 +30,12 @@ func world(t *testing.T) (string, Places) {
 	put(t, st+"/steamapps/appmanifest_10.acf", `"AppState" { "appid" "10" "name" "Half downloaded" "StateFlags" "1026" }`)
 	put(t, l2+"/steamapps/appmanifest_70.acf", `"AppState" { "appid" "70" "name" "Ældre spil" "StateFlags" "6" "installdir" "x" }`)
 	ep := filepath.Join(d, "Manifests")
-	put(t, ep+"/a.item", `{"DisplayName":"Celeste","AppName":"Salt","CatalogNamespace":"b671fbc7be424e888c9346a9a6d3d9db","CatalogItemId":"0123abcd","InstallLocation":"C:\\x","LaunchExecutable":"Celeste.exe","InstallSize":99,"AppCategories":["public","games","applications"],"MainGameAppName":"Salt"}`)
+	put(t, ep+"/a.item", `{"DisplayName":"Celeste","AppName":"Salt","CatalogNamespace":"b671fbc7be424e888c9346a9a6d3d9db","CatalogItemId":"0123abcd","InstallLocation":"`+esc(filepath.Join(d, "cel"))+`","LaunchExecutable":"Celeste.exe","InstallSize":99,"AppCategories":["public","games","applications"],"MainGameAppName":"Salt"}`)
 	put(t, ep+"/b.item", `{"DisplayName":"Unreal Engine","AppName":"UE_5.8","CatalogNamespace":"ue","CatalogItemId":"1","LaunchExecutable":"x.exe","AppCategories":["public","engines"]}`)
 	put(t, ep+"/c.item", `{"DisplayName":"Bad","AppName":"a&calc","CatalogNamespace":"n","CatalogItemId":"1","LaunchExecutable":"x.exe","AppCategories":["games"]}`)
 	put(t, ep+"/d.item", `{broken`)
+	os.MkdirAll(filepath.Join(st, "steamapps", "common", "Portal"), 0o755)
+	os.MkdirAll(filepath.Join(d, "cel"), 0o755)
 	g := filepath.Join(d, "GOG", "Retro")
 	put(t, g+"/bin/retro.exe", "MZ game")
 	put(t, g+"/data/big.dat", strings.Repeat("x", 3<<20))
@@ -51,7 +53,7 @@ func TestLibraries(t *testing.T) {
 	if got := strings.Join(n, "|"); got != `Celeste|Portal "Test"|Retro Racer|Ældre spil` {
 		t.Fatal(got)
 	}
-	if l[1].Size != 123456 || l[2].Exe != filepath.Join("bin", "retro.exe") || !l[2].Full || l[1].Full {
+	if l[1].Size != 123456 || l[2].Exe != filepath.Join("bin", "retro.exe") || !l[2].Full || !l[1].Full || l[3].Full {
 		t.Fatalf("%+v", l)
 	}
 }
