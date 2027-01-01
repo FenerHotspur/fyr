@@ -9,13 +9,13 @@ SD cards as game cartridges for Windows. Put a card in and its game starts; with
 One Go program without outside packages (`main.go` the watcher and its local server, `card.go` the card, `games.go` the stores, `roms.go` the dumps, `win_windows.go` Windows) and one page (`src/`, three.js for the table), shown in an Edge window.
 
 ```
-KIT=<folder with esbuild three @fontsource-variable/archivo resedit sharp>
+KIT=<folder with esbuild three @fontsource-variable/archivo resedit>
 node build.mjs        # ui/index.html
 go test ./...         # the core
 NODE_TOOLS=<package.json next to playwright> node tests/window.mjs   # the whole program with folders as cards
 node build-exe.mjs    # release/KORT-<version>.zip
 ```
-`.github/workflows/kort.yml` runs the finished zip on a real Windows with a virtual disk as the card and stand-ins for the games.
+`.github/workflows/kort.yml` builds the zip, runs it on a real Windows with a virtual disk as the card and stand-ins for the games, and only then publishes it as the release `kort-<version>`. A version that is already published is never replaced.
 
 ## Rules it keeps
 - It only writes in `\KORT` on the card, never formats, and never touches other files.

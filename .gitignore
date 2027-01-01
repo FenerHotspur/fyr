@@ -8,4 +8,3 @@ data/releases.json
 *.jks
 *.keystore
 .env*
-!studio/kort/release/*.zip

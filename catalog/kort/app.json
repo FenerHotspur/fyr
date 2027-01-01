@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "id": "kort",
+  "name": "KORT",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "creative",
+    "utilities"
+  ],
+  "tags": [
+    "sd card",
+    "cartridge",
+    "retro",
+    "launcher",
+    "steam",
+    "gog",
+    "epic",
+    "cover",
+    "print",
+    "emulator"
+  ],
+  "status": "beta",
+  "price": "free",
+  "version": "0.1.0",
+  "released": "2027-01-01",
+  "updated": "2027-01-01",
+  "added": "2027-01-01",
+  "platforms": [
+    "windows",
+    "browser"
+  ],
+  "languages": [
+    "en",
+    "tr",
+    "da"
+  ],
+  "accent": "#d94f28",
+  "media": {
+    "icon": "icon.svg",
+    "cover": null,
+    "screenshots": 4
+  },
+  "tagline": {
+    "en": "Put the card in, and the game starts",
+    "tr": "Kartı tak, oyun başlasın",
+    "da": "Sæt kortet i, og spillet starter"
+  },
+  "description": {
+    "en": [
+      "KORT turns SD cards into game cartridges. Choose games you own on Steam, GOG or Epic, or dumps of your own cartridges, and put one or many of them on a card. Put it in the computer and the game starts. With several games on the card, a menu opens.",
+      "Every cartridge gets a cover, drawn by KORT or made from your own picture. Print it in real size as a label or as a sleeve to fold. The browser version here does the covers and the printing, also on a phone; the Windows version also makes the cards."
+    ],
+    "tr": [
+      "KORT, SD kartları oyun kartuşuna çevirir. Steam, GOG ya da Epic’te sahip olduğun oyunları ya da kendi kartuşlarından aldığın dumpları seç, karta bir ya da birden çok oyun koy. Kartı bilgisayara taktığında oyun başlar. Kartta birden çok oyun varsa menü açılır.",
+      "Her kartuşun bir kapağı olur: KORT çizer ya da kendi resmini kullanırsın. Gerçek boyutunda etiket ya da katlanan kılıf olarak yazdırırsın. Buradaki tarayıcı sürümü telefonda da kapak ve baskı yapar; Windows sürümü kartları da hazırlar."
+    ],
+    "da": [
+      "KORT gør SD-kort til spilkassetter. Vælg spil, du ejer på Steam, GOG eller Epic, eller dumps af dine egne kassetter, og læg ét eller flere på et kort. Sæt det i computeren, og spillet starter. Er der flere spil på kortet, åbner en menu.",
+      "Hver kassette får et cover, tegnet af KORT eller lavet af dit eget billede. Udskriv det i rigtig størrelse som etiket eller som hylster til at folde. Browserversionen her laver covers og udskrift, også på telefonen; Windows-versionen laver også kortene."
+    ]
+  },
+  "features": {
+    "en": [
+      "Up to 200 games on one card, with a menu",
+      "Steam, GOG and Epic games you have installed",
+      "Your own dumps for 23 consoles, in your own RetroArch",
+      "GOG games can live entirely on the card",
+      "Seven cover styles in ten colour sets, or your own picture",
+      "Labels and folded sleeves as PDF in real size",
+      "Keyboard, mouse, touch and game controller"
+    ],
+    "tr": [
+      "Tek kartta 200 oyuna kadar, menüsüyle",
+      "Kurulu Steam, GOG ve Epic oyunların",
+      "23 konsol için kendi dumpların, kendi RetroArch’ında",
+      "GOG oyunları tamamen kartta durabilir",
+      "On renk takımında yedi kapak stili ya da kendi resmin",
+      "Gerçek boyutta PDF etiket ve katlanan kılıf",
+      "Klavye, fare, dokunma ve oyun kolu"
+    ],
+    "da": [
+      "Op til 200 spil på ét kort, med menu",
+      "Steam-, GOG- og Epic-spil, du har installeret",
+      "Dine egne dumps til 23 konsoller, i din egen RetroArch",
+      "GOG-spil kan ligge helt på kortet",
+      "Syv coverstile i ti farvesæt eller dit eget billede",
+      "Etiketter og foldede hylstre som PDF i rigtig størrelse",
+      "Tastatur, mus, touch og spilcontroller"
+    ]
+  },
+  "web": null,
+  "play": {
+    "source": {
+      "repo": "FenerHotspur/fyr",
+      "commit": "ec0a3681a83a724bbf56b1496fdbf7c6b7e10012",
+      "path": "studio/kort/ui/index.html"
+    },
+    "sha256": "45e495b162afed69344114cb8960e7eae2ca91641c07729eb4bbf5d20403afc0",
+    "size": 861910,
+    "ratio": "3/5"
+  },
+  "downloads": [
+    {
+      "platform": "windows",
+      "kind": "zip",
+      "file": "KORT-0.1.0.zip",
+      "source": {
+        "repo": "FenerHotspur/fyr",
+        "commit": "ec0a3681a83a724bbf56b1496fdbf7c6b7e10012",
+        "path": "studio/kort/release/KORT-0.1.0.zip"
+      },
+      "version": "0.1.0",
+      "sha256": "cfa0d88e845da1a057fcf6cbd5cacb2efa49bab25ea561a49de71813c13e7071",
+      "size": 3297907,
+      "minOs": "Windows 10"
+    }
+  ],
+  "requirements": {
+    "en": [
+      "Windows 10 or 11 with Microsoft Edge, and a card reader",
+      "An installed game, or your own dumps and RetroArch",
+      "For covers only: a current browser on any device"
+    ],
+    "tr": [
+      "Microsoft Edge’li Windows 10 ya da 11 ve bir kart okuyucu",
+      "Kurulu bir oyun ya da kendi dumpların ve RetroArch",
+      "Yalnızca kapak için: herhangi bir cihazda güncel tarayıcı"
+    ],
+    "da": [
+      "Windows 10 eller 11 med Microsoft Edge og en kortlæser",
+      "Et installeret spil eller dine egne dumps og RetroArch",
+      "Kun til covers: en opdateret browser på enhver enhed"
+    ]
+  },
+  "controls": {
+    "en": [
+      [
+        "← →",
+        "Choose a cartridge"
+      ],
+      [
+        "Enter",
+        "Play"
+      ],
+      [
+        "1–9",
+        "Choose a game in the menu"
+      ],
+      [
+        "Esc",
+        "Back"
+      ]
+    ],
+    "tr": [
+      [
+        "← →",
+        "Kartuş seç"
+      ],
+      [
+        "Enter",
+        "Oyna"
+      ],
+      [
+        "1–9",
+        "Menüde oyun seç"
+      ],
+      [
+        "Esc",
+        "Geri"
+      ]
+    ],
+    "da": [
+      [
+        "← →",
+        "Vælg kassette"
+      ],
+      [
+        "Enter",
+        "Spil"
+      ],
+      [
+        "1–9",
+        "Vælg spil i menuen"
+      ],
+      [
+        "Esc",
+        "Tilbage"
+      ]
+    ]
+  },
+  "saveData": {
+    "en": "The shelf stays on your computer, or in this browser. Nothing is sent anywhere. On a card, KORT only makes one folder called KORT.",
+    "tr": "Raf bilgisayarında ya da bu tarayıcıda kalır. Hiçbir yere bilgi gönderilmez. KORT, kartta yalnızca KORT adlı bir klasör açar.",
+    "da": "Hylden bliver på din computer eller i denne browser. Intet bliver sendt nogen steder hen. På kortet laver KORT kun én mappe, som hedder KORT."
+  },
+  "knownIssues": {
+    "en": [
+      "Beta: tested on Windows with a virtual card and stand-ins for the games. Not yet tried with a physical card reader or the real Steam, Epic, GOG and RetroArch.",
+      "The program isn’t signed, so Windows asks before the first start.",
+      "Never put a thick label on a card: it can get stuck in the slot. Measure the sunken field first."
+    ],
+    "tr": [
+      "Beta: Windows’ta sanal kart ve oyunların yerine geçen deneme programlarıyla test edildi. Gerçek kart okuyucuyla, gerçek Steam, Epic, GOG ve RetroArch ile henüz denenmedi.",
+      "Program imzalı değil, bu yüzden Windows ilk açılışta sorar.",
+      "Karta kalın etiket yapıştırma: yuvada sıkışabilir. Önce çukur alanı ölç."
+    ],
+    "da": [
+      "Beta: testet på Windows med et virtuelt kort og stedfortrædere for spillene. Endnu ikke prøvet med en fysisk kortlæser eller de rigtige Steam, Epic, GOG og RetroArch.",
+      "Programmet er ikke signeret, så Windows spørger før første start.",
+      "Sæt aldrig en tyk etiket på et kort: det kan sætte sig fast. Mål det forsænkede felt først."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2027-01-01",
+      "notes": {
+        "en": [
+          "First public beta"
+        ],
+        "tr": [
+          "İlk açık beta"
+        ],
+        "da": [
+          "Første offentlige beta"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/fyr",
+  "license": "All rights reserved",
+  "credits": {
+    "en": "three.js (MIT) and the Archivo typeface (SIL Open Font License).",
+    "tr": "three.js (MIT) ve Archivo yazı tipi (SIL Open Font License).",
+    "da": "three.js (MIT) og skrifttypen Archivo (SIL Open Font License)."
+  },
+  "related": [
+    "etiket",
+    "download-manager",
+    "ghosting"
+  ]
+}

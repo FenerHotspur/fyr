@@ -1,19 +1,54 @@
-# KORT on a real Windows: the finished zip, a virtual card that goes in and out, stand-ins for the games.
+# KORT: build the zip, try it on a real Windows (a virtual card goes in and out, stand-ins for the games), then publish it.
 name: KORT
 on:
   push: {paths: ["studio/kort/**", ".github/workflows/kort.yml"]}
   workflow_dispatch:
 permissions: {contents: read}
+env: {GOTOOLCHAIN: go1.24.7, KIT: "${{ github.workspace }}/../kit"}
 jobs:
   windows:
     runs-on: windows-latest
     timeout-minutes: 15
-    defaults: {run: {working-directory: studio/kort, shell: pwsh}}
+    outputs: {file: "${{ steps.zip.outputs.file }}", version: "${{ steps.zip.outputs.version }}", sha256: "${{ steps.zip.outputs.sha256 }}"}
+    defaults: {run: {working-directory: studio/kort, shell: bash}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
-      - run: go version; go vet ./...; if ($LASTEXITCODE) { exit 1 }; go test ./...
-      - run: |
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 22}
+      - run: go version && go vet ./... && go test ./...
+      - run: npm install --prefix "$KIT" --ignore-scripts --no-audit --no-fund resedit@3.1.1 pe-library@2.0.3
+      - id: zip
+        run: node build-exe.mjs | tee -a "$GITHUB_OUTPUT"
+      - shell: pwsh
+        run: |
           Expand-Archive (Get-ChildItem release\KORT-*.zip) C:\kort
           go build -o C:\player.exe ./tests/player; if ($LASTEXITCODE) { exit 1 }
           node tests/windows.mjs C:\kort\KORT.exe C:\player.exe
+  publish:
+    needs: windows
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    defaults: {run: {working-directory: studio/kort}}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: {node-version: 22}
+      - run: npm install --prefix "$KIT" --ignore-scripts --no-audit --no-fund resedit@3.1.1 pe-library@2.0.3
+      - name: Build again; it has to be the very file that was tested
+        env: {WANT: "${{ needs.windows.outputs.sha256 }}"}
+        run: node build-exe.mjs | tee /tmp/zip && grep -qx "sha256=$WANT" /tmp/zip
+      - name: Scan
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet
+          clamscan --no-summary release/*.zip
+      - name: Release
+        env: {GH_TOKEN: "${{ github.token }}", FILE: "${{ needs.windows.outputs.file }}", V: "${{ needs.windows.outputs.version }}", SHA: "${{ needs.windows.outputs.sha256 }}"}
+        run: |
+          if gh release view "kort-$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "kort-$V is already out; a new file needs a new version"; exit 0; fi
+          cd release && echo "$SHA  $FILE" > "$FILE.sha256"
+          gh release create "kort-$V" "$FILE" "$FILE.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "KORT $V" --prerelease --latest=false --notes "SD cards as game cartridges for Windows 10 and 11. Built from studio/kort at ${GITHUB_SHA:0:12}, tested on Windows with a virtual card, ClamAV: clean. SHA-256: $SHA"
