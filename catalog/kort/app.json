@@ -22,9 +22,9 @@
   ],
   "status": "beta",
   "price": "free",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "released": "2027-01-01",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "added": "2027-01-01",
   "platforms": [
     "windows",
@@ -93,26 +93,26 @@
   "play": {
     "source": {
       "repo": "FenerHotspur/fyr",
-      "commit": "36d96b0994a1dd165f7428d6aab7f16e73f3724c",
+      "commit": "a2327a215a44dafa93e032aa55fe22486ba6e71f",
       "path": "studio/kort/ui/index.html"
     },
-    "sha256": "076397d4a211950e4ee4c62f29dc7697dffcdf1809368836721f4774f549166c",
-    "size": 1511381,
+    "sha256": "96daf901e7dd0649fe5bb114e3d41b2f27d447c264dd8d6c44320c85cc0049da",
+    "size": 1916032,
     "ratio": "3/5"
   },
   "downloads": [
     {
       "platform": "windows",
       "kind": "zip",
-      "file": "KORT-0.5.0.zip",
+      "file": "KORT-0.6.0.zip",
       "source": {
         "repo": "FenerHotspur/fyr",
-        "release": "kort-0.5.0",
-        "asset": "KORT-0.5.0.zip"
+        "release": "kort-0.6.0",
+        "asset": "KORT-0.6.0.zip"
       },
-      "version": "0.5.0",
-      "sha256": "276c7cde3452af9ff843f4d5c8c73fe20ea5971c84d21a24cf521f8fe0355758",
-      "size": 4104715,
+      "version": "0.6.0",
+      "sha256": "a151bfcc8506ef926c099b2f36a946f6e73eab87dbe71b903874f40231e8c4e1",
+      "size": 4457156,
       "minOs": "Windows 10"
     }
   ],
@@ -215,6 +215,33 @@
     ]
   },
   "changelog": [
+    {
+      "version": "0.6.0",
+      "date": "2027-01-02",
+      "notes": {
+        "en": [
+          "The cartridge on the screen wears the cover of the game you choose or play",
+          "Saves of your own dumps travel on the card, with a copy on the computer",
+          "Checks the card, repairs damage, and can take a copied game off the computer",
+          "Play log, back of the box, gift note and a die that picks for you",
+          "Couch mode for the television, all by controller, and your shelf on the phone"
+        ],
+        "tr": [
+          "Ekrandaki kartuş, seçtiğin ya da oynadığın oyunun kapağını takar",
+          "Kendi dumplarının kayıtları kartla gezer, bir kopyası bilgisayarda kalır",
+          "Kartı kontrol eder, bozulanı onarır, kopyalanan oyunu istersen bilgisayardan siler",
+          "Oyun günlüğü, arka kapak, hediye notu ve senin yerine seçen zar",
+          "Televizyon için oyun koluyla kullanılan koltuk modu ve telefonda rafın"
+        ],
+        "da": [
+          "Kassetten på skærmen får coveret fra det spil, du vælger eller spiller",
+          "Gemte spil fra dine egne dumps følger med på kortet, med en kopi på computeren",
+          "Kontrollerer kortet, reparerer skader og kan fjerne et kopieret spil fra computeren",
+          "Spillelog, bagside, hilsen til gaver og en terning, der vælger for dig",
+          "Sofatilstand til fjernsynet, kun med controller, og din hylde på telefonen"
+        ]
+      }
+    },
     {
       "version": "0.5.0",
       "date": "2027-01-01",
