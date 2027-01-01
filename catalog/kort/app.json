@@ -22,7 +22,7 @@
   ],
   "status": "beta",
   "price": "free",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "released": "2027-01-01",
   "updated": "2027-01-02",
   "added": "2027-01-01",
@@ -93,26 +93,26 @@
   "play": {
     "source": {
       "repo": "FenerHotspur/fyr",
-      "commit": "a2327a215a44dafa93e032aa55fe22486ba6e71f",
+      "commit": "d6e8bc6133235fb6034a4e355f99cfc27c753629",
       "path": "studio/kort/ui/index.html"
     },
-    "sha256": "96daf901e7dd0649fe5bb114e3d41b2f27d447c264dd8d6c44320c85cc0049da",
-    "size": 1916032,
+    "sha256": "201b9e1caa87e127b2a0c67841b57e16bd94e8d1898a4ce96eb1b401a0ebb745",
+    "size": 1934761,
     "ratio": "3/5"
   },
   "downloads": [
     {
       "platform": "windows",
       "kind": "zip",
-      "file": "KORT-0.6.0.zip",
+      "file": "KORT-0.7.0.zip",
       "source": {
         "repo": "FenerHotspur/fyr",
-        "release": "kort-0.6.0",
-        "asset": "KORT-0.6.0.zip"
+        "release": "kort-0.7.0",
+        "asset": "KORT-0.7.0.zip"
       },
-      "version": "0.6.0",
-      "sha256": "a151bfcc8506ef926c099b2f36a946f6e73eab87dbe71b903874f40231e8c4e1",
-      "size": 4457156,
+      "version": "0.7.0",
+      "sha256": "d26c389eaf5d3ef86732736eaa2d6514685d4ad98bb275bfa7009c18c4ac80b1",
+      "size": 4462235,
       "minOs": "Windows 10"
     }
   ],
@@ -215,6 +215,30 @@
     ]
   },
   "changelog": [
+    {
+      "version": "0.7.0",
+      "date": "2027-01-02",
+      "notes": {
+        "en": [
+          "As many games on a card as fit, from every store and your own dumps together",
+          "Take a single game off a card, or add new ones, at any time",
+          "Search in the menu, and one button to add everything in the list",
+          "Browser version: stray word under the cartridge is gone"
+        ],
+        "tr": [
+          "Karta sığdığı kadar oyun: bütün mağazalar ve kendi dumpların bir arada",
+          "Karttan tek bir oyunu sil ya da istediğin zaman yeni oyun ekle",
+          "Menüde arama ve listedekilerin hepsini ekleyen düğme",
+          "Tarayıcı sürümü: kartuşun altındaki fazladan yazı kalktı"
+        ],
+        "da": [
+          "Så mange spil på et kort, som der er plads til, fra alle butikker og dine egne dumps sammen",
+          "Fjern et enkelt spil fra et kort, eller læg nye på, når du vil",
+          "Søgning i menuen og en knap, der tilføjer alt på listen",
+          "Browserversionen: det overflødige ord under kassetten er væk"
+        ]
+      }
+    },
     {
       "version": "0.6.0",
       "date": "2027-01-02",
