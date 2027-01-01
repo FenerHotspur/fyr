@@ -17,9 +17,9 @@
   ],
   "status": "preparing",
   "price": "free",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "released": null,
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "added": "2026-12-24",
   "platforms": [
     "android",
@@ -66,7 +66,12 @@
       "Laptop ekranı ve kamerası telefonda",
       "Zamanlanmış işler: “film bitince uyut”, “gece 2’de kapat”",
       "Pil ve sıcaklık geçmişi, pil sağlığı",
-      "qBittorrent kumandası, TV’de oynat (Chromecast), ana ekran widget’ı"
+      "qBittorrent kumandası, TV’de oynat (Chromecast), ana ekran widget’ı",
+      "Telefonumu bul ve canlı bağlantı: anlık bildirim, kilit ekranında laptop müziği",
+      "Sinema: film ve dizi arşivi kapaklarla, TV’de kaldığın yerden",
+      "Oyunlar: RetroBat oyunlarını telefondan başlat, telefonu kol yap",
+      "Laptopta aç, ekran süresi, ekran timelapse, misafir paylaşımı (QR)",
+      "İndirilenleri düzenle (geri alınabilir), sesli komut, zaman makinesi"
     ],
     "en": [
       "Pair with a QR code, encrypted; no cloud, no account",
@@ -79,7 +84,12 @@
       "The laptop’s screen and camera on the phone",
       "Schedules: “sleep when the film ends”, “shut down at 2 am”",
       "Battery and heat history, battery health",
-      "qBittorrent remote, play on TV (Chromecast), home-screen widget"
+      "qBittorrent remote, play on TV (Chromecast), home-screen widget",
+      "Find my phone and live link: instant notifications, the laptop’s music on the lock screen",
+      "Cinema: your film and TV archive with posters, resume on the TV",
+      "Games: start RetroBat games from the phone, use the phone as a gamepad",
+      "Open on laptop, screen time, screen timelapse, guest sharing (QR)",
+      "Tidy Downloads (with undo), voice commands, time machine"
     ],
     "da": [
       "Parring med QR-kode, krypteret; ingen sky, ingen konto",
@@ -92,7 +102,12 @@
       "Den bærbares skærm og kamera på telefonen",
       "Planlagte handlinger: “sov når filmen slutter”, “sluk kl. 2”",
       "Batteri- og temperaturhistorik, batterisundhed",
-      "qBittorrent-fjernbetjening, afspil på tv (Chromecast), widget på startskærmen"
+      "qBittorrent-fjernbetjening, afspil på tv (Chromecast), widget på startskærmen",
+      "Find min telefon og live-forbindelse: øjeblikkelige notifikationer, musik fra den bærbare på låseskærmen",
+      "Biograf: film- og serearkiv med plakater, fortsæt på tv’et",
+      "Spil: start RetroBat-spil fra telefonen, brug telefonen som controller",
+      "Åbn på bærbar, skærmtid, skærm-timelapse, gæstedeling (QR)",
+      "Ryd op i Overførsler (kan fortrydes), stemmekommandoer, tidsmaskine"
     ]
   },
   "web": null,
@@ -129,6 +144,33 @@
     ]
   },
   "changelog": [
+    {
+      "version": "3.6.0",
+      "date": "2027-01-01",
+      "notes": {
+        "tr": [
+          "Telefonumu bul ve canlı bağlantı: anlık bildirim, kilit ekranında laptop müziği",
+          "Sinema: film ve dizi arşivi kapaklarla, TV’de kaldığın yerden",
+          "Oyunlar: RetroBat oyunlarını telefondan başlat, telefonu kol yap",
+          "Laptopta aç, ekran süresi, ekran timelapse, misafir paylaşımı (QR)",
+          "İndirilenleri düzenle (geri alınabilir), sesli komut, zaman makinesi"
+        ],
+        "en": [
+          "Find my phone and live link: instant notifications, the laptop’s music on the lock screen",
+          "Cinema: your film and TV archive with posters, resume on the TV",
+          "Games: start RetroBat games from the phone, use the phone as a gamepad",
+          "Open on laptop, screen time, screen timelapse, guest sharing (QR)",
+          "Tidy Downloads (with undo), voice commands, time machine"
+        ],
+        "da": [
+          "Find min telefon og live-forbindelse: øjeblikkelige notifikationer, musik fra den bærbare på låseskærmen",
+          "Biograf: film- og serearkiv med plakater, fortsæt på tv’et",
+          "Spil: start RetroBat-spil fra telefonen, brug telefonen som controller",
+          "Åbn på bærbar, skærmtid, skærm-timelapse, gæstedeling (QR)",
+          "Ryd op i Overførsler (kan fortrydes), stemmekommandoer, tidsmaskine"
+        ]
+      }
+    },
     {
       "version": "3.5.0",
       "date": "2026-12-31",
