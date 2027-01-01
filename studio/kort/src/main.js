@@ -278,7 +278,7 @@ addEventListener('keydown', e => {
   else if (saying && /^[1-9]$/.test(e.key) && $('.menu')) $('.menu').children[e.key - 1]?.click()
   else if (e.key == 'ArrowDown' && mode == 'shelf' && !saying && cur()) go('wall')
   else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && (saying || (mode == 'shelf' && e.key.length > 8))) { e.preventDefault(); move({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols(), ArrowDown: cols() }[e.key]) }
-  else if (e.key == 'Enter' && mode == 'shelf' && !saying && document.activeElement == document.body && cur()) start(cur())
+  else if (e.key == 'Enter' && mode == 'shelf' && !saying && document.activeElement == document.body) cur() ? start(cur()) : make()
 })
 let pad = {}; setInterval(() => { const g = document.hasFocus() && [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g) return; const n = { l: g.buttons[14]?.pressed || g.axes[0] < -.6, r: g.buttons[15]?.pressed || g.axes[0] > .6, u: g.buttons[12]?.pressed || g.axes[1] < -.6, d: g.buttons[13]?.pressed || g.axes[1] > .6, a: g.buttons[0]?.pressed, b: g.buttons[1]?.pressed }; const hit = k => n[k] && !pad[k]; if (hit('l')) move(-1); if (hit('r')) move(1); if (saying && hit('u')) move(-cols()); if (saying && hit('d')) move(cols()); if (hit('a')) { if (saying) document.activeElement.click?.(); else if (mode == 'shelf' && cur()) start(cur()) } if (hit('b')) { if (saying) hush(); else if (mode == 'wall') go('shelf') } if (!saying && mode == 'shelf' && hit('d') && cur()) go('wall'); pad = n }, 60)
 addEventListener('resize', () => { frameView(); hero() })
