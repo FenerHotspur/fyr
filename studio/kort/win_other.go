@@ -6,7 +6,9 @@ package main
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -23,13 +25,13 @@ func volumes() (out []Vol) {
 func places() Places {
 	return Places{Steam: dev("Steam"), Epic: dev("Manifests"), AmazonDirs: []string{dev("Amazon")}, GOG: []GOGKey{{"1207658924", "Retro Racer", dev("GOG", "Retro"), ""}}}
 }
-func steamRunning() string     { return "0" }
-func loginGet() bool           { return false }
-func loginSet(bool) error      { return nil }
-func closeHandle(uintptr)      {}
-func alive(uintptr) bool       { return false }
-func front() bool              { return true }
-func window(u, _ string) error { fmt.Println(u); return nil }
+func steamRunning() string             { return "0" }
+func loginGet() bool                   { return false }
+func loginSet(bool) error              { return nil }
+func closeHandle(uintptr)              {}
+func alive(uintptr) bool               { return false }
+func front() bool                      { return true }
+func window(u, _ string, _ bool) error { fmt.Println(u); return nil }
 func launch(s Start) (uintptr, error) {
 	return 0, os.WriteFile(dev("launched.txt"), []byte(s.URL+s.Exe+" "+s.Args), 0o644)
 }
@@ -42,7 +44,20 @@ func pictures(a Ask, _ Places) []string {
 	}
 	return []string{"data:image/jpeg;base64," + base64.StdEncoding.EncodeToString(b)}
 }
-func findRetroArch() string { return dev("RetroArch", "retroarch.exe") }
+func details(a Ask, _ string) *Info {
+	b, e := os.ReadFile(dev("info", a.Title+".json"))
+	i := &Info{}
+	if e != nil || json.Unmarshal(b, i) != nil {
+		return nil
+	}
+	return i
+}
+func openCold(p string) (io.ReadCloser, error) { return os.Open(p) }
+func aligned() []byte                          { return make([]byte, 1<<20) }
+func steamOpen() bool                          { return isFile(dev("steam.open")) }
+func precious() []string                       { return []string{"/", "/home", "/tmp", dev(), dev("Steam")} }
+func uninstaller(Game) (Start, bool)           { return Start{}, false }
+func findRetroArch() string                    { return dev("RetroArch", "retroarch.exe") }
 func pick(what string) string {
 	if what == "roms" {
 		return dev("Roms")

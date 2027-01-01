@@ -27,6 +27,8 @@ type Game struct {
 	Work   string `json:"-"`
 	Client bool   `json:"-"` // Amazon: only starts through its own program
 	Lib    string `json:"-"` // Steam: the steamapps folder it is in
+	Twin   *Game  `json:"-"` // Steam: the same game in another library
+	Item   string `json:"-"` // Epic: its note that the game is installed
 }
 
 type Places struct {
@@ -157,7 +159,7 @@ func steamGames(root string) (out []Game) {
 			}
 		}
 	}
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	for _, l := range libs {
 		fs, _ := filepath.Glob(filepath.Join(l, "steamapps", "appmanifest_*.acf"))
 		for _, f := range fs {
@@ -168,11 +170,18 @@ func steamGames(root string) (out []Game) {
 			a := sub(vdf(string(b)), "appstate")
 			id, name := str(a, "appid"), str(a, "name")
 			low := strings.ToLower(name)
-			if !reSteam.MatchString(id) || name == "" || seen[id] || id == "228980" || strings.HasPrefix(low, "proton ") || strings.HasPrefix(low, "steam linux runtime") || num(str(a, "stateflags"))&4 == 0 {
+			if !reSteam.MatchString(id) || name == "" || id == "228980" || strings.HasPrefix(low, "proton ") || strings.HasPrefix(low, "steam linux runtime") || num(str(a, "stateflags"))&4 == 0 {
 				continue // tools, and games that aren't fully installed
 			}
-			seen[id] = true
-			out = append(out, Game{Store: "steam", Ref: id, Title: name, Dir: filepath.Join(l, "steamapps", "common", str(a, "installdir")), Lib: filepath.Join(l, "steamapps"), Full: okFolder(str(a, "installdir")) && isDir(filepath.Join(l, "steamapps", "common", str(a, "installdir"))), Size: num(str(a, "sizeondisk"))})
+			g := Game{Store: "steam", Ref: id, Title: name, Dir: filepath.Join(l, "steamapps", "common", str(a, "installdir")), Lib: filepath.Join(l, "steamapps"), Full: okFolder(str(a, "installdir")) && isDir(filepath.Join(l, "steamapps", "common", str(a, "installdir"))), Size: num(str(a, "sizeondisk"))}
+			if i, twice := seen[id]; twice {
+				if out[i].Lib != g.Lib {
+					out[i].Twin = &g
+				}
+				continue
+			}
+			seen[id] = len(out)
+			out = append(out, g)
 		}
 	}
 	return
@@ -207,7 +216,7 @@ func epicGames(dir string) (out []Game) {
 			continue // engines, add-ons, half-finished downloads
 		}
 		seen[ref] = true
-		out = append(out, Game{Store: "epic", Ref: ref, Title: m.DisplayName, Dir: m.InstallLocation, Size: m.InstallSize, Exe: slash(m.LaunchExecutable), Args: m.LaunchCommand, Full: inside(m.LaunchExecutable) && strings.EqualFold(filepath.Ext(slash(m.LaunchExecutable)), ".exe") && isFile(filepath.Join(m.InstallLocation, slash(m.LaunchExecutable)))})
+		out = append(out, Game{Store: "epic", Item: f, Ref: ref, Title: m.DisplayName, Dir: m.InstallLocation, Size: m.InstallSize, Exe: slash(m.LaunchExecutable), Args: m.LaunchCommand, Full: inside(m.LaunchExecutable) && strings.EqualFold(filepath.Ext(slash(m.LaunchExecutable)), ".exe") && isFile(filepath.Join(m.InstallLocation, slash(m.LaunchExecutable)))})
 	}
 	return
 }

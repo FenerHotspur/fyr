@@ -1,4 +1,4 @@
-KORT 0.5.0 (beta)
+KORT 0.6.0 (beta)
 
 Türkçe
 1. KORT.exe dosyasını bir klasöre koy ve çift tıkla.
@@ -7,6 +7,8 @@ Türkçe
 4. Kartı çıkarıp yeniden tak. Oyun başlar; kartta birden çok oyun varsa menü açılır.
 KORT kartı asla biçimlendirmez. KORT adlı bir klasör, Steam oyunları için bir de SteamLibrary klasörü açar.
 Karttaki Steam oyunu için bir kez: Steam > Ayarlar > Depolama > Sürücü ekle > SD kart.
+Oyunu bilgisayardan silmek: Ayrıntılar > Bilgisayardan sil. KORT önce her dosyayı karttakiyle karşılaştırır, aynı değilse silmez.
+Kendi dumplarının bir yedeğini her zaman başka bir yerde de tut; kartlar bozulabilir.
 Raf ve ayarlar %LOCALAPPDATA%\KORT klasöründedir. Kaldırmak için KORT'u kapat, KORT.exe'yi ve bu klasörü sil.
 
 English
@@ -16,6 +18,8 @@ English
 4. Take the card out and put it in again. The game starts; with several games on the card, a menu opens.
 KORT never formats a card. It makes a folder called KORT, and SteamLibrary for Steam games.
 For a Steam game on the card, once: Steam > Settings > Storage > Add drive > the SD card.
+To remove a game from the computer: Details > Remove from this computer. KORT first compares every file with the card and removes nothing if they differ.
+Always keep a copy of your own dumps somewhere else too; cards can fail.
 The shelf and settings are in %LOCALAPPDATA%\KORT. To remove KORT, quit it and delete KORT.exe and that folder.
 
 Dansk
@@ -25,4 +29,6 @@ Dansk
 4. Tag kortet ud, og sæt det i igen. Spillet starter; er der flere spil på kortet, åbner en menu.
 KORT formaterer aldrig et kort. Det laver en mappe, der hedder KORT, og SteamLibrary til Steam-spil.
 Til et Steam-spil på kortet, én gang: Steam > Indstillinger > Lagerplads > Tilføj drev > SD-kortet.
+Fjern et spil fra computeren: Detaljer > Fjern fra computeren. KORT sammenligner først hver fil med kortet og fjerner intet, hvis de ikke er ens.
+Hav altid også en kopi af dine egne dumps et andet sted; kort kan gå i stykker.
 Hylden og indstillingerne ligger i %LOCALAPPDATA%\KORT. Fjern KORT ved at afslutte det og slette KORT.exe og den mappe.

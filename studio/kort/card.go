@@ -51,6 +51,8 @@ type Card struct {
 	Made  string  `json:"made"`
 	Games []Entry `json:"games"`
 	Cover Cover   `json:"cover"`
+	Note  string  `json:"note,omitempty"` // a gift: shown once when the card goes into another computer
+	From  string  `json:"from,omitempty"`
 	Mac   string  `json:"mac"`
 }
 
@@ -130,6 +132,7 @@ func readCard(root string) (c Card, e error) {
 	if e == nil && !c.valid() {
 		e = errCard
 	}
+	c.Note, c.From = cut(c.Note, 600), cut(c.From, 60)
 	return
 }
 
@@ -371,31 +374,33 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 	}()
 	var done int64
 	buf := make([]byte, 1<<20)
+	sums := readSums(v.Root)
 	for _, p := range parts {
 		e := &c.Games[p.at]
-		to := filepath.Join(gd, e.Dir)
-		if e.Kind == "lib" {
-			to = filepath.Join(steamApps(v.Root), "common", e.Dir)
-		}
+		to, mine := e.place(v.Root), map[string]Sum{}
+		sums[e.sumKey()] = mine
 		step(done, total, e.Title)
 		for _, f := range p.files {
 			t := filepath.Join(to, f.rel)
 			if os.MkdirAll(filepath.Dir(t), 0o755) != nil {
 				return c, errWrite
 			}
-			if er := copyFile(ctx, f.from, t, buf, func(n int64) { done += n; step(done, total, e.Title) }); er != nil {
+			sum, er := copyFile(ctx, f.from, t, buf, func(n int64) { done += n; step(done, total, e.Title) })
+			if er != nil {
 				if ctx.Err() != nil {
 					return c, ctx.Err()
 				}
 				return c, errWrite
 			}
-			if st, er := os.Stat(t); er != nil || st.Size() != f.size {
+			st, er := os.Stat(t)
+			if er != nil || st.Size() != f.size {
 				return c, errWrite
 			}
+			mine[filepath.ToSlash(f.rel)] = Sum{f.size, sum, st.ModTime().Unix()}
 		}
 		if e.Kind == "lib" { // the manifest comes last: Steam never sees half a game
 			n := "appmanifest_" + e.Ref + ".acf"
-			if copyFile(ctx, filepath.Join(p.g.Lib, n), filepath.Join(steamApps(v.Root), n), buf, func(int64) {}) != nil {
+			if _, er := copyFile(ctx, filepath.Join(p.g.Lib, n), filepath.Join(steamApps(v.Root), n), buf, func(int64) {}); er != nil {
 				return c, errWrite
 			}
 		}
@@ -412,6 +417,15 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 		return c, ctx.Err()
 	}
 	if len(png) > 0 && writeSafe(filepath.Join(dir, "cover.png"), png) != nil {
+		return c, errWrite
+	}
+	on := Sums{}
+	for _, e := range c.Games {
+		if m := sums[e.sumKey()]; e.Kind != "key" && m != nil {
+			on[e.sumKey()] = m
+		}
+	}
+	if writeSums(v.Root, on) != nil {
 		return c, errWrite
 	}
 	c.Mac = c.sign(secret)
@@ -440,22 +454,24 @@ func writeSafe(p string, b []byte) error {
 	return e
 }
 
-func copyFile(ctx context.Context, from, to string, buf []byte, step func(int64)) error {
+func copyFile(ctx context.Context, from, to string, buf []byte, step func(int64)) (string, error) {
 	r, e := os.Open(from)
 	if e != nil {
-		return e
+		return "", e
 	}
 	defer r.Close()
 	w, e := os.Create(to)
 	if e != nil {
-		return e
+		return "", e
 	}
+	h := sha256.New()
 	for e == nil {
 		if e = ctx.Err(); e != nil {
 			break
 		}
 		n, re := r.Read(buf)
 		if n > 0 {
+			h.Write(buf[:n])
 			_, e = w.Write(buf[:n])
 			step(int64(n))
 		}
@@ -472,13 +488,13 @@ func copyFile(ctx context.Context, from, to string, buf []byte, step func(int64)
 	if e2 := w.Close(); e == nil {
 		e = e2
 	}
-	return e
+	return hex.EncodeToString(h.Sum(nil)), e
 }
 
 // Start is what a card asks the computer to do. Only these shapes exist: a store's own address, or a program with its folder.
 type Start struct{ URL, Exe, Args, Dir string }
 
-func (e Entry) start(root string, games []Game, emu Emulators) (Start, error) {
+func (e Entry) start(root string, games []Game, emu Emulators, more string) (Start, error) {
 	if !e.valid() {
 		return Start{}, errCard
 	}
@@ -489,7 +505,7 @@ func (e Entry) start(root string, games []Game, emu Emulators) (Start, error) {
 		if !isFile(f) {
 			return Start{}, errChange
 		}
-		return emu.start(e.Sys, f)
+		return emu.start(e.Sys, f, more)
 	case "full":
 		h, er := fileHash(f)
 		if er != nil || h != e.Hash {

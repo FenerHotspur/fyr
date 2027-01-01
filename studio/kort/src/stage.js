@@ -49,6 +49,7 @@ export function stage(room, { onPick }) {
   return {
     set(l, id) { const keep = new Set(l.map(i => i.id)); for (const [k, e] of els) if (!keep.has(k)) { e.k.remove(); els.delete(k) } items = l; sel = Math.max(0, l.findIndex(x => x.id == id)); for (const it of l) { const e = els.get(it.id); if (e && !e.busy) e.in = !!it.in } all() },
     view(x, y, z) { set.style.setProperty('--vx', x * 100 + 'vw'); set.style.setProperty('--vy', -y * 100 + 'vh'); set.style.setProperty('--vz', 1 / z) },
+    face(id, c) { const e = els.get(id); if (!e || e.f.firstChild == c) return; e.f.replaceChildren(c); if (!calm.matches) e.f.animate([{ opacity: .25 }, { opacity: 1 }], 260) },
     colours(c) { tint.style.setProperty('--c', c) }, lamp(v) { lamp.style.opacity = v ? 1 : 0 }, flip(v) { flipped = v; all() },
     drop(id, hit) { // from above into the slot, with weight
       const e = els.get(id), i = items.findIndex(x => x.id == id); if (!e) return hit && hit(); sel = i; e.in = true; e.busy = true; all(); const end = () => { e.busy = false; hit && hit() }

@@ -43,3 +43,15 @@ rng = np.random.default_rng(1); r += rng.normal(0, 1.5, r.shape[:2])[..., None];
 # the shelf: the plank alone, and its shadow as darkness
 im = rd('shelf'); poly = np.array([[200, 968], [238, 936], [300, 879], [2280, 878], [2336, 934], [2375, 966], [2375, 1050], [2368, 1056], [208, 1056], [200, 1048]]); m = np.zeros(im.shape[:2], np.uint8); cv2.fillPoly(m, [poly], 255, cv2.LINE_AA); p = np.dstack([im, cv2.GaussianBlur(m, (0, 0), 1)])[872:1062, 194:2382]; save('plank', fit(p, 1900), 84)
 save('wall', fit(cv2.GaussianBlur(im[0:860], (0, 0), .8), 1600), 72)
+
+# ---- second set, 17 to 27 ----
+N.update(medal='3119ec22', phone='8aa8622c', rear2='bb3b69d7', drive='4cdbd4b1', die='5aab0d31', bad='0eea4d81', good='847a200d', book='6ea52e96', paper='8ca9d5d1', gift='f9e956c0', controller='b436c1d5', couch='6f9dbb3d')
+def part(n, box, w, q=82, round_=False, white=False):  # box in the measures of the picture as it was shown: 1932, 1659, 2212 or 2576 wide
+    im = rd(n); k = im.shape[1] / {2048: 1932, 1728: 1659, 2304: 2212, 2576: 2576}[im.shape[1]]; x0, y0, x1, y1 = (round(v * k) for v in box); o = im[y0:y1, x0:x1]
+    if white: o = np.clip(o.astype(np.float32) * 255 / np.minimum(cv2.resize(np.array([[o[4, 4], o[4, -5]], [o[-5, 4], np.maximum(o[-5, -5], 234)]], np.float32), (o.shape[1], o.shape[0]), interpolation=cv2.INTER_LINEAR), 250) * 1.006, 0, 255).astype(np.uint8)  # the table becomes pure white, so multiply leaves only the thing and its shadow
+    if round_: m = np.zeros(o.shape[:2], np.uint8); cv2.ellipse(m, (o.shape[1] // 2, o.shape[0] // 2), (o.shape[1] // 2 - 3, o.shape[0] // 2 - 3), 0, 0, 360, 255, -1, cv2.LINE_AA); o = np.dstack([o, cv2.GaussianBlur(m, (0, 0), 1)])
+    save(n, fit(o, w), q)
+part('medal', (417, 420, 1512, 1518), 300, round_=True); part('die', (368, 370, 1564, 1566), 300, round_=True)
+part('phone', (420, 440, 1420, 1840), 520); part('rear2', (150, 615, 1510, 1725), 900, 84, white=True); part('drive', (200, 0, 2212, 1540), 760); part('book', (400, 320, 1810, 1480), 900, 84, white=True)
+for n in ('good', 'bad'): part(n, (740, 320, 1540, 1440), 420)
+part('paper', (231, 293, 1424, 1916), 900, 82); part('gift', (270, 280, 1950, 1440), 760, white=True); part('controller', (430, 190, 2150, 1290), 900, 84, white=True); part('couch', (0, 0, 2576, 1449), 1920, 78)

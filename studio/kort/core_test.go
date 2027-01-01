@@ -100,11 +100,11 @@ func TestKeyCard(t *testing.T) {
 	if e != nil || !r.mine(sec) || r.mine([]byte("other PC")) {
 		t.Fatal("signature", e)
 	}
-	s, e := r.Games[0].start(root, games, Emulators{})
+	s, e := r.Games[0].start(root, games, Emulators{}, "")
 	if e != nil || s.URL != "steam://rungameid/400" {
 		t.Fatal(s, e)
 	}
-	if _, e := r.Games[0].start(root, nil, Emulators{}); e != errMissing {
+	if _, e := r.Games[0].start(root, nil, Emulators{}, ""); e != errMissing {
 		t.Fatal("a game that isn't installed must be reported", e)
 	}
 	if b, _ := os.ReadFile(root + "/DCIM/photo.jpg"); string(b) != "mine" {
@@ -114,7 +114,7 @@ func TestKeyCard(t *testing.T) {
 	if c.mine(sec) {
 		t.Fatal("a changed card still counts as ours")
 	}
-	s, _ = Entry{Kind: "key", Store: "epic", Ref: games[0].Ref, Title: "x"}.start("", games, Emulators{})
+	s, _ = Entry{Kind: "key", Store: "epic", Ref: games[0].Ref, Title: "x"}.start("", games, Emulators{}, "")
 	if s.URL != "com.epicgames.launcher://apps/b671fbc7be424e888c9346a9a6d3d9db%3A0123abcd%3ASalt?action=launch&silent=true" {
 		t.Fatal(s.URL)
 	}
@@ -166,17 +166,17 @@ func TestManyGames(t *testing.T) {
 		t.Fatal(e, last, tot)
 	}
 	base := filepath.Join(root, "KORT", "games")
-	s, e := c.Games[0].start(root, nil, Emulators{})
+	s, e := c.Games[0].start(root, nil, Emulators{}, "")
 	if e != nil || s.Exe != filepath.Join(base, c.Games[0].Dir, "bin", "retro.exe") || s.Args != `-conf "..\a.conf"` {
 		t.Fatalf("%+v %v", s, e)
 	}
 	ra := put(t, d+"/ra/retroarch.exe", "x")
 	emu := Emulators{RetroArch: ra}
-	if _, e := c.Games[3].start(root, nil, emu); e != errEmu {
+	if _, e := c.Games[3].start(root, nil, emu, ""); e != errEmu {
 		t.Fatal("no core", e)
 	}
 	core := put(t, d+"/ra/cores/snes9x_libretro.dll", "x")
-	s, e = c.Games[3].start(root, nil, emu)
+	s, e = c.Games[3].start(root, nil, emu, "")
 	if want := `-L "` + filepath.FromSlash(core) + `" "` + filepath.Join(base, c.Games[3].Dir, "Mit spil (Europe) (Rev 1).sfc") + `"`; e != nil || filepath.Clean(s.Args) != filepath.Clean(want) {
 		t.Fatal(s.Args, want, e)
 	}
@@ -202,14 +202,14 @@ func TestManyGames(t *testing.T) {
 	if e != nil || len(r.Games) != 2 || !r.mine(sec) {
 		t.Fatal("after cancel", e, r.Games)
 	}
-	if _, e := r.Games[1].start(root, nil, emu); e != nil {
+	if _, e := r.Games[1].start(root, nil, emu, ""); e != nil {
 		t.Fatal(e)
 	}
 	if l, _ := os.ReadDir(base); len(l) != 1 {
 		t.Fatal("rest of a cancelled copy", l)
 	}
 	put(t, filepath.Join(base, r.Games[1].Dir, "bin", "retro.exe"), "MZ something else")
-	if _, e := r.Games[1].start(root, nil, emu); e != errChange {
+	if _, e := r.Games[1].start(root, nil, emu, ""); e != errChange {
 		t.Fatal("a swapped program must not start", e)
 	}
 	v.Free = 1 << 20
@@ -277,16 +277,16 @@ func TestSteamAndEpicOnCard(t *testing.T) {
 	if !isFile(sa+"/appmanifest_400.acf") || !isFile(sa+"/common/Portal/data/a.vpk") {
 		t.Fatal("the Steam game isn't on the card")
 	}
-	if s, e := c.Games[1].start(root, nil, Emulators{}); e != nil || !strings.HasPrefix(s.Exe, root) {
+	if s, e := c.Games[1].start(root, nil, Emulators{}, ""); e != nil || !strings.HasPrefix(s.Exe, root) {
 		t.Fatal(s, e)
 	}
-	if _, e := c.Games[0].start(root, nil, Emulators{}); e != errLib {
+	if _, e := c.Games[0].start(root, nil, Emulators{}, ""); e != errLib {
 		t.Fatal(e)
 	}
 	// Steam knows the card now, and the copy on the computer is gone
 	if g := allGames(Places{Steam: filepath.Join(root, "SteamLibrary")}, nil); len(g) != 1 {
 		t.Fatal(g)
-	} else if s, e := c.Games[0].start(root, g, Emulators{}); e != nil || s.URL != "steam://rungameid/400" {
+	} else if s, e := c.Games[0].start(root, g, Emulators{}, ""); e != nil || s.URL != "steam://rungameid/400" {
 		t.Fatal(s, e)
 	}
 	c, e = writeCard(context.Background(), v, &c, []Want{{Keep: 2}}, finder(games), "x", Cover{}, nil, sec, none)
@@ -336,11 +336,11 @@ func TestAmazon(t *testing.T) {
 	if e != nil || c.Games[0].Kind != "full" || c.Games[1].Kind != "key" {
 		t.Fatal(e, c.Games)
 	}
-	s, e := c.Games[0].start(root, nil, Emulators{})
+	s, e := c.Games[0].start(root, nil, Emulators{}, "")
 	if e != nil || !strings.HasPrefix(s.Exe, filepath.Clean(root)) || filepath.Base(s.Dir) != "bin" {
 		t.Fatal(s, e)
 	}
-	if s, _ := c.Games[1].start(root, games, Emulators{}); !strings.HasPrefix(s.URL, "amazon-games://play/folder-Online") {
+	if s, _ := c.Games[1].start(root, games, Emulators{}, ""); !strings.HasPrefix(s.URL, "amazon-games://play/folder-Online") {
 		t.Fatal(s)
 	}
 }

@@ -3,6 +3,7 @@ package main
 // Everything that talks to Windows. No outside packages: only what Go itself ships.
 
 import (
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -265,7 +266,7 @@ func roomy() string {
 }
 
 // window opens KORT in Edge without browser parts around it (Edge is part of Windows 10 and 11); otherwise in Chrome, otherwise in the normal browser.
-func window(url, data string) error {
+func window(url, data string, full bool) error {
 	for _, n := range []string{"msedge.exe", "chrome.exe"} {
 		for _, r := range []syscall.Handle{hkcu, hklm} {
 			exe := strings.Trim(regGet(r, `SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\`+n, ""), `"`)
@@ -273,6 +274,9 @@ func window(url, data string) error {
 				continue
 			}
 			c := exec.Command(exe, "--app="+url, "--user-data-dir="+data, "--no-first-run", "--no-default-browser-check", "--disable-sync", "--autoplay-policy=no-user-gesture-required", "--window-size="+roomy(), "--disable-features=msEdgeSidebarV2,Translate", "--hide-crash-restore-bubble")
+			if full {
+				c.Args = append(c.Args, "--start-fullscreen")
+			}
 			if e := c.Start(); e == nil {
 				go c.Wait()
 				return nil
@@ -312,6 +316,106 @@ func front() bool {
 }
 
 // findRetroArch looks where RetroArch and RetroBat are usually put, two folders deep at most.
+// cold reads straight from the disk. Windows then wants whole blocks, at a round address in memory.
+type cold struct{ h syscall.Handle }
+
+func (c cold) Close() error { return syscall.CloseHandle(c.h) }
+func (c cold) Read(b []byte) (int, error) {
+	var n uint32
+	if e := syscall.ReadFile(c.h, b, &n, nil); e != nil && e != syscall.Errno(38) {
+		return int(n), e
+	}
+	if n == 0 {
+		return 0, io.EOF
+	}
+	return int(n), nil
+}
+func openCold(path string) (io.ReadCloser, error) {
+	if len(path) > 240 {
+		path = `\\?\` + path
+	}
+	h, e := syscall.CreateFile(w(path), syscall.GENERIC_READ, syscall.FILE_SHARE_READ, nil, syscall.OPEN_EXISTING, 0x20000000|0x08000000, 0)
+	if e != nil {
+		return nil, e
+	}
+	return cold{h}, nil
+}
+func aligned() []byte {
+	b := make([]byte, 1<<20+4096)
+	o := int(4096-uintptr(unsafe.Pointer(&b[0]))%4096) % 4096
+	return b[o : o+1<<20]
+}
+
+func details(a Ask, lang string) *Info { return findInfo(a, lang) }
+
+func steamOpen() bool {
+	pid, _ := strconv.Atoi(regGet(hkcu, `Software\Valve\Steam\ActiveProcess`, "pid"))
+	if pid == 0 {
+		return false
+	}
+	h, e := syscall.OpenProcess(0x1000|syscall.SYNCHRONIZE, false, uint32(pid))
+	if e != nil {
+		return e == syscall.ERROR_ACCESS_DENIED
+	}
+	defer syscall.CloseHandle(h)
+	return alive(uintptr(h))
+}
+
+// precious: folders that are never part of one game.
+func precious() (l []string) {
+	for _, k := range []string{"SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "PUBLIC"} {
+		l = append(l, os.Getenv(k))
+	}
+	e, _ := os.Executable()
+	return append(l, filepath.Dir(e), places().Steam)
+}
+
+// uninstaller: GOG and Amazon give every game one of its own, which also tidies up after itself.
+func uninstaller(g Game) (Start, bool) {
+	line := ""
+	switch g.Store {
+	case "gog":
+		for _, b := range []string{`SOFTWARE\WOW6432Node\GOG.com\Games\`, `SOFTWARE\GOG.com\Games\`} {
+			if line == "" {
+				line = regGet(hklm, b+g.Ref, "uninstallCommand")
+			}
+		}
+	case "amazon":
+		for _, r := range []syscall.Handle{hkcu, hklm} {
+			h, ok := regOpen(r, `Software\Microsoft\Windows\CurrentVersion\Uninstall`, syscall.KEY_READ)
+			if !ok {
+				continue
+			}
+			for i := uint32(0); line == ""; i++ {
+				var b [256]uint16
+				n := uint32(256)
+				if syscall.RegEnumKeyEx(h, i, &b[0], &n, nil, nil, nil, nil) != nil {
+					break
+				}
+				if k, ok := regOpen(h, syscall.UTF16ToString(b[:n]), syscall.KEY_READ); ok {
+					if d := regStr(k, "InstallLocation"); d != "" && strings.EqualFold(filepath.Clean(strings.Trim(d, `"`)), filepath.Clean(g.Dir)) {
+						line = regStr(k, "UninstallString")
+					}
+					syscall.RegCloseKey(k)
+				}
+			}
+			syscall.RegCloseKey(h)
+		}
+	}
+	exe, args := strings.TrimSpace(line), ""
+	if strings.HasPrefix(exe, `"`) {
+		if i := strings.Index(exe[1:], `"`); i > 0 {
+			exe, args = exe[1:i+1], strings.TrimSpace(exe[i+2:])
+		}
+	} else if i := strings.Index(strings.ToLower(exe), ".exe"); i > 0 {
+		exe, args = exe[:i+4], strings.TrimSpace(exe[i+4:])
+	}
+	if !strings.EqualFold(filepath.Ext(exe), ".exe") || !filepath.IsAbs(exe) || !isFile(exe) {
+		return Start{}, false
+	}
+	return Start{Exe: exe, Args: args, Dir: filepath.Dir(exe)}, true
+}
+
 func findRetroArch() string {
 	l := []string{filepath.Join(os.Getenv("APPDATA"), `RetroArch\retroarch.exe`), filepath.Join(filepath.FromSlash(regGet(hkcu, `Software\Valve\Steam`, "SteamPath")), `steamapps\common\RetroArch\retroarch.exe`)}
 	m, _, _ := drvs.Call()

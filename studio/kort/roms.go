@@ -165,12 +165,13 @@ type Emulators struct {
 	Own       map[string]string `json:"own"` // console → another emulator
 }
 
-func (m Emulators) start(sys, rom string) (Start, error) {
+// start: more goes only to RetroArch.
+func (m Emulators) start(sys, rom, more string) (Start, error) {
 	if x := m.Own[sys]; x != "" && isFile(x) {
 		return Start{Exe: x, Args: `"` + rom + `"`, Dir: filepath.Dir(x)}, nil
 	}
 	if c := m.core(sys); c != "" {
-		return Start{Exe: m.RetroArch, Args: `-L "` + c + `" "` + rom + `"`, Dir: filepath.Dir(m.RetroArch)}, nil
+		return Start{Exe: m.RetroArch, Args: `-L "` + c + `" ` + more + `"` + rom + `"`, Dir: filepath.Dir(m.RetroArch)}, nil
 	}
 	return Start{}, errEmu
 }

@@ -16,6 +16,8 @@ function sleeve(c, card, img, lang) {
   let y = 5; c.font = '800 semi-condensed 3.1px Archivo'; for (const l of wrap(c, card.title, w - 5).slice(0, 3)) { c.fillText(l, 2.5, y); y += 3.5 }
   const g = card.games, fit = Math.floor((h - y - 4) / 2.1); c.font = '500 semi-condensed 1.65px Archivo'; y += 1
   if (g.length > 1) g.slice(0, g.length > fit ? fit - 1 : fit).forEach((e, i) => { let t = `${i + 1}  ${e.title}`; while (c.measureText(t).width > w - 5) t = t.slice(0, -2).trimEnd() + '…'; c.fillText(t, 2.5, y); y += 2.1 })
+  if (card.info) { // the back of the box, in small print
+    const i = card.info, m = [i.year, i.by, i.genre].filter(Boolean).join(', '); c.font = '600 semi-condensed 1.65px Archivo'; for (const l of wrap(c, m, w - 5).slice(0, 2)) { c.fillText(l, 2.5, y); y += 2.1 } y += .7; c.font = '500 semi-condensed 1.6px Archivo'; const L = wrap(c, i.text, w - 5), f = Math.max(0, Math.floor((h - y - 5) / 2.05)); L.slice(0, f).forEach((l, n) => { c.fillText(n == f - 1 && L.length > f ? l.replace(/\s?\S*$/, '…') : l, 2.5, y); y += 2.05 }) }
   if (g.length > fit) c.fillText('+ ' + count(g.length - fit + 1, lang), 2.5, y)
   c.font = '800 expanded 2px Archivo'; c.fillText('KORT', 2.5, h - 2); c.restore()
   c.save(); c.translate(w + s / 2, h / 2); c.rotate(Math.PI / 2); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = p[3]; let z = 2.1; c.font = `800 semi-condensed ${z}px Archivo`; z *= Math.min(1, (h - 4) / c.measureText(card.title).width); c.font = `800 semi-condensed ${z}px Archivo`; c.fillText(card.title, 0, .1); c.restore()

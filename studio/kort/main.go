@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.5.0"
+const version = "0.6.0"
 
 //go:embed ui/index.html
 var page []byte
@@ -35,19 +35,23 @@ type Settings struct {
 	LabelW float64   `json:"labelW"`
 	LabelH float64   `json:"labelH"`
 	Covers bool      `json:"covers"` // look for covers on the internet
+	Couch  bool      `json:"couch"`  // large, for a television
+	Intro  bool      `json:"intro"`  // the little show when a card goes in
 	Roms   []string  `json:"roms"`   // folders with his own dumps
 	Emu    Emulators `json:"emu"`
 }
 type Item struct { // one cartridge on the shelf
 	Card
-	Art    bool  `json:"art"`
-	Played int   `json:"played"`
-	Last   int64 `json:"last"`
+	Art    bool            `json:"art"`
+	Played int             `json:"played"`
+	Last   int64           `json:"last"`
+	Log    map[string]*Log `json:"log,omitempty"`
 }
 type Store struct {
 	Settings Settings `json:"settings"`
 	Shelf    []Item   `json:"shelf"`
 	Trusted  []string `json:"trusted"`
+	Notes    []string `json:"notes"` // gift notes that were read
 }
 type Slot struct {
 	Vol
@@ -64,6 +68,8 @@ type Scene struct {
 	Game  int    `json:"game"` // which game on the card, from 0
 	Card  *Card  `json:"card"`
 	Shelf bool   `json:"shelf"` // the shelf knows this cartridge
+	In    bool   `json:"in"`    // the card went in just now
+	Note  bool   `json:"note"`  // it brings a note nobody read here yet
 }
 type Job struct {
 	State string `json:"state"` // "", work, done, or an error code
@@ -71,29 +77,39 @@ type Job struct {
 	Total int64  `json:"total"`
 	Now   string `json:"now"`
 	ID    string `json:"id"`
+	Kind  string `json:"kind"` // make, check, fix, remove
+	N     int    `json:"n"`
+	Seq   int    `json:"seq"`
 }
 
 type App struct {
-	mu      sync.Mutex
-	dir     string
-	secret  []byte
-	token   string
-	addr    string
-	store   Store
-	slots   []Slot
-	scene   Scene
-	job     Job
-	stop    context.CancelFunc
-	games   []Game
-	v       int64
-	wake    chan struct{}
-	seen    time.Time // the window asked for something
-	playing *Play
-	log     *os.File
+	mu       sync.Mutex
+	dir      string
+	secret   []byte
+	token    string
+	addr     string
+	store    Store
+	slots    []Slot
+	scene    Scene
+	job      Job
+	stop     context.CancelFunc
+	games    []Game
+	v        int64
+	wake     chan struct{}
+	seen     time.Time // the window asked for something
+	playing  *Play
+	health   []Health // of the card that was checked last
+	healthID string
+	in       bool
+	log      *os.File
 }
 type Play struct {
 	ID, Root string
 	Full     bool
+	N        int
+	Entry    Entry
+	time     time.Duration // not yet in the log
+	tick     time.Time
 	h        uintptr
 	store    string
 	ref      string
@@ -136,7 +152,7 @@ func openApp(dir string) (*App, error) {
 			return nil, e
 		}
 	}
-	a.store.Settings = Settings{Auto: true, Sound: true, Paper: "a4", LabelW: 19.5, LabelH: 25, Covers: true}
+	a.store.Settings = Settings{Auto: true, Sound: true, Paper: "a4", LabelW: 19.5, LabelH: 25, Covers: true, Intro: true}
 	sp := filepath.Join(dir, "shelf.json")
 	if b, e := os.ReadFile(sp); e == nil {
 		if json.Unmarshal(b, &a.store) != nil { // never throw a damaged shelf away
@@ -177,7 +193,7 @@ func (a *App) trusts(c Card) bool {
 }
 
 func (a *App) happen(what, root string, c *Card) {
-	a.scene = Scene{N: a.scene.N + 1, What: what, Root: root, Card: c, Shelf: c != nil && a.item(c.ID) != nil}
+	a.scene = Scene{N: a.scene.N + 1, What: what, Root: root, Card: c, Shelf: c != nil && a.item(c.ID) != nil, In: a.in, Note: c != nil && !a.knows(c)}
 	a.say("%s %s", what, root)
 	a.touch()
 }
@@ -226,7 +242,9 @@ func (a *App) look(vols []Vol, quiet bool) {
 	for _, s := range in {
 		if quiet || !auto {
 			a.mu.Lock()
+			a.in = !quiet
 			a.happen("ready", s.Root, s.Card)
+			a.in = false
 			a.mu.Unlock()
 			if !quiet {
 				a.show()
@@ -240,6 +258,7 @@ func (a *App) look(vols []Vol, quiet bool) {
 func (a *App) insert(s Slot) {
 	a.mu.Lock()
 	trusted, busy := a.trusts(*s.Card), a.busy()
+	a.in = true
 	a.mu.Unlock()
 	switch {
 	case busy:
@@ -253,6 +272,9 @@ func (a *App) insert(s Slot) {
 			a.play(*s.Card, s.Root, 0)
 		}
 	}
+	a.mu.Lock()
+	a.in = false
+	a.mu.Unlock()
 	a.show()
 }
 func (a *App) tell(w, r string, c *Card) { a.mu.Lock(); a.happen(w, r, c); a.mu.Unlock() }
@@ -266,9 +288,15 @@ func (a *App) play(c Card, root string, n int) string {
 	a.mu.Lock()
 	emu := a.store.Settings.Emu
 	a.mu.Unlock()
-	st, e := g.start(root, a.scan(false), emu)
+	more := ""
+	if g.Kind == "rom" && root != "" && emu.Own[g.Sys] == "" && emu.core(g.Sys) != "" {
+		if p := a.savesOn(root, c.ID, g, emu); p != "" {
+			more = `--appendconfig "` + p + `" `
+		}
+	}
+	st, e := g.start(root, a.scan(false), emu, more)
 	if e == errMissing || e == errLib {
-		st, e = g.start(root, a.scan(true), emu) // installed since the last look?
+		st, e = g.start(root, a.scan(true), emu, more) // installed since the last look?
 	}
 	what := "started"
 	switch {
@@ -293,16 +321,14 @@ func (a *App) play(c Card, root string, n int) string {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if what == "started" {
-		if a.playing != nil {
-			closeHandle(a.playing.h)
-		}
-		a.playing = nil
+		a.over()
 		if h != 0 || g.Store == "steam" {
-			a.playing = &Play{ID: c.ID, Root: root, Full: g.Kind != "key", h: h, store: g.Store, ref: g.Ref, since: time.Now()}
+			a.playing = &Play{ID: c.ID, Root: root, Full: g.Kind != "key", h: h, store: g.Store, ref: g.Ref, since: time.Now(), tick: time.Now(), N: n, Entry: g}
 		}
 		if it := a.item(c.ID); it != nil {
 			it.Played++
 			it.Last = time.Now().UnixMilli()
+			it.log(g.tag(), func(l *Log) { l.N++; l.Last = it.Last })
 			a.save()
 		}
 	}
@@ -350,9 +376,16 @@ func (a *App) watch() {
 			} else if p.store == "steam" { // Steam says which game is running; it needs a while to start one
 				on = steamRunning() == p.ref || (time.Since(p.since) < 90*time.Second && steamRunning() == "0")
 			}
+			now := time.Now()
+			if on && (p.h != 0 || steamRunning() == p.ref) {
+				p.time += min(now.Sub(p.tick), 5*time.Second) // a sleeping computer doesn't play
+				if p.time > time.Minute {
+					a.bank()
+				}
+			}
+			p.tick = now
 			if !on {
-				closeHandle(p.h)
-				a.playing = nil
+				a.over()
 				a.touch()
 			}
 		}
@@ -378,13 +411,6 @@ func picture(s string, max int) ([]byte, bool) {
 }
 
 func (c *Cover) tidy() {
-	cut := func(s string, n int) string {
-		r := []rune(s)
-		if len(r) > n {
-			r = r[:n]
-		}
-		return string(r)
-	}
 	c.Sub, c.Num = cut(c.Sub, 60), cut(c.Num, 8)
 }
 
@@ -409,7 +435,7 @@ func (a *App) slot(root string) *Slot {
 }
 
 func code(e error) string {
-	for _, k := range []error{errSpace, errFAT, errWrite, errRead, errCard, errMissing} {
+	for _, k := range []error{errDiffers, errSteamOn, errInUse, errUnsafe, errStore, errSpace, errFAT, errWrite, errRead, errCard, errMissing} {
 		if errors.Is(e, k) {
 			return k.Error()
 		}
@@ -420,7 +446,7 @@ func code(e error) string {
 	return "other"
 }
 
-func (a *App) make(root, was, title string, want []Want, cov Cover, png, art []byte) string {
+func (a *App) make(root, was, title, note, from string, want []Want, cov Cover, png, art []byte) string {
 	all := map[string]Game{}
 	for _, x := range a.scan(false) {
 		all[x.Key] = x
@@ -449,7 +475,7 @@ func (a *App) make(root, was, title string, want []Want, cov Cover, png, art []b
 	before := s.Card
 	ctx, stop := context.WithCancel(context.Background())
 	clean := old == nil && before != nil && a.trusts(*before) // starting over: what KORT put in the card's Steam library goes too
-	s.Busy, a.stop, a.job = true, stop, Job{State: "work"}
+	s.Busy, a.stop, a.job = true, stop, Job{State: "work", Kind: "make", Seq: a.job.Seq + 1}
 	v := s.Vol
 	a.touch()
 	go func() {
@@ -466,6 +492,13 @@ func (a *App) make(root, was, title string, want []Want, cov Cover, png, art []b
 				a.mu.Unlock()
 			}
 		})
+		if e == nil {
+			c.Note, c.From = note, from
+			if note != "" { // somebody without KORT should be able to find it
+				os.WriteFile(filepath.Join(root, folder, "KORT.url"), []byte("[InternetShortcut]\r\nURL=https://fenerhotspur.github.io/fyr/app/kort/\r\n"), 0o644)
+			}
+			e = putCard(root, c)
+		}
 		stop()
 		a.mu.Lock()
 		defer a.mu.Unlock()
@@ -482,8 +515,9 @@ func (a *App) make(root, was, title string, want []Want, cov Cover, png, art []b
 			}
 		} else {
 			a.job.State, a.job.ID = "done", c.ID
+			a.read(&c)
 			if it := a.item(c.ID); it != nil {
-				it.Card = c
+				it.Card = c // the log stays
 			} else {
 				if before != nil { // the card was used again: its old place on the shelf goes to the new one
 					a.drop(before.ID)
@@ -518,9 +552,9 @@ func (a *App) drop(id string) {
 }
 
 func (a *App) state() map[string]any {
-	p := ""
+	p, pn := "", 0
 	if a.playing != nil {
-		p = a.playing.ID
+		p, pn = a.playing.ID, a.playing.N
 	}
 	sl, sh := a.slots, a.store.Shelf
 	if sl == nil {
@@ -533,7 +567,7 @@ func (a *App) state() map[string]any {
 	for id, s := range systems {
 		sys[id] = map[string]any{"name": s.name, "ok": a.store.Settings.Emu.Own[id] != "" || a.store.Settings.Emu.core(id) != ""}
 	}
-	return map[string]any{"systems": sys, "v": a.v, "slots": sl, "shelf": sh, "settings": a.store.Settings, "scene": a.scene, "job": a.job, "playing": p, "version": version}
+	return map[string]any{"systems": sys, "v": a.v, "slots": sl, "shelf": sh, "settings": a.store.Settings, "scene": a.scene, "job": a.job, "playing": p, "playingGame": pn, "health": a.health, "healthID": a.healthID, "version": version}
 }
 
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -605,11 +639,12 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var q struct {
-		Root, ID, Title, Png, Art, What, Sys, Store, Ref, File string
-		N                                                      int
-		Want                                                   []Want
-		Cover                                                  Cover
-		Settings                                               Settings
+		Root, ID, Title, Png, Art, What, Sys, Store, Ref, File, Note, From, Lang string
+		On                                                                       bool
+		N                                                                        int
+		Want                                                                     []Want
+		Cover                                                                    Cover
+		Settings                                                                 Settings
 	}
 	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 12<<20)).Decode(&q) != nil {
 		http.Error(w, "bad", 400)
@@ -625,7 +660,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	res := "ok"
 	switch r.URL.Path {
 	case "/api/make":
-		res = a.make(q.Root, q.ID, name(q.Title), q.Want, q.Cover, png, art)
+		res = a.make(q.Root, q.ID, name(q.Title), strings.TrimSpace(cut(q.Note, 600)), strings.TrimSpace(cut(q.From, 60)), q.Want, q.Cover, png, art)
 	case "/api/cancel":
 		a.mu.Lock()
 		if a.stop != nil {
@@ -700,6 +735,8 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			res = "gone"
 		} else {
 			it.Cover, it.Title = q.Cover, name(q.Title)
+			it.Note, it.From = strings.TrimSpace(cut(q.Note, 600)), strings.TrimSpace(cut(q.From, 60))
+			a.read(&it.Card)
 			if len(art) > 0 {
 				it.Art = os.WriteFile(a.artFile(q.ID), art, 0o600) == nil
 			}
@@ -799,6 +836,46 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		out(pictures(Ask{Store: q.Store, Ref: q.Ref, Title: q.Title, Sys: q.Sys, File: q.File}, places()))
 		return
+	case "/api/check", "/api/fix", "/api/remove":
+		res = a.task(strings.TrimPrefix(r.URL.Path, "/api/"), q.Root, q.ID, q.N)
+	case "/api/about":
+		out(a.about(q.ID, ""))
+		return
+	case "/api/info":
+		a.mu.Lock()
+		c := Card{}
+		if it := a.item(q.ID); it != nil {
+			c = it.Card
+		}
+		for _, s := range a.slots {
+			if s.Card != nil && s.Card.ID == q.ID {
+				c = *s.Card
+			}
+		}
+		a.mu.Unlock()
+		if q.N < 0 || q.N >= len(c.Games) {
+			out(nil)
+			return
+		}
+		out(a.info(c.Games[q.N], q.Lang))
+		return
+	case "/api/gameart":
+		out(map[string]string{"art": a.gameArt(tag(q.Store, q.Ref, q.Sys, q.Title), art)})
+		return
+	case "/api/done":
+		a.mu.Lock()
+		if it := a.item(q.ID); it != nil && q.N >= 0 && q.N < len(it.Games) {
+			it.log(it.Games[q.N].tag(), func(l *Log) { l.Done = q.On })
+			a.save()
+			a.touch()
+		}
+		a.mu.Unlock()
+	case "/api/read":
+		a.mu.Lock()
+		if s := a.slot(q.Root); s != nil && s.Card != nil && s.Card.ID == q.ID {
+			a.read(s.Card)
+		}
+		a.mu.Unlock()
 	case "/api/show":
 		a.show()
 	case "/api/quit":
@@ -817,12 +894,12 @@ func (a *App) url() string { return "http://" + a.addr + "/#" + a.token }
 // show brings the window forward, or opens it.
 func (a *App) show() {
 	a.mu.Lock()
-	open := time.Since(a.seen) < 25*time.Second
+	open, couch := time.Since(a.seen) < 25*time.Second, a.store.Settings.Couch
 	a.mu.Unlock()
 	if open && front() {
 		return
 	}
-	if e := window(a.url(), filepath.Join(a.dir, "window")); e != nil {
+	if e := window(a.url(), filepath.Join(a.dir, "window"), couch); e != nil {
 		a.say("window: %v", e)
 	}
 }
@@ -861,6 +938,9 @@ func run(dir string, background bool) error {
 		a.show()
 	}
 	tray(a)
+	a.mu.Lock()
+	a.bank()
+	a.mu.Unlock()
 	os.Remove(rp)
 	return nil
 }
