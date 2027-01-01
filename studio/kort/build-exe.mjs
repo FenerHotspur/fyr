@@ -1,0 +1,16 @@
+// KORT.exe with its icon and version, and the zip with the licences. KIT as in build.mjs, plus resedit and sharp.
+import { createRequire } from 'node:module'
+import { execFileSync as run } from 'node:child_process'
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+process.chdir(new URL('.', import.meta.url).pathname)
+const need = createRequire(process.env.KIT + '/x.js'), sharp = need('sharp'), R = await import('file://' + process.env.KIT + '/node_modules/resedit/dist/index.js'), v = readFileSync('main.go', 'utf8').match(/version = "([\d.]+)"/)[1]
+run('go', ['build', '-trimpath', '-ldflags', '-H windowsgui -s -w -buildid=', '-o', '/tmp/kort-raw.exe', '.'], { env: { ...process.env, GOOS: 'windows', GOARCH: 'amd64', CGO_ENABLED: '0' } })
+const exe = R.NtExecutable.from(readFileSync('/tmp/kort-raw.exe')), res = R.NtExecutableResource.from(exe), icons = []
+for (const s of [16, 20, 24, 32, 48, 64, 128, 256]) icons.push(R.Data.RawIconItem.from(await sharp('src/icon.svg', { density: 300 }).resize(s).png().toBuffer(), s, s, 32))
+R.Resource.IconGroupEntry.replaceIconsForResource(res.entries, 1, 1033, icons)
+const i = R.Resource.VersionInfo.createEmpty(), n = v.split('.').map(Number); i.setFileVersion(...n, 0, 1033); i.setProductVersion(...n, 0, 1033)
+i.setStringValues({ lang: 1033, codepage: 1200 }, { FileDescription: 'KORT', ProductName: 'KORT', FileVersion: v, ProductVersion: v, CompanyName: 'SefBlood', OriginalFilename: 'KORT.exe', LegalCopyright: 'SefBlood' }); i.outputToResourceEntries(res.entries)
+res.entries.push({ type: 24, id: 1, lang: 1033, codepage: 1200, bin: new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><dependency><dependentAssembly><assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/></dependentAssembly></dependency><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo><application xmlns="urn:schemas-microsoft-com:asm.v3"><windowsSettings><dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness><longPathAware xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">true</longPathAware></windowsSettings></application></assembly>').buffer })
+res.outputResource(exe); rmSync('dist', { recursive: true, force: true }); mkdirSync('dist'); writeFileSync('dist/KORT.exe', Buffer.from(exe.generate()))
+const lic = readFileSync(process.env.KIT + '/node_modules/three/LICENSE', 'utf8') + '\n\n----- Archivo -----\n\n' + readFileSync(process.env.KIT + '/node_modules/@fontsource-variable/archivo/LICENSE', 'utf8') + '\n\n----- Go -----\n\n' + readFileSync(run('go', ['env', 'GOROOT']).toString().trim() + '/LICENSE', 'utf8')
+writeFileSync('dist/LICENSES.txt', lic); run('zip', ['-9', '-q', '-X', `KORT-${v}.zip`, 'KORT.exe', 'OKU.txt', 'LICENSES.txt'].filter(f => f != 'OKU.txt'), { cwd: 'dist' }); rmSync('dist/KORT.exe'); rmSync('dist/LICENSES.txt'); console.log(`dist/KORT-${v}.zip`)

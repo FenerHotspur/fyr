@@ -1,0 +1,269 @@
+import { PALS, STYLES, mix, paint, load, count } from './cover.js'
+import { stage } from './stage.js'
+import { place, sheet, pdf, PAPER } from './print.js'
+import { WORDS } from './words.js'
+
+const $ = s => document.querySelector(s), token = /^#[0-9a-f]{48}$/.test(location.hash) ? location.hash.slice(1) : ''
+const el = (tag, at = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(at)) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k != 'list') e[k] = v; else e.setAttribute(k, v === true ? '' : v) } e.append(...kids.flat().filter(x => x != null && x !== false)); return e }
+const svg = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', d); s.append(p); return s }
+const I = { x: 'M6 6l12 12M18 6L6 18', plus: 'M12 5v14M5 12h14', up: 'M6 14l6-6 6 6', card: 'M5 3h10l4 4v14H5zM9 3v4M12 3v4' }
+
+// ---- where things are kept: the KORT program on Windows, or this browser ----
+let S = { shelf: [], slots: [], settings: { lang: '', auto: true, sound: true, paper: 'a4', labelW: 20, labelH: 24, roms: [], emu: { retroarch: '', own: {} } }, job: {}, scene: { n: 0 }, playing: '', systems: {}, version: '' }
+const pc = !!token, art = new Map
+const call = async (path, body) => { const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'X-Kort': token }, body: body && JSON.stringify(body) }); if (!r.ok) throw r.status; return r }
+const keep = { // the browser version
+  read() { try { const d = JSON.parse(localStorage.kort || '{}'); if (Array.isArray(d.shelf)) S.shelf = d.shelf; Object.assign(S.settings, d.settings) } catch { } },
+  write() { try { localStorage.kort = JSON.stringify({ shelf: S.shelf, settings: S.settings }); return true } catch { return false } }
+}
+async function act(path, body) { try { return (await (await call('/api/' + path, body)).json()).r } catch { return 'offline' } }
+async function artOf(it) { if (!it.art) return null; if (!pc) return it.art; if (!art.has(it.id)) { try { const b = await (await call('/api/art/' + it.id)).blob(); art.set(it.id, await new Promise(r => { const f = new FileReader; f.onload = () => r(f.result); f.readAsDataURL(b) })) } catch { return null } } return art.get(it.id) }
+
+const lang = () => WORDS[S.settings.lang] ? S.settings.lang : pick3(navigator.language)
+const pick3 = l => ({ tr: 'tr', da: 'da', nb: 'da', nn: 'da' })[(l || '').slice(0, 2)] || 'en'
+const t = (k, v = {}) => { const s = WORDS[lang()][k] ?? WORDS.en[k] ?? k; return typeof s == 'string' ? s.replace(/\{(\w)\}/g, (_, x) => v[x] ?? '') : s }
+const size = b => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (b >= 1000 && i < 4) { b /= 1024; i++ } return new Intl.NumberFormat(lang(), { maximumFractionDigits: b < 10 && i > 1 ? 1 : 0 }).format(b) + ' ' + u[i] }
+const from = g => g.store == 'rom' ? S.systems[g.sys]?.name || t('s_rom') : t('s_' + (g.store || 'name'))
+
+// ---- sound: a card going home, made from noise and two notes ----
+let ac; const click = () => { if (!S.settings.sound) return; try { ac ||= new AudioContext; const n = ac.currentTime, hit = (at, f, len, v) => { const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 6; const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = 1.1; g.gain.value = v; s.connect(q).connect(g).connect(ac.destination); s.start(n + at) }
+  hit(0, 420, .12, 1.3); hit(.012, 2600, .05, .7); hit(.055, 1500, .04, .45); for (const [f, at] of [[392, .16], [587.3, .25]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, n + at); g.gain.linearRampToValueAtTime(.13, n + at + .01); g.gain.exponentialRampToValueAtTime(.0001, n + at + .6); o.connect(g).connect(ac.destination); o.start(n + at); o.stop(n + at + .7) } } catch { } }
+
+// ---- shelf on the table ----
+let sel = '', mode = 'shelf', D = null, back = false, guest = null, faces = new Map, tab = 1, saying = null
+const ST = (() => { try { return stage($('#table'), { onPick(id, tap) { if (mode != 'shelf') return; if (id == sel && tap) { const it = cur(); if (it && !back) start(it) } else { sel = id; turn(false); hero(); colours() } } }) } catch (e) { console.error(e); document.body.classList.add('flat'); const no = () => { }; return { set: no, wake: no, view: no, colours: no, lamp: no, flip: no, drop: (a, b, hit) => hit && hit(), info: () => ({}) } } })()
+const inSlot = id => S.slots.some(s => s.card && s.card.id == id)
+const list = () => { const l = [...S.shelf].sort((a, b) => (b.last || 0) - (a.last || 0)); if (guest && !l.some(x => x.id == guest.id)) l.unshift(guest); return l }
+const cur = () => list().find(x => x.id == sel)
+const stamp = (c, a) => JSON.stringify([c.title, c.cover, c.games.length, S.settings.labelW, S.settings.labelH, lang(), a ? a.length : 0])
+
+async function show() {
+  const draft = mode == 'make' && D, l = draft ? [draft] : list(); if (!l.some(x => x.id == sel)) sel = l[0]?.id || ''
+  const out = []
+  for (const it of l) { const a = draft ? D.art : await artOf(it), k = stamp(it, a); let f = faces.get(it.id); if (!f || f.k != k) { const { labelW: w, labelH: h } = S.settings; f = { k, canvas: await paint(it, 640, Math.round(640 * h / w), a, lang()) }; faces.set(it.id, f) } const p = PALS[it.cover.pal] || PALS[0]; out.push({ id: it.id, canvas: f.canvas, rev: k, size: [S.settings.labelW, S.settings.labelH], body: mix(p[0], p[1], .28), in: !draft && inSlot(it.id) }) }
+  if ((mode == 'make' && D) != draft) return
+  ST.set(out, sel); colours()
+}
+function colours() {
+  const it = mode == 'make' && D ? D : cur(), p = PALS[it ? it.cover.pal : 0] || PALS[0], r = document.documentElement.style
+  r.setProperty('--deep', p[0]); r.setProperty('--main', p[1]); r.setProperty('--spark', p[2]); r.setProperty('--paper', p[3]); r.setProperty('--stage', mix(p[1], p[0], .42)); ST.colours({ dock: mix(p[0], '#000000', .25), glow: p[2] }); ST.lamp(mode == 'shelf' && it && (inSlot(it.id) || S.playing == it.id))
+}
+const turn = v => { back = v; ST.flip(v) }
+function frameView() { const wide = innerWidth > 860, open = mode != 'shelf'; ST.view(open && wide ? -Math.min(.24, 260 / innerWidth) : 0, open && !wide ? .27 : wide ? .05 : .09, open && !wide ? 1.45 : 1); document.body.classList.toggle('open', open) }
+
+function hero() {
+  const h = $('#hero'), it = cur(); h.replaceChildren(); if (mode != 'shelf' && innerWidth <= 860) return
+  if (mode == 'make') return
+  if (!it) { h.append(el('div', {}, el('h1', { textContent: t('empty') }), el('p', { textContent: t(pc ? 'emptyPc' : 'emptyWeb') })), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('neu'), onclick: () => make() }))); return }
+  const g = it.games, one = g.length == 1, where = !pc ? '' : one ? `${from(g[0])}, ${t(g[0].kind == 'key' ? 'key' : 'oncard')}` : `${count(g.length, lang())}: ${g.slice(0, 3).map(x => x.title).join(', ')}${g.length > 3 ? '…' : ''}`
+  h.append(el('div', {}, el('h1', { textContent: it.title }), el('p', { textContent: [inSlot(it.id) ? t('inslot') : '', where || (one ? it.cover.sub : count(g.length, lang()))].filter(Boolean).join('. ') })),
+    el('div', { className: 'acts' }, pc && el('button', { className: 'go', textContent: t('play'), onclick: () => start(it) }), el('button', { className: pc ? 'alt' : 'go', textContent: t('edit'), onclick: () => it == guest ? 0 : make(it), hidden: it == guest }), el('button', { className: 'alt', textContent: t(back ? 'front' : 'back'), onclick: () => { turn(!back); hero() } })))
+}
+
+// ---- playing ----
+async function start(it, n) {
+  if (!pc) return make(it)
+  if (n == null && it.games.length > 1) return ask(it)
+  n ??= 0; const slot = S.slots.find(s => s.card && s.card.id == it.id)
+  hush(); const r = slot ? await act('playcard', { root: slot.root, id: it.id, n }) : await act('play', { id: it.id, n })
+  if (r == 'insert' || r == 'playing') tell(r, it, n); else if (r == 'gone' || r == 'offline') toast(t('e_' + r))
+  // everything else arrives as a scene
+}
+function ask(it) { say('pick', el('h2', { textContent: t('pick') }), el('div', { className: 'menu' }, it.games.map((g, i) => el('button', { onclick: () => start(it, i) }, el('i', { textContent: i + 1 }), el('span', {}, el('b', { textContent: g.title }), el('span', { textContent: from(g) }))))), el('div', { className: 'acts' }, el('button', { className: 'alt', textContent: t('close'), onclick: hush }))); $('.menu button').focus() }
+function say(k, ...kids) { saying = k; const s = $('#say'); s.replaceChildren(...kids.filter(x => x instanceof Node)); s.hidden = false; document.body.classList.add('saying'); s.setAttribute('role', k == 'started' ? 'status' : 'dialog'); clearTimeout(say.t) }
+function hush() { saying = null; $('#say').hidden = true; document.body.classList.remove('saying') }
+function tell(what, c, n = 0, root) {
+  const g = c.games[n] || c.games[0], v = { g: g.title, s: from(g), y: S.systems[g.sys]?.name }
+  if (what == 'pick') return ask(c)
+  const acts = [], b = (k, f, main) => acts.push(el('button', { className: main ? 'go' : 'alt', textContent: t(k), onclick: f }))
+  if (what == 'ask') { b('trust', async () => { hush(); await act('trust', { root, id: c.id, n: -1 }) }, 1); b('no', hush) }
+  else if (what == 'missing' && g.store == 'steam') { b('install', () => { hush(); act('install', { id: g.ref }) }, 1); b('close', hush) }
+  else if (what == 'emulator') { b('toset', () => { hush(); go('set') }, 1); b('close', hush) }
+  else if (what != 'started') b('ok', hush, 1)
+  say(what, el('h2', { textContent: t(what, v) }), what != 'started' && el('p', { textContent: t(what + 't', v) }), acts.length && el('div', { className: 'acts' }, acts)); $('#say .go')?.focus()
+  if (what == 'started') say.t = setTimeout(hush, 6000)
+}
+async function scene(s) {
+  const c = s.card; if (!c) return
+  if (s.what == 'out') { if (guest?.id == c.id) guest = null; if (['pick', 'ask', 'missing', 'started'].includes(saying)) hush(); await show(); hero(); return }
+  if (s.what == 'outplaying') return tell(s.what, c, s.game)
+  if (mode == 'make' && S.job.state == 'work') return
+  if (!s.shelf) guest = { ...c }
+  if (mode != 'shelf') { if (s.what == 'ready') return; D = null; mode = 'shelf'; nav(); $('#side').replaceChildren(); frameView() }
+  turn(false); sel = c.id; const was = inSlot(c.id)
+  await show(); hero(); if (was || s.what == 'started') { ST.drop(c.id, false); ST.lift?.(c.id); ST.drop(c.id, true, () => { click(); ST.lamp(true); if (!was) setTimeout(() => show(), 2600) }) }
+  if (s.what != 'ready') tell(s.what, c, s.game, s.root)
+}
+
+// ---- making a cartridge ----
+let lib = null, q = '', filt = ''
+const fresh = () => ({ style: Math.random() * 7 | 0, pal: Math.random() * PALS.length | 0, seed: Math.random() * 1e6 | 0, sub: '', num: '' })
+function make(it) {
+  hush(); turn(false); mode = 'make'; S.job = pc ? { ...S.job, seen: S.job.id + S.job.state } : {}
+  const slot = it && S.slots.find(s => s.card && s.card.id == it.id)
+  D = it ? { id: 'draft', was: it.id, title: it.title, typed: true, cover: { ...it.cover }, art: null, artNew: false, root: slot?.root || '', locked: pc && !(slot && slot.mine), add: false, games: it.games.map((g, i) => ({ ...g, keep: i + 1 })) } : { id: 'draft', was: '', title: '', typed: false, cover: fresh(), art: null, games: [], root: '', add: false, locked: false }
+  if (it?.art) artOf(it).then(a => { if (D && D.was == it.id && !D.artNew) { D.art = a; show() } })
+  tab = D.locked || it ? 2 : 1; err = ''; nav(); frameView(); panel(); show(); hero(); if (pc) books()
+}
+async function books(f) { try { lib = await (await call('/api/games' + (f ? '?fresh=1' : ''))).json() } catch { lib = [] } if (mode == 'make' && tab == 1) panel() }
+function leave(id) { D = null; mode = 'shelf'; if (id) sel = id; $('#side').replaceChildren(); nav(); frameView(); faces.delete('draft'); show(); hero() }
+let err = ''
+const retitle = () => { if (!D.typed) D.title = D.games.length == 1 ? D.games[0].title : D.games.length ? t('mix', { n: D.games.length }) : '' }
+const redraw = (() => { let h; return () => { clearTimeout(h); h = setTimeout(show, 60) } })()
+
+function panel() {
+  const old = $('.body'), y = old && old.dataset.tab == tab ? old.scrollTop : 0, f = document.activeElement?.id, b = el('div', { className: 'body', 'data-tab': tab }), foot = el('div', { className: 'foot' })
+  const working = S.job.state == 'work' && D.sent
+  const s = el('section', { className: 'sheet', 'aria-label': t(D.was ? 'edit' : 'neu') }, el('div', { className: 'top' }, el('div', { className: 'tabs', role: 'tablist' }, [1, 2, 3].map(i => el('button', { role: 'tab', 'aria-selected': String(tab == i), textContent: t(i == 3 && !pc ? 't3w' : 't' + i), disabled: working, onclick: () => { tab = i; panel() } }))), el('button', { className: 'x', textContent: t('cancel'), disabled: working, onclick: () => leave(D.was) })), b, foot)
+  s.style.animation = old ? 'none' : ''
+  ;[tabGames, tabCover, tabCard][tab - 1](b, foot, working); $('#side').replaceChildren(s); b.scrollTop = y; if (f) { const e = document.getElementById(f); if (e) { e.focus(); if (e.type == 'search' || e.type == 'text') e.setSelectionRange(e.value.length, e.value.length) } }
+}
+const nextTab = (foot, i) => foot.append(el('button', { className: 'go', textContent: t(i == 3 && !pc ? 't3w' : 't' + i), disabled: !D.games.length, onclick: () => { tab = i; panel() } }))
+
+function tabGames(b, foot) {
+  nextTab(foot, 2)
+  if (D.locked) b.append(el('p', { className: 'err', textContent: t('notIn') }))
+  const change = () => { retitle(); panel(); redraw() }
+  b.append(el('h3', { textContent: t('on'), style: 'margin-top:4px' }), D.games.length ? el('ul', {}, D.games.map((g, i) => el('li', { className: 'g' }, el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: pc ? [from(g), g.kind == 'key' || (!g.keep && !g.on && g.store != 'rom') ? t('key') : t('oncard')].join(', ') : '' })), i > 0 && el('button', { className: 'ic', 'aria-label': t('up', { g: g.title }), disabled: D.locked, onclick: () => { D.games.splice(i - 1, 0, D.games.splice(i, 1)[0]); change() } }, svg(I.up)), el('button', { className: 'ic', 'aria-label': t('rem', { g: g.title }), disabled: D.locked, onclick: () => { D.games.splice(i, 1); change() } }, svg(I.x))))) : el('p', { className: 'small', textContent: t('none') }))
+  for (const g of D.games) if (!g.keep && g.store == 'gog' && g.full) b.append(el('label', { className: 'sw' }, el('span', {}, el('b', { textContent: D.games.filter(x => x.store == 'gog' && x.full && !x.keep).length > 1 ? `${t('putOn')}: ${g.title}` : t('putOn') }), el('span', { className: 'small', textContent: t('putOnT', { s: g.size ? size(g.size) : 'GOG' }) })), el('input', { type: 'checkbox', checked: !!g.on, onchange: e => { g.on = e.target.checked; panel() } })))
+  if (D.locked) return
+  if (!pc) {
+    const i = el('input', { type: 'text', id: 'typed', maxLength: 120, placeholder: t('typed'), 'aria-label': t('typed') }), add = () => { const v = i.value.trim(); if (!v || D.games.length >= 200) return; D.games.push({ kind: 'name', store: 'name', title: v }); change(); $('#typed').value = ''; $('#typed').focus() }
+    b.append(el('form', { style: 'display:flex;gap:10px;margin-top:18px', onsubmit: e => { e.preventDefault(); add() } }, i, el('button', { className: 'alt', style: 'min-height:48px', textContent: t('add') }))); return
+  }
+  const all = lib || [], kinds = [...new Set(all.map(g => g.store == 'rom' ? 'rom:' + g.sys : g.store))]
+  b.append(el('input', { type: 'search', id: 'find', value: q, placeholder: t('find'), 'aria-label': t('find'), style: 'margin-top:22px', oninput: e => { q = e.target.value; panel() } }))
+  if (kinds.length > 1) b.append(el('div', { className: 'chips' }, ['', ...kinds].map(k => el('button', { 'aria-pressed': String(filt == k), textContent: k ? k.startsWith('rom:') ? S.systems[k.slice(4)]?.name : t('s_' + k) : t('all'), onclick: () => { filt = k; panel() } }))))
+  const fold = s => s.toLocaleLowerCase(lang()).normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i'), want = fold(q.trim()).split(/\s+/)
+  const has = new Set(D.games.map(g => g.store + ':' + (g.store == 'rom' ? g.title : g.ref))), hit = all.filter(g => (!filt || filt == g.store || filt == 'rom:' + g.sys) && want.every(x => fold(g.title).includes(x)))
+  if (lib && !all.length) b.append(el('p', { className: 'small', style: 'margin:14px 0', textContent: t('noGames') })); else if (lib && !hit.length) b.append(el('p', { className: 'small', style: 'margin:14px 0', textContent: t('noHit') }))
+  b.append(el('ul', {}, hit.slice(0, 120).map(g => { const on = has.has(g.store + ':' + (g.store == 'rom' ? g.title : g.ref)); return el('li', { className: 'g' }, el('div', {}, el('b', { textContent: g.title }), el('span', { textContent: [from(g), g.size ? size(g.size) : ''].filter(Boolean).join(', ') })), el('button', { className: 'ic', disabled: on, 'aria-label': `${t('add')}: ${g.title}`, onclick: () => { if (D.games.length >= 200) return toast(t('limit')); D.games.push({ ...g }); change() } }, svg(on ? 'M5 12l5 5 9-10' : I.plus))) })))
+  if (hit.length > 120) b.append(el('p', { className: 'small', style: 'margin:14px 0', textContent: t('manyHit', { n: 120, m: hit.length }) }))
+  b.append(el('div', { className: 'acts', style: 'margin-top:20px' }, el('button', { className: 'alt', textContent: t('addRoms'), onclick: async () => { if (await act('pick', { what: 'roms' }) == 'ok') books() } }), el('button', { className: 'alt', textContent: t('fresh'), onclick: () => books(1) })))
+}
+
+async function own(file) { // his own picture: made small enough to keep
+  const u = URL.createObjectURL(file), i = await load(u); URL.revokeObjectURL(u); if (!i) return; const z = Math.min(1, 1000 / Math.max(i.width, i.height)), k = el('canvas', { width: i.width * z | 0, height: i.height * z | 0 }); k.getContext('2d').drawImage(i, 0, 0, k.width, k.height); D.art = k.toDataURL('image/jpeg', .86); D.artNew = true; D.cover.style = STYLES - 1; panel(); show()
+}
+function tabCover(b, foot) {
+  nextTab(foot, 3)
+  const c = D.cover, inp = (id, k, max, get, set) => el('label', { className: 'f' }, t(k), el('input', { type: 'text', id, maxLength: max, value: get(), autocomplete: 'off', oninput: e => { set(e.target.value); redraw() } }))
+  b.append(inp('ti', 'title', 80, () => D.title, v => { D.title = v; D.typed = !!v.trim() }), el('div', { className: 'two', style: 'grid-template-columns:2fr 1fr' }, inp('su', 'sub', 60, () => c.sub, v => c.sub = v), inp('nu', 'num', 6, () => c.num, v => c.num = v)))
+  const arts = el('div', { className: 'arts' })
+  for (let i = 0; i < STYLES; i++) {
+    const last = i == STYLES - 1, bt = el('button', { 'aria-pressed': String(c.style == i), onclick: () => { if (last && !D.art) return file.click(); c.style = i; panel(); show() } })
+    if (last && !D.art) bt.append(el('div', { className: 'pic' }, svg(I.plus))); else { const k = el('canvas', { width: 180, height: 216 }); bt.append(k); paint({ title: D.title || 'KORT', games: D.games, cover: { ...c, style: i } }, 180, 216, last ? D.art : null, lang()).then(x => k.getContext('2d').drawImage(x, 0, 0)) }
+    bt.append(el('span', { textContent: t('styles')[i] })); arts.append(bt)
+  }
+  const file = el('input', { type: 'file', accept: 'image/*', hidden: true, onchange: e => e.target.files[0] && own(e.target.files[0]) })
+  b.append(el('h3', { textContent: t('art') }), arts, file, el('div', { className: 'acts', style: 'margin-top:16px' }, el('button', { className: 'alt', textContent: t('dice'), onclick: () => { c.seed = Math.random() * 1e6 | 0; if (c.style == STYLES - 1) c.style = Math.random() * 7 | 0; panel(); show() } }), D.art && el('button', { className: 'alt', textContent: t('ownHave'), onclick: () => file.click() })))
+  b.append(el('h3', { textContent: t('colours') }), el('div', { className: 'pal' }, PALS.map((p, i) => el('button', { 'aria-pressed': String(c.pal == i), 'aria-label': `${t('colours')} ${i + 1}`, onclick: () => { c.pal = i; panel(); show() } }, [0, 1, 2, 3, 4].map(k => el('i', { style: `background:${p[k]}` }))))))
+  const code = el('input', { type: 'text', id: 'code', placeholder: 'KORT1:…', 'aria-label': t('codeIn'), oninput: e => { const v = e.target.value.trim(); if (!v) return; try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v.replace(/^KORT1:/, '').replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))), n = (x, m) => Math.max(0, Math.min(m, x | 0)); D.cover = { style: n(o.s, STYLES - 2), pal: n(o.p, PALS.length - 1), seed: n(o.d, 1e6), sub: String(o.b || '').slice(0, 60), num: String(o.n || '').slice(0, 6) }; if (o.t) { D.title = String(o.t).slice(0, 80); D.typed = true } e.target.blur(); panel(); show() } catch { if (v.length > 30) toast(t('codeBad')) } } })
+  b.append(el('h3', { textContent: t('codeIn') }), el('p', { className: 'small', style: 'margin-bottom:10px', textContent: t('codeT') }), code, el('button', { className: 'alt', style: 'margin-top:10px', textContent: t('code'), onclick: async () => { const s = 'KORT1:' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ t: D.title, s: Math.min(c.style, STYLES - 2), p: c.pal, d: c.seed, b: c.sub, n: c.num })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); try { await navigator.clipboard.writeText(s); toast(t('codeOk')) } catch { code.value = s; code.select() } } }))
+}
+
+const bytes = () => D.games.reduce((n, g) => n + (!g.keep && (g.store == 'rom' || g.on) ? g.size || 0 : 0), 0)
+function tabCard(b, foot, working) {
+  if (!D.title.trim()) retitle(); if (!D.title.trim()) D.title = D.games[0]?.title || 'KORT'
+  const forget = D.was && el('div', { style: 'margin-top:34px' }, el('button', { className: 'alt', textContent: t('forget'), disabled: working, onclick: () => say('forget', el('h2', { textContent: t('forgetQ', { t: D.title }) }), el('p', { textContent: pc ? t('forgetT') : '' }), el('div', { className: 'acts' }, el('button', { className: 'go', textContent: t('forget'), onclick: async () => { hush(); const id = D.was; if (pc) await act('forget', { id }); else { S.shelf = S.shelf.filter(x => x.id != id); keep.write() } leave() } }), el('button', { className: 'alt', textContent: t('cancel'), onclick: hush }))) }))
+  if (!pc) {
+    b.append(el('h2', { textContent: D.title }), el('p', { style: 'margin-top:8px', textContent: count(D.games.length, lang()) }), el('p', { className: 'small', style: 'margin-top:18px', textContent: t('web') }), forget || '')
+    foot.append(el('button', { className: 'go', textContent: t('saveShelf'), disabled: !D.games.length, onclick: () => { const id = D.was || [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join(''), it = { id, title: D.title.trim(), games: D.games.map(({ title }) => ({ kind: 'name', store: 'name', title })), cover: D.cover, art: D.cover.style == STYLES - 1 ? D.art : null, last: Date.now() }; S.shelf = [...S.shelf.filter(x => x.id != id), it]; if (!keep.write()) { S.shelf.at(-1).art = null; keep.write() } leave(id) } })); return
+  }
+  const fin = S.job.state == 'done' && D.sent
+  if (fin) { b.append(el('h2', { textContent: t('done') }), el('p', { style: 'margin-top:10px', textContent: t(D.games.length > 1 ? 'doneMany' : 'doneT') })); foot.append(el('button', { className: 'go', textContent: t('ok'), onclick: () => leave(S.job.id) })); return }
+  if (working) {
+    const { done = 0, total = 0, now } = S.job; b.append(el('h2', { textContent: t('working', { g: now || D.title }) }), el('div', { className: 'bar', role: 'progressbar', 'aria-valuenow': total ? Math.round(done / total * 100) : 0, 'aria-valuemin': 0, 'aria-valuemax': 100 }, el('i', { style: `transform:scaleX(${total ? done / total : 1})` })), el('p', { textContent: [total ? `${size(done)} / ${size(total)}` : '', t('keepIn')].filter(Boolean).join('. ') })); foot.append(el('button', { className: 'go', textContent: t('cancel'), onclick: () => act('cancel', {}) })); return
+  }
+  if (err) b.append(el('p', { className: 'err', role: 'alert', textContent: t('e_' + err) }))
+  if (D.locked) { b.append(el('p', { textContent: t('notIn') }), forget || ''); foot.append(el('button', { className: 'go', textContent: t('saveCover'), onclick: saveCover })); return }
+  const slots = D.was ? S.slots.filter(s => s.root == D.root) : S.slots; if (!slots.some(s => s.root == D.root)) D.root = slots[0]?.root || ''
+  const s = slots.find(x => x.root == D.root)
+  if (!s) b.append(el('h2', { textContent: t('slot') }), el('p', { style: 'margin-top:10px', textContent: t('slotT') }))
+  else {
+    b.append(...slots.map(x => el('button', { className: 'slot', 'aria-pressed': String(x.root == D.root), onclick: () => { D.root = x.root; err = ''; panel() } }, svg(I.card), el('span', {}, el('b', { textContent: `${x.label || 'SD'} (${x.root.replace(/[\\/]$/, '').split('/').pop()})` }), el('span', { className: 'small', textContent: t('free', { f: size(x.free), t: size(x.total) }) + (x.card && !D.was ? '. ' + t('has', { t: x.card.title, n: count(x.card.games.length, lang()) }) : '') })))))
+    if (s.card && !D.was) { if (!s.mine) D.add = false; b.append(el('div', { className: 'chips' }, s.mine && el('button', { 'aria-pressed': String(D.add), textContent: t('addTo'), onclick: () => { D.add = true; panel() } }), el('button', { 'aria-pressed': String(!D.add), textContent: t('over', { t: s.card.title }), onclick: () => { D.add = false; panel() } })), !D.add && el('p', { className: 'small', textContent: t(s.mine ? 'overT' : 'foreign') })) } else if (!s.card) b.append(el('p', { className: 'small', textContent: t('slotT') }))
+    const n = bytes(); if (n) b.append(el('p', { style: 'margin-top:14px;font-weight:600', textContent: t('need', { s: size(n) }) }))
+  }
+  b.append(forget || '')
+  foot.append(el('button', { className: 'go', textContent: t(D.was || (s?.card && D.add) ? 'makeUp' : 'make'), disabled: !s || s.busy || !D.games.length, onclick: () => write(s) }))
+}
+const png = async (c, a) => (await paint(c, 600, Math.round(600 * S.settings.labelH / S.settings.labelW), a, lang())).toDataURL('image/png')
+const newArt = () => D.artNew && D.cover.style == STYLES - 1 ? D.art : ''
+async function write(s) {
+  let games = D.games, was = D.was; if (!was && s.card && D.add) { was = s.card.id; games = [...s.card.games.map((g, i) => ({ ...g, keep: i + 1 })), ...D.games.map(g => ({ ...g, keep: 0 }))]; if (!D.typed) D.title = t('mix', { n: games.length }); D.games = games }
+  const c = { title: D.title.trim(), games, cover: D.cover }; err = ''; D.sent = true; S.job = { state: 'work' }; panel()
+  const r = await act('make', { root: s.root, id: was, title: c.title, want: games.map(g => g.keep ? { Keep: g.keep } : { Key: g.key, Full: !!g.on }), cover: D.cover, png: await png(c, D.art), art: newArt() })
+  if (r != 'ok') { D.sent = false; S.job = {}; err = r; panel() } else if (was) { D.was = was; D.root = s.root }
+}
+async function saveCover() { const id = D.was, r = await act('cover', { id, title: D.title.trim(), cover: D.cover, png: await png(D, D.art), art: newArt() }); art.delete(id); if (r != 'ok') { err = r; return panel() } leave(id) }
+
+// ---- printing ----
+let P = new Map, url
+function printing() {
+  const l = list().filter(x => x != guest), b = el('div', { className: 'body', 'data-tab': 'p' }), foot = el('div', { className: 'foot' }), g = el('div', { className: 'pr' }), pages = el('div', { className: 'pages' })
+  if (!P.size && l.length) P.set((cur() || l[0]).id + 'label', 1)
+  for (const it of l) g.append(el('hr'), el('b', { textContent: it.title }), ...['label', 'sleeve'].map(k => el('label', {}, el('input', { type: 'checkbox', checked: P.has(it.id + k), onchange: e => { e.target.checked ? P.set(it.id + k, 1) : P.delete(it.id + k); draw() } }), t(k))))
+  const num = (k, lo, hi) => el('label', { className: 'f' }, t(k == 'labelW' ? 'w' : 'h'), el('input', { type: 'number', id: k, min: lo, max: hi, step: .5, value: S.settings[k], onchange: async e => { const v = +e.target.value; if (v >= lo && v <= hi) { await settings({ [k]: v }); draw(); show() } else e.target.value = S.settings[k] } }))
+  const save = el('button', { className: 'go', textContent: t('pdf') })
+  b.append(el('p', { textContent: t(l.length ? 'pT' : 'pEmpty') })); if (l.length) b.append(el('div', { style: 'margin-top:16px' }, g), pages, el('h3', { textContent: t('lsize') }), el('p', { className: 'small', textContent: t('lsizeT') }), el('div', { className: 'two' }, num('labelW', 10, 24), num('labelH', 10, 32)), el('label', { className: 'f' }, t('paper'), el('select', { id: 'paper', onchange: async e => { await settings({ paper: e.target.value }); draw() } }, Object.entries({ a4: 'A4', letter: 'Letter' }).map(([k, v]) => el('option', { value: k, textContent: v, selected: S.settings.paper == k })))))
+  const jobs = async () => { const o = []; for (const it of l) for (const k of ['label', 'sleeve']) if (P.has(it.id + k)) o.push({ kind: k, card: it, art: await artOf(it) }); return place(o, S.settings) }
+  let turnNo = 0; const draw = async () => { const n = ++turnNo, p = await jobs(), k = []; for (const x of p) k.push(await sheet(x, S.settings, lang(), 5, t('note'))); if (n != turnNo) return; pages.replaceChildren(...k); save.disabled = !p.length; save.textContent = p.length ? `${t('pdf')}, ${p.length > 1 ? t('pages', { n: p.length }) : t('page1')}` : t('pNone') }
+  save.onclick = async () => { save.disabled = true; const f = await pdf(await jobs(), S.settings, lang(), t('note')); URL.revokeObjectURL(url); url = URL.createObjectURL(f); el('a', { href: url, download: 'KORT.pdf' }).click(); save.disabled = false }
+  if (l.length) foot.append(save)
+  side(t('pTitle'), b, l.length && foot); if (l.length) draw()
+}
+function side(title, b, foot) { const had = $('.sheet'); const s = el('section', { className: 'sheet tall', 'aria-label': title }, el('div', { className: 'top' }, el('h2', { textContent: title }), el('button', { className: 'x', textContent: t('close'), onclick: () => go('shelf') })), b, foot || ''); if (had) s.style.animation = 'none'; $('#side').replaceChildren(s) }
+
+// ---- settings ----
+async function settings(x) { Object.assign(S.settings, x); if (!pc) return keep.write(); const r = await act('settings', { settings: S.settings }); if (r != 'ok') toast(t('e_' + (r == 'login' ? 'login' : 'other'))) }
+function setup() {
+  const s = S.settings, y = $('.body')?.scrollTop || 0, b = el('div', { className: 'body', 'data-tab': 's' }), sw = (k, sub) => el('label', { className: 'sw' }, el('span', {}, el('b', { textContent: t(k) }), sub && el('span', { className: 'small', textContent: t(sub) })), el('input', { type: 'checkbox', id: 's' + k, checked: !!s[k], onchange: async e => { await settings({ [k]: e.target.checked }); if (k == 'sound') click() } }))
+  b.append(el('label', { className: 'f', style: 'margin:0 0 10px' }, t('lang'), el('select', { id: 'lang', onchange: async e => { await settings({ lang: e.target.value }); nav(); setup(); show(); hero() } }, Object.entries(WORDS).map(([k, v]) => el('option', { value: k, textContent: v.name, selected: lang() == k })))))
+  if (pc) {
+    b.append(sw('auto'), sw('login', 'loginT'), sw('sound'), el('h3', { textContent: t('romsT') }), el('ul', {}, (s.roms || []).map((r, n) => el('li', { className: 'g' }, el('div', {}, el('b', { textContent: r, style: 'overflow-wrap:anywhere' })), el('button', { className: 'ic', 'aria-label': t('rem', { g: r }), onclick: () => act('unroms', { n }) }, svg(I.x))))), el('button', { className: 'alt', style: 'margin-top:12px', textContent: t('addRoms'), onclick: () => act('pick', { what: 'roms' }) }),
+      el('h3', { textContent: t('emu') }), el('ul', {}, el('li', { className: 'g' }, el('div', {}, el('b', { textContent: t('ra') }), el('span', { style: 'overflow-wrap:anywhere', textContent: s.emu.retroarch || t('raNo') })), el('button', { className: 'alt', textContent: t('choose'), onclick: () => act('pick', { what: 'retroarch' }) })),
+        Object.entries(S.systems).sort((a, b) => a[1].name.localeCompare(b[1].name)).map(([id, y]) => { const o = s.emu.own?.[id]; return el('li', { className: 'g' }, el('div', {}, el('b', { textContent: y.name }), el('span', { textContent: o ? o.split(/[\\/]/).pop() : t(y.ok ? 'ready' : 'notReady') })), el('button', { className: 'alt', textContent: t(o ? 'stopUse' : 'other'), onclick: () => o ? act('unown', { sys: id }) : act('pick', { what: 'own', sys: id }) })) })),
+      el('p', { className: 'small', style: 'margin:26px 0 14px', textContent: t('about', { v: S.version }) }), el('button', { className: 'alt', textContent: t('quit'), onclick: async () => { await act('quit', {}); close(); toast(t('e_offline')) } }))
+  } else b.append(sw('sound'), el('p', { className: 'small', style: 'margin-top:20px', textContent: t('web') }))
+  side(t('set'), b); b.scrollTop = y
+}
+
+// ---- getting around ----
+function nav() { document.documentElement.lang = lang(); $('nav').replaceChildren(...[['shelf', 'shelf'], ['make', 'neu'], ['print', 'print'], ['set', 'set']].map(([m, k]) => el('button', { textContent: t(k), 'aria-current': mode == m ? 'page' : null, onclick: () => go(m) }))) }
+function go(m) { hush(); if (m == 'make') return make(); D = null; mode = m; nav(); frameView(); turn(false); if (m == 'print') printing(); else if (m == 'set') setup(); else $('#side').replaceChildren(); show(); hero() }
+function toast(s) { const e = $('#toast'); e.textContent = s; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 4200) }
+function step(d) { const l = list(), i = l.findIndex(x => x.id == sel) + d; if (mode != 'shelf' || !l[i]) return; sel = l[i].id; turn(false); show(); hero() }
+function move(d) { const m = [...document.querySelectorAll('#say:not([hidden]) button')]; if (!m.length) return step(Math.sign(d)); const i = m.indexOf(document.activeElement); m[Math.max(0, Math.min(m.length - 1, i + d))].focus() }
+const cols = () => { const g = $('.menu'); return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 1 }
+addEventListener('keydown', e => {
+  if (e.target.matches('input,select')) { if (e.key == 'Escape') e.target.blur(); return } if (e.ctrlKey || e.altKey || e.metaKey) return
+  if (e.key == 'Escape') { if (saying) hush(); else if (mode == 'make') { if (S.job.state != 'work') leave(D.was) } else if (mode != 'shelf') go('shelf') }
+  else if (saying && /^[1-9]$/.test(e.key) && $('.menu')) $('.menu').children[e.key - 1]?.click()
+  else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && (saying || (mode == 'shelf' && e.key.length > 8))) { e.preventDefault(); move({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols(), ArrowDown: cols() }[e.key]) }
+  else if (e.key == 'Enter' && mode == 'shelf' && !saying && document.activeElement == document.body && cur()) start(cur())
+})
+let pad = {}; setInterval(() => { const g = document.hasFocus() && [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g) return; const n = { l: g.buttons[14]?.pressed || g.axes[0] < -.6, r: g.buttons[15]?.pressed || g.axes[0] > .6, u: g.buttons[12]?.pressed || g.axes[1] < -.6, d: g.buttons[13]?.pressed || g.axes[1] > .6, a: g.buttons[0]?.pressed, b: g.buttons[1]?.pressed }; const hit = k => n[k] && !pad[k]; if (hit('l')) move(-1); if (hit('r')) move(1); if (saying && hit('u')) move(-cols()); if (saying && hit('d')) move(cols()); if (hit('a')) { if (saying) document.activeElement.click?.(); else if (mode == 'shelf' && cur()) start(cur()) } if (hit('b') && saying) hush(); pad = n }, 60)
+addEventListener('resize', () => { frameView(); hero() })
+
+async function listen() {
+  let first = true, lost = 0
+  for (;;) {
+    try {
+      const n = await (await call('/api/state?v=' + (first ? '' : S.v))).json(), o = S; lost = 0; if (!first && n.v == o.v) continue
+      const before = n.settings; if (D?.sent === undefined && mode == 'make' && o.job.seen) n.job.seen = o.job.seen; S = n; S.settings = { ...o.settings, ...before }
+      for (const id of art.keys()) if (!n.shelf.some(x => x.id == id)) art.delete(id)
+      if (first) { first = false; nav(); frameView(); await show(); hero(); if (n.scene.n && Date.now() - performance.timeOrigin < 20000) scene(n.scene); continue }
+      if (D?.sent && n.job.state != 'work' && n.job.state != 'done' && o.job.state == 'work') { err = n.job.state; D.sent = false; if (D.was) { const s = n.slots.find(x => x.root == D.root); if (s?.card?.id == D.was) { const now = s.card.games.map((g, i) => ({ ...g, keep: i + 1 })); D.games = [...now, ...D.games.filter(g => !g.keep)] } } }
+      if (D?.was && !D.sent) { const s = n.slots.find(x => x.card?.id == D.was); D.locked = !(s && s.mine); if (s) D.root = s.root }
+      if (n.scene.n != o.scene.n) { await scene(n.scene); if (mode == 'make') panel() } else if (mode == 'make') { if (tab == 3 || JSON.stringify(n.slots) != JSON.stringify(o.slots)) panel() } else { await show(); hero() }
+      if (mode == 'set' && !document.activeElement?.matches('input,select')) setup()
+    } catch (e) { if (typeof e == 'object' && !(e instanceof TypeError)) console.error(e); if (++lost == 3) toast(t('e_offline')); await new Promise(r => setTimeout(r, Math.min(5000, 400 * lost))) }
+  }
+}
+document.fonts.load('800 40px Archivo').then(() => document.fonts.ready).then(async () => {
+  await Promise.all(['expanded', 'extra-condensed', 'normal'].map(w => document.fonts.load(`800 ${w} 20px Archivo`, 'Ağ')))
+  if (pc) { history.replaceState(null, '', location.pathname + location.hash); listen() } else { keep.read(); nav(); frameView(); await show(); hero() }
+  document.body.dataset.ready = 1
+})
+window.KORT = { ST, get S() { return S }, get mode() { return mode } }
