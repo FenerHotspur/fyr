@@ -14,6 +14,6 @@ jobs:
         with: {persist-credentials: false}
       - run: go version; go vet ./...; if ($LASTEXITCODE) { exit 1 }; go test ./...
       - run: |
-          Expand-Archive (Get-ChildItem dist\KORT-*.zip) C:\kort
+          Expand-Archive (Get-ChildItem release\KORT-*.zip) C:\kort
           go build -o C:\player.exe ./tests/player; if ($LASTEXITCODE) { exit 1 }
           node tests/windows.mjs C:\kort\KORT.exe C:\player.exe
