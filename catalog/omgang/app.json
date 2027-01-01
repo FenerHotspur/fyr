@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "id": "omgang",
+  "name": "Omgang",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "tags": [
+    "round timer",
+    "boxing",
+    "martial arts",
+    "wing tsun",
+    "hiit",
+    "interval",
+    "training"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "1.0",
+  "released": "2027-01-01",
+  "updated": "2027-01-01",
+  "added": "2027-01-01",
+  "platforms": [
+    "browser"
+  ],
+  "languages": [
+    "en",
+    "tr",
+    "da"
+  ],
+  "accent": "#c96f17",
+  "media": {
+    "icon": "icon.svg",
+    "cover": null,
+    "screenshots": 3
+  },
+  "tagline": {
+    "en": "Rounds, rests and a bell",
+    "tr": "Raunt, dinlenme ve bir zil",
+    "da": "Omgange, pauser og en klokke"
+  },
+  "description": {
+    "en": [
+      "A round timer that can be read from the other end of the hall. The whole screen turns red for the round, green for the rest and amber while you get ready.",
+      "Choose a preset for Wing Tsun, boxing, Muay Thai or intervals, or set your own. The presets are a place to start, not rules."
+    ],
+    "tr": [
+      "Salonun öbür ucundan okunabilen bir raunt sayacı. Bütün ekran rauntta kırmızı, dinlenmede yeşil, hazırlanırken kehribar rengi olur.",
+      "Wing Tsun, boks, Muay Thai ya da aralıklı antrenman için hazır ayar seç veya kendin belirle. Hazır ayarlar kural değil, başlangıç noktası."
+    ],
+    "da": [
+      "En omgangstimer, der kan læses fra den anden ende af hallen. Hele skærmen bliver rød i omgangen, grøn i pausen og ravgul, mens du gør dig klar.",
+      "Vælg et fast forløb til Wing Tsun, boksning, Muay Thai eller intervaller, eller lav dit eget. Forløbene er et sted at begynde, ikke regler."
+    ]
+  },
+  "features": {
+    "en": [
+      "Bell for start and end, three knocks ten seconds before",
+      "Up to 30 rounds, 10 seconds to 10 minutes each",
+      "Keeps the right time when the screen has been off",
+      "Keeps the screen awake where the browser allows it",
+      "Counts today's finished sessions"
+    ],
+    "tr": [
+      "Başlangıç ve bitişte zil, on saniye kala üç vuruş",
+      "30 raunda kadar, her biri 10 saniye ile 10 dakika arası",
+      "Ekran kapanmış olsa da süreyi doğru tutar",
+      "Tarayıcı izin verdiğinde ekranı açık tutar",
+      "Bugün bitirdiğin antrenmanları sayar"
+    ],
+    "da": [
+      "Klokke ved start og slut, tre bank ti sekunder før",
+      "Op til 30 omgange på 10 sekunder til 10 minutter",
+      "Holder den rigtige tid, selv om skærmen har været slukket",
+      "Holder skærmen tændt, hvor browseren tillader det",
+      "Tæller dagens gennemførte træninger"
+    ]
+  },
+  "web": null,
+  "play": {
+    "source": {
+      "repo": "FenerHotspur/fyr",
+      "commit": "bfc6f57e0a4dcc8274efebb2695153456551c216",
+      "path": "studio/omgang/index.html"
+    },
+    "sha256": "053c59fb9c36e9c3e8e32468fd4fc9475f2ce6751f178c685442f02b2abed5e2",
+    "size": 10763,
+    "ratio": "3/5"
+  },
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "A current browser on a computer, tablet, phone or TV",
+      "Works offline once loaded"
+    ],
+    "tr": [
+      "Bilgisayar, tablet, telefon ya da televizyonda güncel bir tarayıcı",
+      "Yüklendikten sonra internetsiz çalışır"
+    ],
+    "da": [
+      "En opdateret browser på computer, tablet, telefon eller tv",
+      "Virker offline, når det er hentet"
+    ]
+  },
+  "controls": {
+    "en": [
+      [
+        "Enter or Space",
+        "Start and pause"
+      ],
+      [
+        "→",
+        "Skip to the next part"
+      ],
+      [
+        "R",
+        "Reset"
+      ],
+      [
+        "1 to 4",
+        "Presets"
+      ],
+      [
+        "M",
+        "Sound"
+      ]
+    ],
+    "tr": [
+      [
+        "Enter ya da Boşluk",
+        "Başla ve duraklat"
+      ],
+      [
+        "→",
+        "Sonraki bölüme atla"
+      ],
+      [
+        "R",
+        "Sıfırla"
+      ],
+      [
+        "1–4",
+        "Hazır ayarlar"
+      ],
+      [
+        "M",
+        "Ses"
+      ]
+    ],
+    "da": [
+      [
+        "Enter eller mellemrum",
+        "Start og pause"
+      ],
+      [
+        "→",
+        "Spring til næste del"
+      ],
+      [
+        "R",
+        "Nulstil"
+      ],
+      [
+        "1 til 4",
+        "Faste forløb"
+      ],
+      [
+        "M",
+        "Lyd"
+      ]
+    ]
+  },
+  "saveData": {
+    "en": "Your plan and today's count are saved in this browser on this device.",
+    "tr": "Ayarın ve bugünkü sayı bu cihazda, bu tarayıcıda saklanır.",
+    "da": "Dit forløb og dagens tal gemmes i denne browser på denne enhed."
+  },
+  "knownIssues": {
+    "en": [
+      "If the phone locks itself, the bell may stay silent until you unlock it. The time is still right."
+    ],
+    "tr": [
+      "Telefon kilitlenirse zil, kilidi açana kadar susabilir. Süre yine de doğru kalır."
+    ],
+    "da": [
+      "Hvis telefonen låser sig selv, kan klokken være tavs, til du låser op. Tiden passer stadig."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "1.0",
+      "date": "2027-01-01",
+      "notes": {
+        "en": [
+          "First version"
+        ],
+        "tr": [
+          "İlk sürüm"
+        ],
+        "da": [
+          "Første version"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/fyr",
+  "license": "All rights reserved",
+  "credits": null,
+  "related": [
+    "testbillede",
+    "etiket"
+  ]
+}

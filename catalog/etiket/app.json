@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "id": "etiket",
+  "name": "Etiket",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "creative",
+    "utilities"
+  ],
+  "tags": [
+    "vhs",
+    "cassette",
+    "label",
+    "print",
+    "tape",
+    "design",
+    "pdf"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "1.0",
+  "released": "2027-01-01",
+  "updated": "2027-01-01",
+  "added": "2027-01-01",
+  "platforms": [
+    "browser"
+  ],
+  "languages": [
+    "en",
+    "tr",
+    "da"
+  ],
+  "accent": "#8d3f63",
+  "media": {
+    "icon": "icon.svg",
+    "cover": null,
+    "screenshots": 3
+  },
+  "tagline": {
+    "en": "Labels for the tapes you still have",
+    "tr": "Hâlâ sakladığın kasetler için etiketler",
+    "da": "Etiketter til de bånd, du stadig har"
+  },
+  "description": {
+    "en": [
+      "Write a title, choose a design and get a label for a VHS tape or a card for a cassette box, in its real size. Fill an A4 sheet with them and save it as a PDF with cutting marks.",
+      "All designs are our own. Nothing is uploaded: the picture and the PDF are made on your device."
+    ],
+    "tr": [
+      "Başlığı yaz, tasarımı seç; VHS kaseti için etiketini ya da kaset kutusu için kartını gerçek boyutunda al. Bir A4 sayfayı doldur, kesim işaretleriyle PDF olarak kaydet.",
+      "Bütün tasarımlar bize ait. Hiçbir şey yüklenmez: görsel de PDF de cihazında oluşur."
+    ],
+    "da": [
+      "Skriv en titel, vælg et design, og få en etiket til et VHS-bånd eller et kort til en kassetteæske i den rigtige størrelse. Fyld et A4-ark, og gem det som PDF med skæremærker.",
+      "Alle designs er vores egne. Intet bliver sendt: både billedet og PDF-filen laves på din enhed."
+    ]
+  },
+  "features": {
+    "en": [
+      "VHS spine, VHS front and cassette card",
+      "Six designs in five colour sets",
+      "Printed or handwritten lettering",
+      "A4 sheet as PDF, single label as PNG",
+      "The sheet is kept until next time"
+    ],
+    "tr": [
+      "VHS sırtı, VHS ön yüzü ve kaset kartı",
+      "Beş renk takımında altı tasarım",
+      "Matbaa ya da el yazısı harfler",
+      "A4 sayfa PDF, tek etiket PNG",
+      "Sayfa bir sonraki sefere kadar saklanır"
+    ],
+    "da": [
+      "VHS-ryg, VHS-forside og kassettekort",
+      "Seks designs i fem farvesæt",
+      "Trykte eller håndskrevne bogstaver",
+      "A4-ark som PDF, enkelt etiket som PNG",
+      "Arket gemmes til næste gang"
+    ]
+  },
+  "web": null,
+  "play": {
+    "source": {
+      "repo": "FenerHotspur/fyr",
+      "commit": "bfc6f57e0a4dcc8274efebb2695153456551c216",
+      "path": "studio/etiket/index.html"
+    },
+    "sha256": "254ca9c48dfae505557aebe460eff9cc9f071e7c3eceec9dc9c778c7a4b0ed06",
+    "size": 14537,
+    "ratio": "3/5"
+  },
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "A current browser on a computer, tablet, phone or TV",
+      "Works offline once loaded"
+    ],
+    "tr": [
+      "Bilgisayar, tablet, telefon ya da televizyonda güncel bir tarayıcı",
+      "Yüklendikten sonra internetsiz çalışır"
+    ],
+    "da": [
+      "En opdateret browser på computer, tablet, telefon eller tv",
+      "Virker offline, når det er hentet"
+    ]
+  },
+  "controls": {
+    "en": [
+      [
+        "← →",
+        "Design, when the label is selected"
+      ],
+      [
+        "↑ ↓",
+        "Colours"
+      ],
+      [
+        "Enter",
+        "Kind of label"
+      ]
+    ],
+    "tr": [
+      [
+        "← →",
+        "Etiket seçiliyken tasarım"
+      ],
+      [
+        "↑ ↓",
+        "Renkler"
+      ],
+      [
+        "Enter",
+        "Etiket türü"
+      ]
+    ],
+    "da": [
+      [
+        "← →",
+        "Design, når etiketten er valgt"
+      ],
+      [
+        "↑ ↓",
+        "Farver"
+      ],
+      [
+        "Enter",
+        "Slags etiket"
+      ]
+    ]
+  },
+  "saveData": {
+    "en": "Your label and sheet are saved in this browser on this device.",
+    "tr": "Etiketin ve sayfan bu cihazda, bu tarayıcıda saklanır.",
+    "da": "Din etiket og dit ark gemmes i denne browser på denne enhed."
+  },
+  "knownIssues": {
+    "en": [
+      "Tapes differ by a millimetre or two. Print on plain paper first, at 100 %.",
+      "Handwriting looks different from device to device; it uses the fonts that are installed."
+    ],
+    "tr": [
+      "Kasetler arasında bir iki milimetre fark olabilir. Önce düz kâğıda, %100 boyutta yazdır.",
+      "El yazısı cihazdan cihaza değişir; yüklü yazı tiplerini kullanır."
+    ],
+    "da": [
+      "Bånd kan variere en millimeter eller to. Udskriv først på almindeligt papir i 100 %.",
+      "Håndskriften ser forskellig ud fra enhed til enhed; den bruger de installerede skrifttyper."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "1.0",
+      "date": "2027-01-01",
+      "notes": {
+        "en": [
+          "First version"
+        ],
+        "tr": [
+          "İlk sürüm"
+        ],
+        "da": [
+          "Første version"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/fyr",
+  "license": "All rights reserved",
+  "credits": null,
+  "related": [
+    "retrovision-danmark",
+    "testbillede"
+  ]
+}

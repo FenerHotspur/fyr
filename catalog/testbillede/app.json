@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "id": "testbillede",
+  "name": "Testbillede",
+  "type": "app",
+  "developer": "sefblood",
+  "categories": [
+    "utilities",
+    "media"
+  ],
+  "tags": [
+    "test card",
+    "tv",
+    "screen",
+    "display",
+    "calibration",
+    "dead pixel",
+    "refresh rate",
+    "stereo"
+  ],
+  "status": "stable",
+  "price": "free",
+  "version": "1.0",
+  "released": "2027-01-01",
+  "updated": "2027-01-01",
+  "added": "2027-01-01",
+  "platforms": [
+    "browser"
+  ],
+  "languages": [
+    "en",
+    "tr",
+    "da"
+  ],
+  "accent": "#3f8f86",
+  "media": {
+    "icon": "icon.svg",
+    "cover": null,
+    "screenshots": 3
+  },
+  "tagline": {
+    "en": "The old test card, for the screen you have now",
+    "tr": "Eski test kartı, bugünkü ekranın için",
+    "da": "Det gamle testbillede til den skærm, du har nu"
+  },
+  "description": {
+    "en": [
+      "A television once showed a card at night, and you could see at a glance whether the set was in order. Testbillede does the same for a new TV, a projector, a monitor or a phone.",
+      "Eight pictures, each with one sentence about what to look for. It works with the arrow keys on a remote."
+    ],
+    "tr": [
+      "Televizyon eskiden geceleri bir kart gösterirdi; cihazın düzgün çalışıp çalışmadığı bir bakışta anlaşılırdı. Testbillede aynısını yeni televizyon, projektör, monitör ya da telefon için yapar.",
+      "Sekiz görüntü ve her birinde neye bakacağını söyleyen kısa bir açıklama. Kumandanın ok tuşlarıyla çalışır."
+    ],
+    "da": [
+      "Engang viste fjernsynet et billede om natten, og man kunne se med det samme, om apparatet var i orden. Testbillede gør det samme for et nyt tv, en projektor, en skærm eller en telefon.",
+      "Otte billeder med en kort forklaring på, hvad du skal se efter. Det virker med piletasterne på en fjernbetjening."
+    ]
+  },
+  "features": {
+    "en": [
+      "Circle, grid and corner arrows for zoom and overscan",
+      "Colour bars, near-black and near-white steps",
+      "Single-pixel lines for sharpness",
+      "Full colours for dead pixels and shadows",
+      "Movement at three speeds, with the measured refresh rate",
+      "Left, right and stereo sound"
+    ],
+    "tr": [
+      "Yakınlaştırma ve overscan için daire, ızgara ve köşe okları",
+      "Renk çubukları, siyaha ve beyaza yakın basamaklar",
+      "Keskinlik için tek piksellik çizgiler",
+      "Ölü piksel ve gölge için tam renkler",
+      "Ölçülen yenileme hızıyla üç hızda hareket",
+      "Sol, sağ ve stereo ses"
+    ],
+    "da": [
+      "Cirkel, gitter og hjørnepile til zoom og overscan",
+      "Farvebjælker og trin tæt på sort og hvid",
+      "Streger på én pixel til skarphed",
+      "Hele farver til døde pixels og skygger",
+      "Bevægelse i tre hastigheder med målt billedfrekvens",
+      "Lyd i venstre, højre og begge sider"
+    ]
+  },
+  "web": null,
+  "play": {
+    "source": {
+      "repo": "FenerHotspur/fyr",
+      "commit": "bfc6f57e0a4dcc8274efebb2695153456551c216",
+      "path": "studio/testbillede/index.html"
+    },
+    "sha256": "355328f68b0ce537e87dc520a400a4cbf95c4e62e12a3c942ffaf2f6ed31ffa4",
+    "size": 12578,
+    "ratio": "16/9"
+  },
+  "downloads": [],
+  "requirements": {
+    "en": [
+      "A current browser on a computer, tablet, phone or TV",
+      "Works offline once loaded"
+    ],
+    "tr": [
+      "Bilgisayar, tablet, telefon ya da televizyonda güncel bir tarayıcı",
+      "Yüklendikten sonra internetsiz çalışır"
+    ],
+    "da": [
+      "En opdateret browser på computer, tablet, telefon eller tv",
+      "Virker offline, når det er hentet"
+    ]
+  },
+  "controls": {
+    "en": [
+      [
+        "← →",
+        "Next picture"
+      ],
+      [
+        "↑ ↓",
+        "Variant of the picture"
+      ],
+      [
+        "Enter",
+        "Show or hide the text"
+      ],
+      [
+        "F",
+        "Full screen"
+      ]
+    ],
+    "tr": [
+      [
+        "← →",
+        "Sonraki görüntü"
+      ],
+      [
+        "↑ ↓",
+        "Görüntünün çeşidi"
+      ],
+      [
+        "Enter",
+        "Yazıyı göster ya da gizle"
+      ],
+      [
+        "F",
+        "Tam ekran"
+      ]
+    ],
+    "da": [
+      [
+        "← →",
+        "Næste billede"
+      ],
+      [
+        "↑ ↓",
+        "Variant af billedet"
+      ],
+      [
+        "Enter",
+        "Vis eller skjul teksten"
+      ],
+      [
+        "F",
+        "Fuld skærm"
+      ]
+    ]
+  },
+  "saveData": {
+    "en": "Only the chosen language is saved, in this browser.",
+    "tr": "Yalnızca seçilen dil, bu tarayıcıda saklanır.",
+    "da": "Kun det valgte sprog gemmes i denne browser."
+  },
+  "knownIssues": {
+    "en": [
+      "Use full screen: inside the page the edges of your screen can't be tested.",
+      "iPhone browsers have no full screen for this."
+    ],
+    "tr": [
+      "Tam ekran kullan: sayfanın içindeyken ekranın kenarları sınanamaz.",
+      "iPhone tarayıcılarında bunun için tam ekran yok."
+    ],
+    "da": [
+      "Brug fuld skærm: inde på siden kan skærmens kanter ikke testes.",
+      "Browsere på iPhone har ikke fuld skærm til dette."
+    ]
+  },
+  "changelog": [
+    {
+      "version": "1.0",
+      "date": "2027-01-01",
+      "notes": {
+        "en": [
+          "First version"
+        ],
+        "tr": [
+          "İlk sürüm"
+        ],
+        "da": [
+          "Første version"
+        ]
+      }
+    }
+  ],
+  "repo": "https://github.com/FenerHotspur/fyr",
+  "license": "All rights reserved",
+  "credits": null,
+  "related": [
+    "retrovision-danmark",
+    "etiket"
+  ]
+}

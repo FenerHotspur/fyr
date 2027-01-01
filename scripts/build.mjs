@@ -109,7 +109,7 @@ ${D.map(k => { const x = g[k]; return `<section class="device" id="${k}"><h2>${e
 // A page for the TV's own browser (Downloader): big rows, one per TV app, each a direct download.
 const tvPage = (l, t, root) => { const g = GUIDE[l], list = apps.filter(a => a.status !== "preparing" && a.downloads.some(d => d.platform === "android-tv")).sort((a, b) => a.name.localeCompare(b.name));
   return `<div class="wrap page tv"><h1>${esc(g.tv_title)}</h1><p class="intro">${esc(g.tv_intro)}</p><ul class="tvlist">${list.map(a => { const d = a.downloads.find(d => d.platform === "android-tv"); return `<li><a class="tvapp" href="${esc(dl(d))}" data-download="android-tv" rel="noopener"><img class="icon" src="${root}${icon(a)}" alt="" width="88" height="88"><span><strong>${esc(a.name)}</strong><span class="line">${esc(a.tagline[l])}</span><span class="state">${esc([`${t["d.version"]} ${a.version}`, size(l, d.size), ...(a.status === "stable" ? [] : [t["s." + a.status]])].join(", "))}</span></span></a></li>` }).join("")}</ul><p class="soft">${esc(g.tv_setup)}</p></div>` };
-const main = (a, l, R, root) => a.play ? `<a class="btn" href="${R}play/${a.id}/">${esc(T[l].play)}</a>` : a.web ? `<a class="btn" href="${esc(a.web)}">${esc(T[l].open)}</a>` : "";
+const main = (a, l, R, root) => a.play ? `<a class="btn" href="${R}play/${a.id}/">${esc(T[l][a.type === "app" ? "use" : "play"])}</a>` : a.web ? `<a class="btn" href="${esc(a.web)}">${esc(T[l].open)}</a>` : "";
 
 for (const l of LANGS) {
   const t = T[l];
@@ -163,9 +163,9 @@ ${a.media.screenshots ? `<section class="closer"><h2>${esc(t["d.gallery"])}</h2>
 ].filter(Boolean).map(([h, b]) => `<details><summary><h2>${esc(h)}</h2></summary><div class="in">${b}</div></details>`).join("")}</div>
 ${rel.length ? `<section class="part related"><h2>${esc(t[a.type === "game" ? "d.related.games" : "d.related"])}</h2>${cards(rel, l, root)}</section>` : ""}</div>`);
 
-    if (a.play) page(l, `play/${a.id}/`, { title: `${t.play}: ${a.name}`, desc: a.tagline[l], sec, noindex: true }, (root, R) => `<div class="wrap"><div class="playbar"><h1>${esc(a.name)}</h1><a href="${R}app/${a.id}/">${esc(fill(t["y.back"], { n: a.name }))}</a><button class="btn" type="button" data-fullscreen hidden>${esc(t["y.full"])}</button></div></div>
+    if (a.play) page(l, `play/${a.id}/`, { title: a.type === "app" ? a.name : `${t.play}: ${a.name}`, desc: a.tagline[l], sec, noindex: true }, (root, R) => `<div class="wrap"><div class="playbar"><h1>${esc(a.name)}</h1><a href="${R}app/${a.id}/">${esc(fill(t["y.back"], { n: a.name }))}</a><button class="btn" type="button" data-fullscreen hidden>${esc(t["y.full"])}</button></div></div>
 <div class="cabinet r-${a.play.ratio.replace("/", "-")}" data-cabinet><iframe src="${root}games/${a.id}/index.html" title="${esc(a.name)}" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-downloads" allow="fullscreen; gamepad; autoplay"></iframe></div>
-<div class="wrap page"><p class="soft">${esc(t["y.focus"])}</p><h2>${esc(t["d.controls"])}</h2><table class="keys"><tbody>${a.controls[l].map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>`);
+<div class="wrap page"><p class="soft">${esc(t[a.type === "app" ? "y.focus.app" : "y.focus"])}</p><h2>${esc(t["d.controls"])}</h2><table class="keys"><tbody>${a.controls[l].map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table></div>`);
   }
 
   // ---- library, help, about

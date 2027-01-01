@@ -67,6 +67,9 @@
       "da": "Skjulte perler. Hver af disse filer fylder mindre end ét foto."
     },
     "ids": [
+      "testbillede",
+      "omgang",
+      "etiket",
       "anttube-one",
       "ghosting-advance",
       "qbit-remote",

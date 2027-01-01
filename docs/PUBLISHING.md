@@ -23,6 +23,9 @@ A browser game works the same way. The file is taken from the newest commit of i
 ```
 Use the first for files in a repository and the second for large Windows packages. Only owners listed in `allowedSourceOwners` are accepted.
 
+### Small browser apps made for the shop
+Their source is in `studio/<id>/index.html`: one file each, no libraries, three languages. Commit the file first, then put that commit, its size and its SHA-256 under `play` in `catalog/<id>/app.json`.
+
 ### Before a title goes from `preparing` to released
 - It starts on a clean machine or device.
 - It does what its page says. Known faults are listed under `knownIssues`.
