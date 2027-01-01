@@ -22,7 +22,7 @@
   ],
   "status": "beta",
   "price": "free",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "released": "2027-01-01",
   "updated": "2027-01-01",
   "added": "2027-01-01",
@@ -49,15 +49,15 @@
   "description": {
     "en": [
       "KORT turns SD cards into game cartridges. Choose games you own on Steam, GOG or Epic, or dumps of your own cartridges, and put one or many of them on a card. Put it in the computer and the game starts. With several games on the card, a menu opens.",
-      "Every cartridge gets a cover, drawn by KORT or made from your own picture. Print it in real size as a label or as a sleeve to fold. The browser version here does the covers and the printing, also on a phone; the Windows version also makes the cards."
+      "Every cartridge gets a cover: found on the internet, drawn by KORT or made from your own picture. Print it in real size as a label or as a sleeve to fold. The browser version here does the covers and the printing, also on a phone; the Windows version also makes the cards."
     ],
     "tr": [
       "KORT, SD kartları oyun kartuşuna çevirir. Steam, GOG ya da Epic’te sahip olduğun oyunları ya da kendi kartuşlarından aldığın dumpları seç, karta bir ya da birden çok oyun koy. Kartı bilgisayara taktığında oyun başlar. Kartta birden çok oyun varsa menü açılır.",
-      "Her kartuşun bir kapağı olur: KORT çizer ya da kendi resmini kullanırsın. Gerçek boyutunda etiket ya da katlanan kılıf olarak yazdırırsın. Buradaki tarayıcı sürümü telefonda da kapak ve baskı yapar; Windows sürümü kartları da hazırlar."
+      "Her kartuşun bir kapağı olur: KORT internetten bulur, kendisi çizer ya da kendi resmini kullanırsın. Gerçek boyutunda etiket ya da katlanan kılıf olarak yazdırırsın. Buradaki tarayıcı sürümü telefonda da kapak ve baskı yapar; Windows sürümü kartları da hazırlar."
     ],
     "da": [
       "KORT gør SD-kort til spilkassetter. Vælg spil, du ejer på Steam, GOG eller Epic, eller dumps af dine egne kassetter, og læg ét eller flere på et kort. Sæt det i computeren, og spillet starter. Er der flere spil på kortet, åbner en menu.",
-      "Hver kassette får et cover, tegnet af KORT eller lavet af dit eget billede. Udskriv det i rigtig størrelse som etiket eller som hylster til at folde. Browserversionen her laver covers og udskrift, også på telefonen; Windows-versionen laver også kortene."
+      "Hver kassette får et cover: fundet på internettet, tegnet af KORT eller lavet af dit eget billede. Udskriv det i rigtig størrelse som etiket eller som hylster til at folde. Browserversionen her laver covers og udskrift, også på telefonen; Windows-versionen laver også kortene."
     ]
   },
   "features": {
@@ -66,7 +66,7 @@
       "Steam, GOG and Epic games you have installed",
       "Your own dumps for 23 consoles, in your own RetroArch",
       "GOG games can live entirely on the card",
-      "Seven cover styles in ten colour sets, or your own picture",
+      "Finds the cover of the game by itself, or draws one in seven styles",
       "Labels and folded sleeves as PDF in real size",
       "Keyboard, mouse, touch and game controller"
     ],
@@ -75,7 +75,7 @@
       "Kurulu Steam, GOG ve Epic oyunların",
       "23 konsol için kendi dumpların, kendi RetroArch’ında",
       "GOG oyunları tamamen kartta durabilir",
-      "On renk takımında yedi kapak stili ya da kendi resmin",
+      "Oyunun kapağını kendisi bulur ya da yedi stilde çizer",
       "Gerçek boyutta PDF etiket ve katlanan kılıf",
       "Klavye, fare, dokunma ve oyun kolu"
     ],
@@ -84,7 +84,7 @@
       "Steam-, GOG- og Epic-spil, du har installeret",
       "Dine egne dumps til 23 konsoller, i din egen RetroArch",
       "GOG-spil kan ligge helt på kortet",
-      "Syv coverstile i ti farvesæt eller dit eget billede",
+      "Finder selv spillets cover eller tegner et i syv stilarter",
       "Etiketter og foldede hylstre som PDF i rigtig størrelse",
       "Tastatur, mus, touch og spilcontroller"
     ]
@@ -93,26 +93,26 @@
   "play": {
     "source": {
       "repo": "FenerHotspur/fyr",
-      "commit": "ad5ed3f1d01e3bde5449dc9a7b4d0f50a8d1cbf2",
+      "commit": "4f4656380242b87ad4d168d2bbded2d5cc225b48",
       "path": "studio/kort/ui/index.html"
     },
-    "sha256": "fa908f37bff3fc05572ca84c51d818d578a17a48d5414335a6631fe2174c2fe9",
-    "size": 1484423,
+    "sha256": "8efc4a5a371f6e5c7e4e3080a07a3439a897fcd7003483ff1926c2274304bb18",
+    "size": 1492724,
     "ratio": "3/5"
   },
   "downloads": [
     {
       "platform": "windows",
       "kind": "zip",
-      "file": "KORT-0.2.1.zip",
+      "file": "KORT-0.3.0.zip",
       "source": {
         "repo": "FenerHotspur/fyr",
-        "release": "kort-0.2.1",
-        "asset": "KORT-0.2.1.zip"
+        "release": "kort-0.3.0",
+        "asset": "KORT-0.3.0.zip"
       },
-      "version": "0.2.1",
-      "sha256": "87d54788c41df3e76f57807a3fdc7a4a95b41a4efc4dc04d9f352df0471c8a73",
-      "size": 4070016,
+      "version": "0.3.0",
+      "sha256": "c7686cc492d30eedfafcaefa679eccddd6fd9d19874e5b0cede5683309861722",
+      "size": 4088015,
       "minOs": "Windows 10"
     }
   ],
@@ -190,9 +190,9 @@
     ]
   },
   "saveData": {
-    "en": "The shelf stays on your computer, or in this browser. Nothing is sent anywhere. On a card, KORT only makes one folder called KORT.",
-    "tr": "Raf bilgisayarında ya da bu tarayıcıda kalır. Hiçbir yere bilgi gönderilmez. KORT, kartta yalnızca KORT adlı bir klasör açar.",
-    "da": "Hylden bliver på din computer eller i denne browser. Intet bliver sendt nogen steder hen. På kortet laver KORT kun én mappe, som hedder KORT."
+    "en": "The shelf stays on your computer, or in this browser. To find covers, the Windows version sends the names of your games to Steam, GOG, Epic and the libretro archive; you can switch that off. On a card, KORT only makes one folder called KORT.",
+    "tr": "Raf bilgisayarında ya da bu tarayıcıda kalır. Windows sürümü kapak bulmak için oyunlarının adını Steam, GOG, Epic ve libretro arşivine gönderir; bunu kapatabilirsin. KORT, kartta yalnızca KORT adlı bir klasör açar.",
+    "da": "Hylden bliver på din computer eller i denne browser. For at finde covers sender Windows-versionen navnene på dine spil til Steam, GOG, Epic og libretro-arkivet; det kan slås fra. På kortet laver KORT kun én mappe, som hedder KORT."
   },
   "knownIssues": {
     "en": [
@@ -212,6 +212,27 @@
     ]
   },
   "changelog": [
+    {
+      "version": "0.3.0",
+      "date": "2027-01-01",
+      "notes": {
+        "en": [
+          "Finds the cover of the game on the internet",
+          "New modern frame with a coloured spine",
+          "Several covers on one label when a card holds several games"
+        ],
+        "tr": [
+          "Oyunun kapağını internetten bulur",
+          "Renkli sırtlı yeni modern düzen",
+          "Kartta birden çok oyun varsa kapaklar tek etikette birleşir"
+        ],
+        "da": [
+          "Finder spillets cover på internettet",
+          "Ny moderne opsætning med farvet ryg",
+          "Flere covers på én etiket, når kortet rummer flere spil"
+        ]
+      }
+    },
     {
       "version": "0.2.1",
       "date": "2027-01-01",
