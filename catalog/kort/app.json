@@ -22,7 +22,7 @@
   ],
   "status": "beta",
   "price": "free",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "released": "2027-01-01",
   "updated": "2027-01-01",
   "added": "2027-01-01",
@@ -48,42 +48,42 @@
   },
   "description": {
     "en": [
-      "KORT turns SD cards into game cartridges. Choose games you own on Steam, GOG or Epic, or dumps of your own cartridges, and put one or many of them on a card. Put it in the computer and the game starts. With several games on the card, a menu opens.",
+      "KORT turns SD cards into game cartridges. Choose games you own on Steam, GOG, Epic or Amazon Games, or dumps of your own cartridges, and put one or many of them on a card. Put it in the computer and the game starts. With several games on the card, a menu opens.",
       "Every cartridge gets a cover: found on the internet, drawn by KORT or made from your own picture. Print it in real size as a label or as a sleeve to fold. The browser version here does the covers and the printing, also on a phone; the Windows version also makes the cards."
     ],
     "tr": [
-      "KORT, SD kartları oyun kartuşuna çevirir. Steam, GOG ya da Epic’te sahip olduğun oyunları ya da kendi kartuşlarından aldığın dumpları seç, karta bir ya da birden çok oyun koy. Kartı bilgisayara taktığında oyun başlar. Kartta birden çok oyun varsa menü açılır.",
+      "KORT, SD kartları oyun kartuşuna çevirir. Steam, GOG, Epic ya da Amazon Games’te sahip olduğun oyunları ya da kendi kartuşlarından aldığın dumpları seç, karta bir ya da birden çok oyun koy. Kartı bilgisayara taktığında oyun başlar. Kartta birden çok oyun varsa menü açılır.",
       "Her kartuşun bir kapağı olur: KORT internetten bulur, kendisi çizer ya da kendi resmini kullanırsın. Gerçek boyutunda etiket ya da katlanan kılıf olarak yazdırırsın. Buradaki tarayıcı sürümü telefonda da kapak ve baskı yapar; Windows sürümü kartları da hazırlar."
     ],
     "da": [
-      "KORT gør SD-kort til spilkassetter. Vælg spil, du ejer på Steam, GOG eller Epic, eller dumps af dine egne kassetter, og læg ét eller flere på et kort. Sæt det i computeren, og spillet starter. Er der flere spil på kortet, åbner en menu.",
+      "KORT gør SD-kort til spilkassetter. Vælg spil, du ejer på Steam, GOG, Epic eller Amazon Games, eller dumps af dine egne kassetter, og læg ét eller flere på et kort. Sæt det i computeren, og spillet starter. Er der flere spil på kortet, åbner en menu.",
       "Hver kassette får et cover: fundet på internettet, tegnet af KORT eller lavet af dit eget billede. Udskriv det i rigtig størrelse som etiket eller som hylster til at folde. Browserversionen her laver covers og udskrift, også på telefonen; Windows-versionen laver også kortene."
     ]
   },
   "features": {
     "en": [
       "Up to 200 games on one card, with a menu",
-      "Steam, GOG and Epic games you have installed",
+      "Copies installed Steam, GOG, Epic and Amazon games to the card",
       "Your own dumps for 23 consoles, in your own RetroArch",
-      "GOG games can live entirely on the card",
+      "Or use the card as a key and keep the game on the computer",
       "Finds the cover of the game by itself, or draws one in seven styles",
       "Labels and folded sleeves as PDF in real size",
       "Keyboard, mouse, touch and game controller"
     ],
     "tr": [
       "Tek kartta 200 oyuna kadar, menüsüyle",
-      "Kurulu Steam, GOG ve Epic oyunların",
+      "Kurulu Steam, GOG, Epic ve Amazon oyunlarını karta kopyalar",
       "23 konsol için kendi dumpların, kendi RetroArch’ında",
-      "GOG oyunları tamamen kartta durabilir",
+      "İstersen kart yalnızca anahtar olur, oyun bilgisayarda kalır",
       "Oyunun kapağını kendisi bulur ya da yedi stilde çizer",
       "Gerçek boyutta PDF etiket ve katlanan kılıf",
       "Klavye, fare, dokunma ve oyun kolu"
     ],
     "da": [
       "Op til 200 spil på ét kort, med menu",
-      "Steam-, GOG- og Epic-spil, du har installeret",
+      "Kopierer installerede Steam-, GOG-, Epic- og Amazon-spil til kortet",
       "Dine egne dumps til 23 konsoller, i din egen RetroArch",
-      "GOG-spil kan ligge helt på kortet",
+      "Eller brug kortet som nøgle, og behold spillet på computeren",
       "Finder selv spillets cover eller tegner et i syv stilarter",
       "Etiketter og foldede hylstre som PDF i rigtig størrelse",
       "Tastatur, mus, touch og spilcontroller"
@@ -93,26 +93,26 @@
   "play": {
     "source": {
       "repo": "FenerHotspur/fyr",
-      "commit": "4f4656380242b87ad4d168d2bbded2d5cc225b48",
+      "commit": "36d96b0994a1dd165f7428d6aab7f16e73f3724c",
       "path": "studio/kort/ui/index.html"
     },
-    "sha256": "8efc4a5a371f6e5c7e4e3080a07a3439a897fcd7003483ff1926c2274304bb18",
-    "size": 1492724,
+    "sha256": "076397d4a211950e4ee4c62f29dc7697dffcdf1809368836721f4774f549166c",
+    "size": 1511381,
     "ratio": "3/5"
   },
   "downloads": [
     {
       "platform": "windows",
       "kind": "zip",
-      "file": "KORT-0.3.0.zip",
+      "file": "KORT-0.5.0.zip",
       "source": {
         "repo": "FenerHotspur/fyr",
-        "release": "kort-0.3.0",
-        "asset": "KORT-0.3.0.zip"
+        "release": "kort-0.5.0",
+        "asset": "KORT-0.5.0.zip"
       },
-      "version": "0.3.0",
-      "sha256": "c7686cc492d30eedfafcaefa679eccddd6fd9d19874e5b0cede5683309861722",
-      "size": 4088015,
+      "version": "0.5.0",
+      "sha256": "276c7cde3452af9ff843f4d5c8c73fe20ea5971c84d21a24cf521f8fe0355758",
+      "size": 4104715,
       "minOs": "Windows 10"
     }
   ],
@@ -190,28 +190,49 @@
     ]
   },
   "saveData": {
-    "en": "The shelf stays on your computer, or in this browser. To find covers, the Windows version sends the names of your games to Steam, GOG, Epic and the libretro archive; you can switch that off. On a card, KORT only makes one folder called KORT.",
-    "tr": "Raf bilgisayarında ya da bu tarayıcıda kalır. Windows sürümü kapak bulmak için oyunlarının adını Steam, GOG, Epic ve libretro arşivine gönderir; bunu kapatabilirsin. KORT, kartta yalnızca KORT adlı bir klasör açar.",
-    "da": "Hylden bliver på din computer eller i denne browser. For at finde covers sender Windows-versionen navnene på dine spil til Steam, GOG, Epic og libretro-arkivet; det kan slås fra. På kortet laver KORT kun én mappe, som hedder KORT."
+    "en": "The shelf stays on your computer, or in this browser. To find covers, the Windows version sends the names of your games to Steam, GOG, Epic and the libretro archive; you can switch that off. On a card, KORT makes a folder called KORT, and SteamLibrary for Steam games.",
+    "tr": "Raf bilgisayarında ya da bu tarayıcıda kalır. Windows sürümü kapak bulmak için oyunlarının adını Steam, GOG, Epic ve libretro arşivine gönderir; bunu kapatabilirsin. KORT, kartta KORT adlı bir klasör, Steam oyunları için bir de SteamLibrary açar.",
+    "da": "Hylden bliver på din computer eller i denne browser. For at finde covers sender Windows-versionen navnene på dine spil til Steam, GOG, Epic og libretro-arkivet; det kan slås fra. På kortet laver KORT en mappe, der hedder KORT, og SteamLibrary til Steam-spil."
   },
   "knownIssues": {
     "en": [
-      "Beta: tested on Windows with a virtual card and stand-ins for the games. Not yet tried with a physical card reader or the real Steam, Epic, GOG and RetroArch.",
+      "Beta: tested on Windows with a virtual card and stand-ins for the games. Not yet tried with a physical card reader or the real Steam, Epic, GOG, Amazon Games and RetroArch.",
+      "For Steam games on a card, add the card once in Steam under Settings > Storage. Some Epic and Amazon games only start through their own program.",
       "The program isn’t signed, so Windows asks before the first start.",
       "Never put a thick label on a card: it can get stuck in the slot. Measure the sunken field first."
     ],
     "tr": [
-      "Beta: Windows’ta sanal kart ve oyunların yerine geçen deneme programlarıyla test edildi. Gerçek kart okuyucuyla, gerçek Steam, Epic, GOG ve RetroArch ile henüz denenmedi.",
+      "Beta: Windows’ta sanal kart ve oyunların yerine geçen deneme programlarıyla test edildi. Gerçek kart okuyucuyla, gerçek Steam, Epic, GOG, Amazon Games ve RetroArch ile henüz denenmedi.",
+      "Karttaki Steam oyunları için kartı Steam’de Ayarlar > Depolama’dan bir kez ekle. Bazı Epic ve Amazon oyunları yalnızca kendi programlarıyla açılır.",
       "Program imzalı değil, bu yüzden Windows ilk açılışta sorar.",
       "Karta kalın etiket yapıştırma: yuvada sıkışabilir. Önce çukur alanı ölç."
     ],
     "da": [
-      "Beta: testet på Windows med et virtuelt kort og stedfortrædere for spillene. Endnu ikke prøvet med en fysisk kortlæser eller de rigtige Steam, Epic, GOG og RetroArch.",
+      "Beta: testet på Windows med et virtuelt kort og stedfortrædere for spillene. Endnu ikke prøvet med en fysisk kortlæser eller de rigtige Steam, Epic, GOG, Amazon Games og RetroArch.",
+      "Til Steam-spil på kortet: tilføj kortet én gang i Steam under Indstillinger > Lagerplads. Nogle Epic- og Amazon-spil starter kun gennem deres eget program.",
       "Programmet er ikke signeret, så Windows spørger før første start.",
       "Sæt aldrig en tyk etiket på et kort: det kan sætte sig fast. Mål det forsænkede felt først."
     ]
   },
   "changelog": [
+    {
+      "version": "0.5.0",
+      "date": "2027-01-01",
+      "notes": {
+        "en": [
+          "Games are copied to the card by default, Steam and Epic games too",
+          "Amazon Games"
+        ],
+        "tr": [
+          "Oyunlar artık varsayılan olarak karta kopyalanır, Steam ve Epic oyunları da",
+          "Amazon Games desteği"
+        ],
+        "da": [
+          "Spil kopieres som standard til kortet, også Steam- og Epic-spil",
+          "Amazon Games"
+        ]
+      }
+    },
     {
       "version": "0.3.0",
       "date": "2027-01-01",
