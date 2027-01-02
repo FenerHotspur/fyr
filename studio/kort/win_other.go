@@ -65,12 +65,20 @@ func pick(what string) string {
 	return dev("RetroArch", "retroarch.exe")
 }
 
+func homeName() string {
+	if h := os.Getenv("KORT_AT"); h != "" {
+		return h
+	}
+	return "home"
+}
+func selfExe() string { return dev("KORT.exe") }
+
 var bye = make(chan os.Signal, 1)
 
 func quit()       { bye <- os.Interrupt }
 func tray(a *App) { signal.Notify(bye, os.Interrupt); <-bye }
 func main() {
-	if e := run(dev("home"), len(os.Args) > 1); e != nil {
+	if e := run(dev(homeName()), len(os.Args) > 1 && os.Args[1] == "--background", os.Getenv("KORT_CARD")); e != nil {
 		fmt.Println(e)
 		os.Exit(1)
 	}

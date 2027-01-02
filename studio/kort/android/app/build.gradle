@@ -3,7 +3,7 @@ android {
     namespace 'dk.sefblood.kort'
     compileSdk((project.findProperty('csdk') ?: '34') as int)
     if (project.findProperty('btools')) buildToolsVersion project.findProperty('btools')
-    defaultConfig { applicationId 'dk.sefblood.kort'; minSdk 26; targetSdk 34; versionCode 70; versionName "0.7.0" }
+    defaultConfig { applicationId 'dk.sefblood.kort'; minSdk 26; targetSdk 34; versionCode 80; versionName "0.8.0" }
     // Signed with the owner's own key on his laptop. An APK from anywhere else can't update an installed one.
     buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug; if (project.hasProperty('kortTest')) debuggable true } }
     // the page is the very same one as in the Windows program

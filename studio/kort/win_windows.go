@@ -346,6 +346,8 @@ func aligned() []byte {
 	return b[o : o+1<<20]
 }
 
+func selfExe() string { e, _ := os.Executable(); return e }
+
 func details(a Ask, lang string) *Info { return findInfo(a, lang) }
 
 func steamOpen() bool {
@@ -612,7 +614,20 @@ func main() {
 	if dir == "" {
 		dir = filepath.Join(os.Getenv("LOCALAPPDATA"), "KORT")
 	}
-	if e := run(dir, len(os.Args) > 1 && os.Args[1] == "--background"); e != nil {
+	exe, card := selfExe(), ""
+	if len(os.Args) > 2 && os.Args[1] == "--card" && len(os.Args[2]) == 2 && os.Args[2][1] == ':' {
+		card = os.Args[2] + `\`
+	} else if r := filepath.VolumeName(exe) + `\`; filepath.Dir(exe) == r && len(r) == 3 {
+		for _, v := range volumes() {
+			if _, e := readCard(r); e == nil && strings.EqualFold(v.Root, r) {
+				if fromCard(dir, exe, v.Root) {
+					return
+				}
+				card = v.Root // it couldn't move; then it runs from the card
+			}
+		}
+	}
+	if e := run(dir, len(os.Args) > 1 && os.Args[1] == "--background", card); e != nil {
 		u32.NewProc("MessageBoxW").Call(0, p(w("KORT: "+e.Error())), p(w("KORT")), 0x10)
 		os.Exit(1)
 	}

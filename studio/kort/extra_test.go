@@ -327,3 +327,28 @@ func TestVeryMany(t *testing.T) {
 		t.Fatal(l)
 	}
 }
+
+func TestPutSelf(t *testing.T) {
+	d := t.TempDir()
+	t.Setenv("KORT_DEV", d)
+	if selfExe() != filepath.Join(d, "KORT.exe") {
+		t.Skip("uses the development stand-in")
+	}
+	put(t, d+"/KORT.exe", "new "+string(mark))
+	root := filepath.Join(d, "card")
+	os.MkdirAll(root, 0o755)
+	if !putSelf(root) || !isKort(root+"/KORT.exe") {
+		t.Fatal("not there")
+	}
+	put(t, root+"/KORT.exe", "old "+string(mark))
+	if !putSelf(root) {
+		t.Fatal("not replaced")
+	}
+	if b, _ := os.ReadFile(root + "/KORT.exe"); !strings.HasPrefix(string(b), "new") {
+		t.Fatal("still the old one")
+	}
+	put(t, root+"/KORT.exe", "his own file")
+	if putSelf(root) {
+		t.Fatal("overwrote a file that isn't KORT")
+	}
+}

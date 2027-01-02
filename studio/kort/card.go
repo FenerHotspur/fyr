@@ -45,16 +45,17 @@ type Entry struct {
 	Own   bool   `json:"own,omitempty"` // lib: KORT put it there, so KORT may take it away
 }
 type Card struct {
-	Kort  int     `json:"kort"`
-	ID    string  `json:"id"`
-	Title string  `json:"title"`
-	Made  string  `json:"made"`
-	Games []Entry `json:"games"`
-	Cover Cover   `json:"cover"`
-	Note  string  `json:"note,omitempty"` // a gift: shown once when the card goes into another computer
-	From  string  `json:"from,omitempty"`
-	By    string  `json:"by,omitempty"` // "phone": last changed in the Android app, which can't sign
-	Mac   string  `json:"mac"`
+	Kort  int               `json:"kort"`
+	ID    string            `json:"id"`
+	Title string            `json:"title"`
+	Made  string            `json:"made"`
+	Games []Entry           `json:"games"`
+	Cover Cover             `json:"cover"`
+	Note  string            `json:"note,omitempty"` // a gift: shown once when the card goes into another computer
+	From  string            `json:"from,omitempty"`
+	By    string            `json:"by,omitempty"`  // "phone": last changed in the Android app, which can't sign
+	Emu   map[string]string `json:"emu,omitempty"` // RetroArch on the card: its program files and their hashes
+	Mac   string            `json:"mac"`
 }
 
 const (
@@ -78,7 +79,14 @@ var (
 func newID() string { b := make([]byte, 8); rand.Read(b); return hex.EncodeToString(b) }
 
 // face is the part of a card that decides what gets started.
-func (c Card) face() []byte { b, _ := json.Marshal([]any{c.Kort, c.ID, c.Games}); return b }
+func (c Card) face() []byte {
+	x := []any{c.Kort, c.ID, c.Games}
+	if len(c.Emu) > 0 {
+		x = append(x, c.Emu)
+	}
+	b, _ := json.Marshal(x)
+	return b
+}
 func (c Card) sign(secret []byte) string {
 	h := hmac.New(sha256.New, secret)
 	h.Write(c.face())

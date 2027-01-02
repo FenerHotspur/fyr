@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.7.0"
+const version = "0.8.0"
 
 //go:embed ui/index.html
 var page []byte
@@ -36,6 +36,7 @@ type Settings struct {
 	LabelH float64   `json:"labelH"`
 	Covers bool      `json:"covers"` // look for covers on the internet
 	Couch  bool      `json:"couch"`  // large, for a television
+	Carry  bool      `json:"carry"`  // put RetroArch on cards with own dumps
 	Intro  bool      `json:"intro"`  // the little show when a card goes in
 	Roms   []string  `json:"roms"`   // folders with his own dumps
 	Emu    Emulators `json:"emu"`
@@ -101,6 +102,7 @@ type App struct {
 	health   []Health // of the card that was checked last
 	healthID string
 	in       bool
+	near     map[string]bool // cards KORT was started from
 	log      *os.File
 }
 type Play struct {
@@ -136,7 +138,7 @@ func openApp(dir string) (*App, error) {
 	if e := os.MkdirAll(filepath.Join(dir, "art"), 0o700); e != nil {
 		return nil, e
 	}
-	a := &App{dir: dir, wake: make(chan struct{})}
+	a := &App{dir: dir, wake: make(chan struct{}), near: map[string]bool{}}
 	lp := filepath.Join(dir, "kort.log")
 	if st, e := os.Stat(lp); e == nil && st.Size() > 1<<20 {
 		os.Rename(lp, lp+".old")
@@ -152,7 +154,7 @@ func openApp(dir string) (*App, error) {
 			return nil, e
 		}
 	}
-	a.store.Settings = Settings{Auto: true, Sound: true, Paper: "a4", LabelW: 19.5, LabelH: 25, Covers: true, Intro: true}
+	a.store.Settings = Settings{Auto: true, Sound: true, Paper: "a4", LabelW: 19.5, LabelH: 25, Covers: true, Intro: true, Carry: true}
 	sp := filepath.Join(dir, "shelf.json")
 	if b, e := os.ReadFile(sp); e == nil {
 		if json.Unmarshal(b, &a.store) != nil { // never throw a damaged shelf away
@@ -184,6 +186,9 @@ func (a *App) trusts(c Card) bool {
 		return true
 	}
 	p := c.print()
+	if a.near[p] {
+		return true
+	}
 	for _, t := range a.store.Trusted {
 		if t == p {
 			return true
@@ -243,7 +248,11 @@ func (a *App) look(vols []Vol, quiet bool) {
 		if quiet || !auto {
 			a.mu.Lock()
 			a.in = !quiet
-			a.happen("ready", s.Root, s.Card)
+			if a.trusts(*s.Card) {
+				a.happen("ready", s.Root, s.Card)
+			} else {
+				a.happen("ask", s.Root, s.Card)
+			}
 			a.in = false
 			a.mu.Unlock()
 			if !quiet {
@@ -260,6 +269,9 @@ func (a *App) insert(s Slot) {
 	trusted, busy := a.trusts(*s.Card), a.busy()
 	a.in = true
 	a.mu.Unlock()
+	if s.Card.mine(a.secret) && !isFile(filepath.Join(s.Root, "KORT.exe")) { // a card from before KORT came along
+		putSelf(s.Root)
+	}
 	switch {
 	case busy:
 		a.tell("playing", s.Root, s.Card)
@@ -288,6 +300,11 @@ func (a *App) play(c Card, root string, n int) string {
 	a.mu.Lock()
 	emu := a.store.Settings.Emu
 	a.mu.Unlock()
+	if g.Kind == "rom" && emu.core(g.Sys) == "" && !isFile(emu.Own[g.Sys]) {
+		if m := c.emuOn(root); m.core(g.Sys) != "" {
+			emu = m
+		}
+	}
 	more := ""
 	if g.Kind == "rom" && root != "" && emu.Own[g.Sys] == "" && emu.core(g.Sys) != "" {
 		if p := a.savesOn(root, c.ID, g, emu); p != "" {
@@ -364,8 +381,11 @@ func (a *App) scan(fresh bool) []Game {
 }
 
 // watch is the heartbeat.
-func (a *App) watch() {
+func (a *App) watch(card string) {
 	a.look(volumes(), true)
+	if card != "" {
+		a.open(card)
+	}
 	for range time.Tick(900 * time.Millisecond) {
 		a.look(volumes(), false)
 		a.mu.Lock()
@@ -476,14 +496,14 @@ func (a *App) make(root, was, title, note, from string, want []Want, cov Cover, 
 	ctx, stop := context.WithCancel(context.Background())
 	clean := old == nil && before != nil && a.trusts(*before) // starting over: what KORT put in the card's Steam library goes too
 	s.Busy, a.stop, a.job = true, stop, Job{State: "work", Kind: "make", Seq: a.job.Seq + 1}
-	v := s.Vol
+	v, emu, carry := s.Vol, a.store.Settings.Emu, a.store.Settings.Carry
 	a.touch()
 	go func() {
 		var last time.Time
 		if clean {
 			v.Free += dropLib(root, before.Games, func(string) bool { return false })
 		}
-		c, e := writeCard(ctx, v, old, want, find, title, cov, png, a.secret, func(d, t int64, now string) {
+		step := func(d, t int64, now string) {
 			if time.Since(last) > 120*time.Millisecond || d == t {
 				last = time.Now()
 				a.mu.Lock()
@@ -491,8 +511,17 @@ func (a *App) make(root, was, title, note, from string, want []Want, cov Cover, 
 				a.touch()
 				a.mu.Unlock()
 			}
-		})
+		}
+		c, e := writeCard(ctx, v, old, want, find, title, cov, png, a.secret, step)
 		if e == nil {
+			a.mu.Lock()
+			d, t := a.job.Done, a.job.Total
+			a.mu.Unlock()
+			a.equip(ctx, root, &c, emu, carry, step)
+			a.mu.Lock()
+			a.job.Done, a.job.Total = d, t
+			a.mu.Unlock()
+			c.Mac = c.sign(a.secret)
 			c.Note, c.From = note, from
 			if note != "" { // somebody without KORT should be able to find it
 				os.WriteFile(filepath.Join(root, folder, "KORT.url"), []byte("[InternetShortcut]\r\nURL=https://fenerhotspur.github.io/fyr/app/kort/\r\n"), 0o644)
@@ -876,6 +905,8 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			a.read(s.Card)
 		}
 		a.mu.Unlock()
+	case "/api/open":
+		res = a.open(q.Root)
 	case "/api/show":
 		a.show()
 	case "/api/quit":
@@ -904,19 +935,15 @@ func (a *App) show() {
 	}
 }
 
-func run(dir string, background bool) error {
+func run(dir string, background bool, card string) error {
 	// one KORT at a time: a second start only shows the first one's window
 	rp := filepath.Join(dir, "running.json")
-	var was struct{ Addr, Token string }
-	if b, e := os.ReadFile(rp); e == nil && json.Unmarshal(b, &was) == nil && strings.HasPrefix(was.Addr, "127.0.0.1:") {
-		q, _ := http.NewRequest("POST", "http://"+was.Addr+"/api/show", strings.NewReader("{}"))
-		q.Header.Set("X-Kort", was.Token)
-		if r, e := (&http.Client{Timeout: 4 * time.Second}).Do(q); e == nil {
-			r.Body.Close()
-			if r.StatusCode == 200 {
-				return nil
-			}
-		}
+	path, body := "/api/show", map[string]string{}
+	if card != "" {
+		path, body = "/api/open", map[string]string{"root": card}
+	}
+	if other(dir, path, body) {
+		return nil
 	}
 	a, e := openApp(dir)
 	if e != nil {
@@ -931,9 +958,9 @@ func run(dir string, background bool) error {
 	if e := writeSafe(rp, b); e != nil {
 		return e
 	}
-	a.say("KORT %s", version)
+	a.say("%s %s", mark[:4], version)
 	go http.Serve(l, a)
-	go a.watch()
+	go a.watch(card)
 	if !background {
 		a.show()
 	}
