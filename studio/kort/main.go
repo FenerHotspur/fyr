@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.8.0"
+const version = "0.8.1"
 
 //go:embed ui/index.html
 var page []byte
@@ -501,7 +501,8 @@ func (a *App) make(root, was, title, note, from string, want []Want, cov Cover, 
 	go func() {
 		var last time.Time
 		if clean {
-			v.Free += dropLib(root, before.Games, func(string) bool { return false })
+			f, _ := dropLib(root, before.Games, func(string) bool { return false })
+			v.Free += f
 		}
 		step := func(d, t int64, now string) {
 			if time.Since(last) > 120*time.Millisecond || d == t {
@@ -517,7 +518,7 @@ func (a *App) make(root, was, title, note, from string, want []Want, cov Cover, 
 			a.mu.Lock()
 			d, t := a.job.Done, a.job.Total
 			a.mu.Unlock()
-			a.equip(ctx, root, &c, emu, carry, step)
+			a.equip(ctx, root, old, &c, emu, carry, step)
 			a.mu.Lock()
 			a.job.Done, a.job.Total = d, t
 			a.mu.Unlock()
@@ -562,6 +563,40 @@ func (a *App) make(root, was, title, note, from string, want []Want, cov Cover, 
 		if s := a.slot(root); s != nil {
 			s.Busy, s.Card, s.Mine = false, nil, false
 			if c, e := readCard(root); e == nil { // known: it doesn't start by itself right after it was made
+				s.Card, s.Mine = &c, a.trusts(c)
+			}
+		}
+		a.touch()
+	}()
+	return "ok"
+}
+
+// empty takes the last games off a card. Its place on the shelf stays.
+func (a *App) empty(root, id string) string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	s := a.slot(root)
+	if s == nil || s.Card == nil || s.Card.ID != id || !a.trusts(*s.Card) {
+		return "gone"
+	}
+	if s.Busy || a.job.State == "work" || (a.busy() && a.playing.Root == root) {
+		return "busy"
+	}
+	c := *s.Card
+	s.Busy, a.job = true, Job{State: "work", Kind: "make", Seq: a.job.Seq + 1}
+	a.touch()
+	go func() {
+		e := emptyCard(root, c)
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		a.job.State, a.job.ID = "done", ""
+		if e != nil {
+			a.job.State = code(e)
+		}
+		a.say("card emptied: %v", e)
+		if s := a.slot(root); s != nil {
+			s.Busy, s.Card, s.Mine = false, nil, false
+			if c, e := readCard(root); e == nil {
 				s.Card, s.Mine = &c, a.trusts(c)
 			}
 		}
@@ -743,6 +778,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			res = "gone"
 		case busy:
 			res = "playing"
+		case q.N == -2: // only trusted: the owner wants to change the card
 		case q.N < 0: // only trusted for now; the owner picks a game next
 			if len(c.Games) > 1 {
 				a.tell("pick", q.Root, c)
@@ -905,6 +941,8 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			a.read(s.Card)
 		}
 		a.mu.Unlock()
+	case "/api/empty":
+		res = a.empty(q.Root, q.ID)
 	case "/api/open":
 		res = a.open(q.Root)
 	case "/api/show":

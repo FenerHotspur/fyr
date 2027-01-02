@@ -148,7 +148,7 @@ func (c Card) emuOn(root string) (m Emulators) {
 }
 
 // equip gives a freshly written card what it needs elsewhere. Nothing of it is worth losing the card over, so a fault only goes into the log.
-func (a *App) equip(ctx context.Context, root string, c *Card, emu Emulators, carry bool, step func(done, total int64, now string)) {
+func (a *App) equip(ctx context.Context, root string, old, c *Card, emu Emulators, carry bool, step func(done, total int64, now string)) {
 	if !putSelf(root) {
 		a.say("KORT.exe not put on the card")
 	}
@@ -167,7 +167,10 @@ func (a *App) equip(ctx context.Context, root string, c *Card, emu Emulators, ca
 			return
 		}
 	}
-	if len(l) == 0 {
+	if len(l) == 0 { // no RetroArch on this computer: what came along on the card stays good
+		if old != nil {
+			c.Emu = old.Emu
+		}
 		return
 	}
 	m, e := putEmu(ctx, root, l, step)

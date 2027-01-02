@@ -186,17 +186,57 @@ type Want struct {
 func steamApps(root string) string { return filepath.Join(root, "SteamLibrary", "steamapps") }
 
 // dropLib takes Steam games off the card, but only those KORT put there.
-func dropLib(root string, l []Entry, stay func(ref string) bool) (freed int64) {
+func dropLib(root string, l []Entry, stay func(ref string) bool) (freed int64, err error) {
 	for _, e := range l {
 		if e.Kind != "lib" || !e.Own || !e.valid() || stay(e.Ref) {
 			continue
 		}
-		os.Remove(filepath.Join(steamApps(root), "appmanifest_"+e.Ref+".acf"))
-		if os.RemoveAll(filepath.Join(steamApps(root), "common", e.Dir)) == nil {
-			freed += e.Size
+		if er := wipe(filepath.Join(steamApps(root), "common", e.Dir)); er != nil { // the manifest stays, so it can be tried again
+			err = er
+			continue
 		}
+		os.Remove(filepath.Join(steamApps(root), "appmanifest_"+e.Ref+".acf"))
+		freed += e.Size
 	}
 	return
+}
+
+// wipe deletes a folder KORT made. Virus scanners and File Explorer hold files for a moment, so it tries for a while.
+func wipe(p string) error {
+	for i := 0; ; i++ {
+		e := os.RemoveAll(p)
+		if e == nil {
+			return nil
+		}
+		if i == 12 {
+			return errInUse
+		}
+		filepath.WalkDir(p, func(q string, d fs.DirEntry, e error) error { // a read-only file can't be deleted on Windows
+			if e == nil {
+				os.Chmod(q, 0o755)
+			}
+			return nil
+		})
+		time.Sleep(250 * time.Millisecond)
+	}
+}
+
+// emptyCard takes everything off but the saves and KORT itself. The card forgets its games first.
+func emptyCard(root string, c Card) error {
+	dir := filepath.Join(root, folder)
+	if _, e := dropLib(root, c.Games, func(string) bool { return false }); e != nil {
+		return e
+	}
+	if e := os.Remove(filepath.Join(dir, "card.json")); e != nil && !os.IsNotExist(e) {
+		return errWrite
+	}
+	for _, n := range []string{"cover.png", "check.json", "KORT.url"} {
+		os.Remove(filepath.Join(dir, n))
+	}
+	if e := wipe(filepath.Join(dir, "RetroArch")); e != nil {
+		return e
+	}
+	return wipe(filepath.Join(dir, "games"))
 }
 
 type file struct {
@@ -361,12 +401,15 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 		return c, errWrite
 	}
 	if old != nil {
-		dropLib(v.Root, old.Games, func(r string) bool { return wanted[r] })
+		if _, e := dropLib(v.Root, old.Games, func(r string) bool { return wanted[r] }); e != nil {
+			putCard(v.Root, *old) // still on the card, so it stays in the list and can be taken off later
+			return c, e
+		}
 	}
 	for _, d := range has {
 		if !stay[d.Name()] {
-			if os.RemoveAll(filepath.Join(gd, d.Name())) != nil {
-				return c, errWrite
+			if e := wipe(filepath.Join(gd, d.Name())); e != nil {
+				return c, e
 			}
 		}
 	}
