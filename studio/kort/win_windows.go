@@ -485,7 +485,16 @@ func pick(what string) string {
 		}
 		return syscall.UTF16ToString(b[:])
 	}
-	f := utf16.Encode([]rune("*.exe\x00*.exe\x00\x00"))
+	kinds := "*.exe"
+	if what == "game" {
+		for x := range byExt {
+			kinds += ";*" + x
+		}
+		for x := range loose {
+			kinds += ";*" + x
+		}
+	}
+	f := utf16.Encode([]rune("KORT\x00" + kinds + "\x00\x00"))
 	i := openInfo{owner: own, filter: &f[0], file: &b[0], maxFile: 1024, title: nil, caption: w("KORT"), flags: 0x80000 | 0x1000 | 0x800 | 0x8 | 0x4}
 	i.size = uint32(unsafe.Sizeof(i))
 	r, _, _ := syscall.NewLazyDLL("comdlg32.dll").NewProc("GetOpenFileNameW").Call(uintptr(unsafe.Pointer(&i)))
@@ -493,7 +502,7 @@ func pick(what string) string {
 	if r == 0 {
 		return ""
 	}
-	if s := syscall.UTF16ToString(b[:]); strings.EqualFold(filepath.Ext(s), ".exe") {
+	if s := syscall.UTF16ToString(b[:]); isExe(s) || (what == "game" && isFile(s)) {
 		return s
 	}
 	return ""

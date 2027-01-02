@@ -352,3 +352,52 @@ func TestPutSelf(t *testing.T) {
 		t.Fatal("overwrote a file that isn't KORT")
 	}
 }
+
+func TestExtra(t *testing.T) {
+	d := t.TempDir()
+	t.Setenv("KORT_DEV", filepath.Join(d, "dev"))
+	a, e := openApp(filepath.Join(d, "home"))
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer a.log.Close()
+	exe := filepath.Join(d, "Ports", "Jump Port", "jump.exe")
+	put(t, exe, "MZ game")
+	put(t, filepath.Join(d, "Ports", "Jump Port", "data", "a.bin"), "level")
+	a.picked = exe
+	r, k := a.addExtra("Jumper", "nes")
+	g := a.scan(false)
+	if r != "ok" || len(g) == 0 || g[0].Key != k || g[0].Sys != "nes" || !g[0].Full || g[0].Size != 12 {
+		t.Fatal(r, k, g)
+	}
+	if mayRemove(g[0], g, filepath.Join(d, "card"), nil) {
+		t.Fatal("his own file must never be deleted")
+	}
+	root := filepath.Join(d, "card")
+	os.MkdirAll(root, 0o755)
+	find := func(string) *Game { return &g[0] }
+	c, e := writeCard(context.Background(), Vol{Root: root, FS: "exFAT"}, nil, []Want{{Key: k, Full: true}}, find, "T", Cover{}, nil, a.secret, func(int64, int64, string) {})
+	if e != nil || c.Games[0].Sys != "nes" || c.Games[0].Kind != "full" {
+		t.Fatal(e, c)
+	}
+	st, e := c.Games[0].start(root, nil, Emulators{}, "")
+	if e != nil || !strings.HasPrefix(st.Exe, root) || !isFile(filepath.Join(filepath.Dir(st.Exe), "data", "a.bin")) {
+		t.Fatal(st, e)
+	}
+	rom := filepath.Join(d, "x", "my dump.zip")
+	put(t, rom, "zip")
+	a.picked = rom
+	if r, _ := a.addExtra("Jumper", ""); r != "nogame" {
+		t.Fatal("a zip without a console")
+	}
+	a.picked = rom
+	if r, k := a.addExtra("Jumper Dump", "nes"); r != "ok" || k != "rom:"+rom {
+		t.Fatal(r, k)
+	}
+	if h, _ := os.UserHomeDir(); picked(filepath.Join(h, "Downloads", "a.exe"))["r"] != "crowded" {
+		t.Fatal("the whole Downloads folder would go along")
+	}
+	if picked(filepath.Join(d, "a.txt"))["r"] != "nogame" {
+		t.Fatal("a text file is no game")
+	}
+}

@@ -32,3 +32,34 @@ func TestRealCovers(t *testing.T) {
 		}
 	}
 }
+
+func TestNear(t *testing.T) {
+	l := []string{"Super Jumper (World).png", "Super Jumper 2 (USA).png", "Super Jumper 2 (Europe).png", "Super Jumper 3 (USA).png", "Jumper Is Missing! (USA).png", "Dr. Jumper (Japan, USA).png", "Tennis (World).png", "Space Quest III - Night (USA).png"}
+	for _, x := range []struct {
+		q    string
+		wide bool
+		want string
+	}{{"jumper", true, "Super Jumper (World).png"}, {"SuperJumper3", false, "Super Jumper 3 (USA).png"}, {"Super Jumper", false, "Super Jumper (World).png"}, {"super jumper 2 hack", false, "Super Jumper 2 (Europe).png"}, {"Space Quest 3 Night", false, "Space Quest III - Night (USA).png"}, {"jumper", false, ""}, {"Super Jumper 4", false, ""}} {
+		got := append(near(x.q, l, x.wide), "")
+		if got[0] != x.want {
+			t.Errorf("%q: %q", x.q, got)
+		}
+	}
+	if n := len(near("jumper", l, true)); n != 5 {
+		t.Error(n)
+	}
+}
+
+// What he asked for: a name typed by hand, on the console he wants.
+func TestRealSearch(t *testing.T) {
+	if os.Getenv("KORT_NET") == "" {
+		t.Skip()
+	}
+	for _, a := range []Ask{{Sys: "nes", Title: "mario", Wide: true}, {Sys: "n64", Title: "mario 64", Wide: true}, {Title: "portal", Wide: true}, {Store: "own", Sys: "nes", Title: "SuperMarioBros3"}, {Store: "rom", Sys: "nes", File: "smb3.nes", Title: "Super Mario Bros 3 v1.1"}} {
+		l := findCovers(a, Places{})
+		t.Logf("%s %q wide %v: %d found", a.Sys, a.Title, a.Wide, len(l))
+		if len(l) == 0 || (a.Wide && len(l) < 2) {
+			t.Errorf("too little for %q", a.Title)
+		}
+	}
+}

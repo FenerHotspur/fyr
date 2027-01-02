@@ -38,6 +38,15 @@ func launch(s Start) (uintptr, error) {
 
 // pictures: no internet in development; covers come from a folder.
 func pictures(a Ask, _ Places) []string {
+	if a.Wide {
+		l := []string{}
+		m, _ := filepath.Glob(dev("covers", "*"+a.Title+"*.jpg"))
+		for _, p := range m {
+			b, _ := os.ReadFile(p)
+			l = append(l, "data:image/jpeg;base64,"+base64.StdEncoding.EncodeToString(b))
+		}
+		return l
+	}
 	b, e := os.ReadFile(dev("covers", a.Title+".jpg"))
 	if e != nil {
 		return []string{}
@@ -61,6 +70,10 @@ func findRetroArch() string                    { return dev("RetroArch", "retroa
 func pick(what string) string {
 	if what == "roms" {
 		return dev("Roms")
+	}
+	if what == "game" {
+		b, _ := os.ReadFile(dev("pick.txt"))
+		return dev(string(b))
 	}
 	return dev("RetroArch", "retroarch.exe")
 }

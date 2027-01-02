@@ -56,6 +56,8 @@ func okRef(store, ref string) bool {
 		return reEpic.MatchString(ref)
 	case "amazon":
 		return reAmazon.MatchString(ref)
+	case "own":
+		return reOwn.MatchString(ref)
 	}
 	return false
 }

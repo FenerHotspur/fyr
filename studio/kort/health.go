@@ -264,7 +264,7 @@ func within(p, d string) bool {
 func mayRemove(g Game, all []Game, root string, keep []string) bool {
 	d := filepath.Clean(g.Dir)
 	st, e := os.Lstat(d)
-	if g.Store == "rom" || e != nil || !st.IsDir() || !filepath.IsAbs(d) || filepath.Dir(d) == d || within(d, root) {
+	if g.Store == "rom" || g.Store == "own" || e != nil || !st.IsDir() || !filepath.IsAbs(d) || filepath.Dir(d) == d || within(d, root) {
 		return false
 	}
 	for _, k := range append(keep, root) {

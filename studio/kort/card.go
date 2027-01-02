@@ -107,7 +107,7 @@ func (e Entry) valid() bool {
 	case "key":
 		return okRef(e.Store, e.Ref) && e.File+e.Args+e.Work+e.Dir == ""
 	case "full":
-		return (e.Store == "gog" || e.Store == "epic" || e.Store == "amazon") && okRef(e.Store, e.Ref) && reDir.MatchString(e.Dir) && inside(e.File) && strings.EqualFold(filepath.Ext(e.File), ".exe") && (e.Work == "" || inside(e.Work)) && len(e.Hash) == 64
+		return (e.Store == "gog" || e.Store == "epic" || e.Store == "amazon" || e.Store == "own") && (e.Sys == "" || systems[e.Sys].name != "") && okRef(e.Store, e.Ref) && reDir.MatchString(e.Dir) && inside(e.File) && strings.EqualFold(filepath.Ext(e.File), ".exe") && (e.Work == "" || inside(e.Work)) && len(e.Hash) == 64
 	case "lib":
 		return e.Store == "steam" && okRef(e.Store, e.Ref) && okFolder(e.Dir) && e.File+e.Args+e.Work == ""
 	case "rom":
@@ -307,7 +307,7 @@ func writeCard(ctx context.Context, v Vol, old *Card, want []Want, find func(str
 		if g == nil {
 			return c, errMissing
 		}
-		e := Entry{Kind: "key", Store: g.Store, Ref: g.Ref, Title: g.Title}
+		e := Entry{Kind: "key", Store: g.Store, Ref: g.Ref, Title: g.Title, Sys: g.Sys}
 		if g.Store == "steam" && x.Full && g.Full && !strings.EqualFold(filepath.Clean(g.Lib), filepath.Clean(steamApps(v.Root))) && !isFile(filepath.Join(steamApps(v.Root), "appmanifest_"+g.Ref+".acf")) && !isDir(filepath.Join(steamApps(v.Root), "common", filepath.Base(g.Dir))) {
 			l, er := filesOf(*g)
 			if er != nil {
@@ -578,7 +578,7 @@ func (e Entry) start(root string, games []Game, emu Emulators, more string) (Sta
 			return Start{URL: "steam://rungameid/" + e.Ref}, nil
 		case "epic":
 			return Start{URL: "com.epicgames.launcher://apps/" + strings.ReplaceAll(e.Ref, ":", "%3A") + "?action=launch&silent=true"}, nil
-		case "gog", "amazon":
+		case "gog", "amazon", "own":
 			if g.Client {
 				return Start{URL: "amazon-games://play/" + e.Ref}, nil
 			}

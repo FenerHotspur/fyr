@@ -1,4 +1,4 @@
-KORT 0.8.1 (beta)
+KORT 0.9.0 (beta)
 
 Türkçe
 1. KORT.exe dosyasını bir klasöre koy ve çift tıkla.
@@ -9,6 +9,7 @@ Başka bir Windows bilgisayarda: kartı aç ve KARTTAKİ KORT.exe dosyasına çi
 KORT kartı asla biçimlendirmez. Karta KORT adlı bir klasör, KORT.exe'yi ve Steam oyunları için SteamLibrary klasörünü koyar.
 Karttaki Steam oyunu için bir kez: Steam > Ayarlar > Depolama > Sürücü ekle > SD kart.
 Oyunu bilgisayardan silmek: Ayrıntılar > Bilgisayardan sil. KORT önce her dosyayı karttakiyle karşılaştırır, aynı değilse silmez.
+Mağazası olmayan bir oyun (kendi derlediğin PC sürümü ya da tek bir dump): Yeni kartuş > Kendi tek oyununu ekle. Adını ve konsolunu sen seçersin.
 Kendi dumplarının bir yedeğini her zaman başka bir yerde de tut; kartlar bozulabilir.
 Raf ve ayarlar %LOCALAPPDATA%\KORT klasöründedir. Kaldırmak için KORT'u kapat, KORT.exe'yi ve bu klasörü sil.
 
@@ -21,6 +22,7 @@ On another Windows computer: open the card and double-click the KORT.exe ON THE 
 KORT never formats a card. It adds a folder called KORT, KORT.exe, and SteamLibrary for Steam games.
 For a Steam game on the card, once: Steam > Settings > Storage > Add drive > the SD card.
 To remove a game from the computer: Details > Remove from this computer. KORT first compares every file with the card and removes nothing if they differ.
+A game from no store (a PC port you built yourself, or a single dump): New cartridge > Add one game of your own. You choose its name and console.
 Always keep a copy of your own dumps somewhere else too; cards can fail.
 The shelf and settings are in %LOCALAPPDATA%\KORT. To remove KORT, quit it and delete KORT.exe and that folder.
 
@@ -33,5 +35,6 @@ På en anden Windows-computer: åbn kortet, og dobbeltklik på den KORT.exe, der
 KORT formaterer aldrig et kort. Det lægger en mappe, der hedder KORT, KORT.exe og SteamLibrary til Steam-spil på det.
 Til et Steam-spil på kortet, én gang: Steam > Indstillinger > Lagerplads > Tilføj drev > SD-kortet.
 Fjern et spil fra computeren: Detaljer > Fjern fra computeren. KORT sammenligner først hver fil med kortet og fjerner intet, hvis de ikke er ens.
+Et spil uden butik (en PC-udgave, du selv har bygget, eller et enkelt dump): Ny kassette > Tilføj et enkelt eget spil. Du vælger navn og konsol.
 Hav altid også en kopi af dine egne dumps et andet sted; kort kan gå i stykker.
 Hylden og indstillingerne ligger i %LOCALAPPDATA%\KORT. Fjern KORT ved at afslutte det og slette KORT.exe og den mappe.

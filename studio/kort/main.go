@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "0.8.1"
+const version = "0.9.0"
 
 //go:embed ui/index.html
 var page []byte
@@ -39,6 +39,7 @@ type Settings struct {
 	Carry  bool      `json:"carry"`  // put RetroArch on cards with own dumps
 	Intro  bool      `json:"intro"`  // the little show when a card goes in
 	Roms   []string  `json:"roms"`   // folders with his own dumps
+	Extra  []Extra   `json:"extra"`  // single games from no store
 	Emu    Emulators `json:"emu"`
 }
 type Item struct { // one cartridge on the shelf
@@ -102,6 +103,7 @@ type App struct {
 	health   []Health // of the card that was checked last
 	healthID string
 	in       bool
+	picked   string          // the file he chose last in the dialog
 	near     map[string]bool // cards KORT was started from
 	log      *os.File
 }
@@ -138,6 +140,7 @@ func openApp(dir string) (*App, error) {
 	if e := os.MkdirAll(filepath.Join(dir, "art"), 0o700); e != nil {
 		return nil, e
 	}
+	keepLists = filepath.Join(dir, "names")
 	a := &App{dir: dir, wake: make(chan struct{}), near: map[string]bool{}}
 	lp := filepath.Join(dir, "kort.log")
 	if st, e := os.Stat(lp); e == nil && st.Size() > 1<<20 {
@@ -368,9 +371,9 @@ func (a *App) scan(fresh bool) []Game {
 		return g
 	}
 	a.mu.Lock()
-	roms := append([]string{}, a.store.Settings.Roms...)
+	roms, extra := append([]string{}, a.store.Settings.Roms...), append([]Extra{}, a.store.Settings.Extra...)
 	a.mu.Unlock()
-	g = allGames(places(), roms)
+	g = withExtras(allGames(places(), roms), extra)
 	if g == nil {
 		g = []Game{}
 	}
@@ -841,7 +844,7 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			s.Login = loginGet()
 		}
 		a.mu.Lock()
-		s.Roms, s.Emu = a.store.Settings.Roms, a.store.Settings.Emu // those only change through a Windows dialog
+		s.Roms, s.Emu, s.Extra = a.store.Settings.Roms, a.store.Settings.Emu, a.store.Settings.Extra // those only change through a Windows dialog
 		a.store.Settings = s
 		a.save()
 		a.touch()
@@ -851,6 +854,17 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if p == "" {
 			res = "none"
 			break
+		}
+		if q.What == "game" {
+			m := picked(p)
+			a.mu.Lock()
+			a.picked = ""
+			if m["r"] == "ok" {
+				a.picked = p
+			}
+			a.mu.Unlock()
+			out(m)
+			return
 		}
 		a.mu.Lock()
 		s := &a.store.Settings
@@ -876,6 +890,22 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		a.save()
 		a.touch()
 		a.mu.Unlock()
+	case "/api/extra":
+		r, k := a.addExtra(q.Title, q.Sys)
+		out(map[string]string{"r": r, "key": k})
+		return
+	case "/api/unextra": // only out of the list; the file stays where it is
+		a.mu.Lock()
+		for i, x := range a.store.Settings.Extra {
+			if x.ID == q.Ref {
+				a.store.Settings.Extra = append(a.store.Settings.Extra[:i:i], a.store.Settings.Extra[i+1:]...)
+				a.games = nil
+				a.save()
+				a.touch()
+				break
+			}
+		}
+		a.mu.Unlock()
 	case "/api/unroms":
 		a.mu.Lock()
 		if l := a.store.Settings.Roms; q.N >= 0 && q.N < len(l) {
@@ -899,7 +929,14 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			out([]string{})
 			return
 		}
-		out(pictures(Ask{Store: q.Store, Ref: q.Ref, Title: q.Title, Sys: q.Sys, File: q.File}, places()))
+		ask := Ask{Store: q.Store, Ref: q.Ref, Title: cut(q.Title, 120), Sys: q.Sys, File: q.File, Wide: q.On}
+		netDown.Store(false)
+		l := pictures(ask, places())
+		a.say("covers for %q %s%s: %d, offline %v", ask.Title, ask.Store, ask.Sys, len(l), netDown.Load())
+		if len(l) == 0 && netDown.Load() {
+			l = []string{"offline"}
+		}
+		out(l)
 		return
 	case "/api/check", "/api/fix", "/api/remove":
 		res = a.task(strings.TrimPrefix(r.URL.Path, "/api/"), q.Root, q.ID, q.N)

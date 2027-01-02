@@ -27,7 +27,7 @@ final class Covers {
             c.setInstanceFollowRedirects(false); // none of these addresses needs one
             c.setConnectTimeout(8000);
             c.setReadTimeout(12000);
-            c.setRequestProperty("User-Agent", "KORT/0.8.1");
+            c.setRequestProperty("User-Agent", "KORT/0.9.0");
             if (c.getResponseCode() != 200) return null;
             try (InputStream in = c.getInputStream()) {
                 ByteArrayOutputStream o = new ByteArrayOutputStream();

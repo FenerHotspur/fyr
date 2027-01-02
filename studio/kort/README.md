@@ -21,6 +21,7 @@ node build-exe.mjs    # release/KORT-<version>.zip
 `.github/workflows/kort.yml` builds the zip, runs it on a real Windows with a virtual disk as the card and stand-ins for the games, and only then publishes it as the release `kort-<version>`. A version that is already published is never replaced.
 
 ## Rules it keeps
+- Games from no store (`extra.go`): he picks one .exe or dump in a Windows dialog and gives it a name and a console. The folder of an .exe is copied whole; folders that hold other things too are refused, and his own files are never deleted from the PC.
 - It only writes in `\KORT` on the card, its own program as `\KORT.exe` (`carry.go`; a stranger's file of that name is left alone), and in `\SteamLibrary` for Steam games it put there itself, never formats, and never touches other files.
 - A card can only ask for three things: a game by its store number, a GOG, Epic or Amazon program inside its own folder (checked by hash), or a dump of a known kind. The PC's own emulators come first. The RetroArch on a card is only used when the PC has none, the card was accepted, and every program file of it still has the hash that was signed with the card.
 - Cards carry a signature from the PC that made them. Any other card asks before the first start; starting the `KORT.exe` on the card is the same yes, and holds for that session. The hash covers the program that starts, not every file next to it, so that question matters.
