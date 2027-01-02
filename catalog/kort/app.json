@@ -22,7 +22,7 @@
   ],
   "status": "beta",
   "price": "free",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "released": "2027-01-01",
   "updated": "2027-01-02",
   "added": "2027-01-01",
@@ -62,7 +62,7 @@
   },
   "features": {
     "en": [
-      "Up to 200 games on one card, with a menu",
+      "As many games on a card as fit, with a menu. KORT comes along on the card for other computers",
       "Copies installed Steam, GOG, Epic and Amazon games to the card",
       "Your own dumps for 23 consoles, in your own RetroArch",
       "Or use the card as a key and keep the game on the computer",
@@ -71,7 +71,7 @@
       "Keyboard, mouse, touch and game controller"
     ],
     "tr": [
-      "Tek kartta 200 oyuna kadar, menüsüyle",
+      "Karta sığdığı kadar oyun, menüsüyle. KORT da kartta gelir, başka bilgisayarda açılır",
       "Kurulu Steam, GOG, Epic ve Amazon oyunlarını karta kopyalar",
       "23 konsol için kendi dumpların, kendi RetroArch’ında",
       "İstersen kart yalnızca anahtar olur, oyun bilgisayarda kalır",
@@ -80,7 +80,7 @@
       "Klavye, fare, dokunma ve oyun kolu"
     ],
     "da": [
-      "Op til 200 spil på ét kort, med menu",
+      "Så mange spil, kortet har plads til, med menu. KORT følger med på kortet til andre computere",
       "Kopierer installerede Steam-, GOG-, Epic- og Amazon-spil til kortet",
       "Dine egne dumps til 23 konsoller, i din egen RetroArch",
       "Eller brug kortet som nøgle, og behold spillet på computeren",
@@ -93,26 +93,26 @@
   "play": {
     "source": {
       "repo": "FenerHotspur/fyr",
-      "commit": "d6e8bc6133235fb6034a4e355f99cfc27c753629",
+      "commit": "10e80987b5700428428357d4f714a7bdefc842bc",
       "path": "studio/kort/ui/index.html"
     },
-    "sha256": "201b9e1caa87e127b2a0c67841b57e16bd94e8d1898a4ce96eb1b401a0ebb745",
-    "size": 1934761,
+    "sha256": "28ec8453d85069bab00ceb0acf38f8a0a4c21df7367aff2557a2c227f95278ca",
+    "size": 1936029,
     "ratio": "3/5"
   },
   "downloads": [
     {
       "platform": "windows",
       "kind": "zip",
-      "file": "KORT-0.7.0.zip",
+      "file": "KORT-0.8.0.zip",
       "source": {
         "repo": "FenerHotspur/fyr",
-        "release": "kort-0.7.0",
-        "asset": "KORT-0.7.0.zip"
+        "release": "kort-0.8.0",
+        "asset": "KORT-0.8.0.zip"
       },
-      "version": "0.7.0",
-      "sha256": "d26c389eaf5d3ef86732736eaa2d6514685d4ad98bb275bfa7009c18c4ac80b1",
-      "size": 4462235,
+      "version": "0.8.0",
+      "sha256": "4cf27f5c9e36e0a96edb3fa1fa1e21c4897ed37fe4f2462bd1648b264769046c",
+      "size": 4472504,
       "minOs": "Windows 10"
     }
   ],
@@ -190,9 +190,9 @@
     ]
   },
   "saveData": {
-    "en": "The shelf stays on your computer, or in this browser. To find covers, the Windows version sends the names of your games to Steam, GOG, Epic and the libretro archive; you can switch that off. On a card, KORT makes a folder called KORT, and SteamLibrary for Steam games.",
-    "tr": "Raf bilgisayarında ya da bu tarayıcıda kalır. Windows sürümü kapak bulmak için oyunlarının adını Steam, GOG, Epic ve libretro arşivine gönderir; bunu kapatabilirsin. KORT, kartta KORT adlı bir klasör, Steam oyunları için bir de SteamLibrary açar.",
-    "da": "Hylden bliver på din computer eller i denne browser. For at finde covers sender Windows-versionen navnene på dine spil til Steam, GOG, Epic og libretro-arkivet; det kan slås fra. På kortet laver KORT en mappe, der hedder KORT, og SteamLibrary til Steam-spil."
+    "en": "The shelf stays on your computer, or in this browser. To find covers, the Windows version sends the names of your games to Steam, GOG, Epic and the libretro archive; you can switch that off. On a card, KORT puts a folder called KORT, KORT.exe itself, and SteamLibrary for Steam games. If you have dumps on it, the folder also holds a copy of your RetroArch; you can switch that off.",
+    "tr": "Raf bilgisayarında ya da bu tarayıcıda kalır. Windows sürümü kapak bulmak için oyunlarının adını Steam, GOG, Epic ve libretro arşivine gönderir; bunu kapatabilirsin. KORT, karta KORT adlı bir klasör, KORT.exe’nin kendisini ve Steam oyunları için SteamLibrary’yi koyar. Kartta dump varsa klasörde RetroArch’ının bir kopyası da olur; bunu kapatabilirsin.",
+    "da": "Hylden bliver på din computer eller i denne browser. For at finde covers sender Windows-versionen navnene på dine spil til Steam, GOG, Epic og libretro-arkivet; det kan slås fra. På kortet lægger KORT en mappe, der hedder KORT, selve KORT.exe og SteamLibrary til Steam-spil. Er der dumps på kortet, ligger der også en kopi af din RetroArch i mappen; det kan slås fra."
   },
   "knownIssues": {
     "en": [
@@ -215,6 +215,27 @@
     ]
   },
   "changelog": [
+    {
+      "version": "0.8.0",
+      "date": "2027-01-02",
+      "notes": {
+        "en": [
+          "Cards now work on other Windows computers: open the card and double-click KORT.exe",
+          "RetroArch goes along on the card, so your own dumps play there too",
+          "A card made on another computer that is already in when KORT starts is now asked about, and plays"
+        ],
+        "tr": [
+          "Kartlar artık başka Windows bilgisayarlarda da çalışır: kartı aç, KORT.exe’ye çift tıkla",
+          "RetroArch kartla birlikte gelir, kendi dumpların orada da açılır",
+          "KORT açılırken takılı olan ve başka bilgisayarda hazırlanmış kart için artık izin sorulur ve oyun açılır"
+        ],
+        "da": [
+          "Kort virker nu på andre Windows-computere: åbn kortet, og dobbeltklik på KORT.exe",
+          "RetroArch følger med på kortet, så dine egne dumps også kan spilles dér",
+          "Et kort fra en anden computer, der allerede sidder i, når KORT starter, spørges der nu om, og det kan spilles"
+        ]
+      }
+    },
     {
       "version": "0.7.0",
       "date": "2027-01-02",
