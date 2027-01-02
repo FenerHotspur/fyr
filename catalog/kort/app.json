@@ -22,7 +22,7 @@
   ],
   "status": "beta",
   "price": "free",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "released": "2027-01-01",
   "updated": "2027-01-02",
   "added": "2027-01-01",
@@ -64,27 +64,27 @@
     "en": [
       "As many games on a card as fit, with a menu. KORT comes along on the card for other computers",
       "Copies installed Steam, GOG, Epic and Amazon games to the card",
-      "Your own dumps for 23 consoles, in your own RetroArch",
+      "Your own dumps for 23 consoles, in your own RetroArch, and single games from no store",
       "Or use the card as a key and keep the game on the computer",
-      "Finds the cover of the game by itself, or draws one in seven styles",
+      "Finds the cover of the game by itself, lets you search for one, or draws one in seven styles",
       "Labels and folded sleeves as PDF in real size",
       "Keyboard, mouse, touch and game controller"
     ],
     "tr": [
       "Karta sığdığı kadar oyun, menüsüyle. KORT da kartta gelir, başka bilgisayarda açılır",
       "Kurulu Steam, GOG, Epic ve Amazon oyunlarını karta kopyalar",
-      "23 konsol için kendi dumpların, kendi RetroArch’ında",
+      "23 konsol için kendi dumpların, kendi RetroArch’ında; mağazası olmayan tek oyunlar da",
       "İstersen kart yalnızca anahtar olur, oyun bilgisayarda kalır",
-      "Oyunun kapağını kendisi bulur ya da yedi stilde çizer",
+      "Oyunun kapağını kendisi bulur, sen de arayabilirsin ya da yedi stilde çizer",
       "Gerçek boyutta PDF etiket ve katlanan kılıf",
       "Klavye, fare, dokunma ve oyun kolu"
     ],
     "da": [
       "Så mange spil, kortet har plads til, med menu. KORT følger med på kortet til andre computere",
       "Kopierer installerede Steam-, GOG-, Epic- og Amazon-spil til kortet",
-      "Dine egne dumps til 23 konsoller, i din egen RetroArch",
+      "Dine egne dumps til 23 konsoller, i din egen RetroArch, og enkelte spil uden butik",
       "Eller brug kortet som nøgle, og behold spillet på computeren",
-      "Finder selv spillets cover eller tegner et i syv stilarter",
+      "Finder selv spillets cover, lader dig søge eller tegner et i syv stilarter",
       "Etiketter og foldede hylstre som PDF i rigtig størrelse",
       "Tastatur, mus, touch og spilcontroller"
     ]
@@ -93,26 +93,26 @@
   "play": {
     "source": {
       "repo": "FenerHotspur/fyr",
-      "commit": "10e80987b5700428428357d4f714a7bdefc842bc",
+      "commit": "0eacba7323f15dbe95909392cb627c9afdf7d1a5",
       "path": "studio/kort/ui/index.html"
     },
-    "sha256": "28ec8453d85069bab00ceb0acf38f8a0a4c21df7367aff2557a2c227f95278ca",
-    "size": 1936029,
+    "sha256": "0525fce9fe1131386b99db45e5f6cdd5f2d6986ccdc91daee81f866a90ef63fb",
+    "size": 1943709,
     "ratio": "3/5"
   },
   "downloads": [
     {
       "platform": "windows",
       "kind": "zip",
-      "file": "KORT-0.8.0.zip",
+      "file": "KORT-0.9.0.zip",
       "source": {
         "repo": "FenerHotspur/fyr",
-        "release": "kort-0.8.0",
-        "asset": "KORT-0.8.0.zip"
+        "release": "kort-0.9.0",
+        "asset": "KORT-0.9.0.zip"
       },
-      "version": "0.8.0",
-      "sha256": "4cf27f5c9e36e0a96edb3fa1fa1e21c4897ed37fe4f2462bd1648b264769046c",
-      "size": 4472504,
+      "version": "0.9.0",
+      "sha256": "10b2e5a5a2398ea05e14b4451e93ec972f63b6b28e61796a2d55241046f26fd2",
+      "size": 4495219,
       "minOs": "Windows 10"
     }
   ],
@@ -215,6 +215,30 @@
     ]
   },
   "changelog": [
+    {
+      "version": "0.9.0",
+      "date": "2027-01-02",
+      "notes": {
+        "en": [
+          "Add a single game of your own: a PC port or a dump, with the name and console you choose",
+          "Search for covers yourself, on any console or on Steam; looser names are found too",
+          "Games can be taken off cards that another KORT made, and the last game too",
+          "Taking a game off waits when another program still holds its files"
+        ],
+        "tr": [
+          "Kendi tek oyununu ekle: bir PC sürümü ya da dump, adını ve konsolunu sen seç",
+          "Kapağı kendin ara: istediğin konsolda ya da Steam’de; tam tutmayan adlar da bulunur",
+          "Başka bir KORT’un hazırladığı karttan da oyun silinir, son oyun da silinebilir",
+          "Bir dosya başka bir programda açıksa silme artık bekler"
+        ],
+        "da": [
+          "Tilføj et enkelt eget spil: en PC-udgave eller et dump, med det navn og den konsol, du vælger",
+          "Søg selv efter covers, på enhver konsol eller på Steam; løsere navne findes også",
+          "Spil kan fjernes fra kort, som en anden KORT har lavet, og også det sidste spil",
+          "Fjernelse venter nu, hvis et andet program stadig har filerne åbne"
+        ]
+      }
+    },
     {
       "version": "0.8.0",
       "date": "2027-01-02",
